@@ -1024,10 +1024,12 @@ function renderQms(){
   const li=q.lastImport;if(li){$("qRows").textContent=li.rows;$("qMech").textContent=li.mech;$("qKan").textContent=li.kanban;$("qIgn").textContent=li.ignored;$("qLast").textContent=li.timestamp}
   const m=$("v-qms");
   m.querySelectorAll("[data-mpn]").forEach(x=>x.oninput=()=>{q.mechParts[+x.dataset.mpn].pn=x.value.toUpperCase().trim();save()});
-  m.querySelectorAll("[data-mplan]").forEach(x=>x.oninput=()=>{q.mechParts[+x.dataset.mplan].plan=Math.max(0,Math.floor(N(x.value)));save()});
+  m.querySelectorAll("[data-mplan]").forEach(x=>{x.oninput=()=>{q.mechParts[+x.dataset.mplan].plan=Math.max(0,Math.floor(N(x.value)));save()};x.onchange=()=>applyPlans("mech",q.mechParts[+x.dataset.mplan])});
+  m.querySelectorAll("[data-mpn]").forEach(x=>x.addEventListener("change",()=>applyPlans("mech",q.mechParts[+x.dataset.mpn])));
   m.querySelectorAll("[data-mdel]").forEach(x=>x.onclick=()=>{q.mechParts.splice(+x.dataset.mdel,1);save();renderQms()});
   m.querySelectorAll("[data-ppn]").forEach(x=>x.oninput=()=>{q.packParts[+x.dataset.ppn].pn=x.value.toUpperCase().trim();save()});
-  m.querySelectorAll("[data-pplan]").forEach(x=>x.oninput=()=>{q.packParts[+x.dataset.pplan].plan=Math.max(0,Math.floor(N(x.value)));save()});
+  m.querySelectorAll("[data-pplan]").forEach(x=>{x.oninput=()=>{q.packParts[+x.dataset.pplan].plan=Math.max(0,Math.floor(N(x.value)));save()};x.onchange=()=>applyPlans("pack",q.packParts[+x.dataset.pplan])});
+  m.querySelectorAll("[data-ppn]").forEach(x=>x.addEventListener("change",()=>applyPlans("pack",q.packParts[+x.dataset.ppn])));
   m.querySelectorAll("[data-pdel]").forEach(x=>x.onclick=()=>{q.packParts.splice(+x.dataset.pdel,1);save();renderQms()});
   m.querySelectorAll("[data-kpn]").forEach(x=>x.oninput=()=>{q.kanbanParts[+x.dataset.kpn]=x.value.toUpperCase().trim();save()});
   m.querySelectorAll("[data-kdel]").forEach(x=>x.onclick=()=>{q.kanbanParts.splice(+x.dataset.kdel,1);save();renderQms()});
@@ -1484,6 +1486,16 @@ $("packEdit").onclick=()=>{
   paint();
 };
 
+
+/* plan entered in QMS settings flows straight into MECH / PACK */
+function applyPlans(kind,part){if(!part||!part.pn)return;const pn=String(part.pn).toUpperCase(),plan=Math.max(0,Math.floor(N(part.plan)));
+  if(kind==="mech"){const st=S.qms.mechStations||[];let rows=S.mech.rows.filter(r=>String(r.pn).toUpperCase()===pn);const atSrc=rows.filter(r=>st.includes(String(r.station)));if(atSrc.length)rows=atSrc;
+    if(!rows.length){const code=st[0]||(S.mech.stations[0]||{}).code||"";if(code&&!S.mech.stations.some(s=>s.code===code))S.mech.stations.push({code,name:"QMS STATION "+code});S.mech.rows.push({pn,station:code,plan,built:0,remark:""});save(`${pn} ADDED TO MECH — PLAN ${plan}`)}
+    else{rows.forEach(r=>r.plan=plan);save(`MECH PLAN UPDATED — ${pn}: ${plan}`)}}
+  else{let rows=S.pack.rows.filter(r=>String(r.pn).toUpperCase()===pn);
+    if(!rows.length){S.pack.rows.push({pn,station:(S.qms.packStations||[])[0]||"",desc:"",plan,packed:0,remark:""});save(`${pn} ADDED TO PACK — PLAN ${plan}`)}
+    else{rows.forEach(r=>r.plan=plan);save(`PACK PLAN UPDATED — ${pn}: ${plan}`)}}
+  refreshRail()}
 /* ================================================================== render */
 function render(v){if(v==="pack")renderPack();else if(v==="downtime")renderDowntime();else if(v==="history")renderHistory();else if(v==="mech")renderMech();else if(v==="kanban")renderKanban();else if(v==="manpower")renderManpower();else if(v==="qms")renderQms();else if(v==="settings")renderSettings()}
 function renderAll(){render(view);refreshRail();renderTicker();tick()}
