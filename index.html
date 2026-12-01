@@ -1358,7 +1358,7 @@ async function makeSummaryImage(){
   const absent=emps.filter(e=>isAbsent(statusOf(e))).map(e=>`${e.firstName} ${e.lastName}${reasonOf(e)?" ("+reasonOf(e)+")":""}`);
   const prows=S.pack.rows,pkt=packTotals(),mrows=S.mech.rows,krows=S.kanban.rows.filter(r=>r.sa||N(r.qty)),kan=S.kanban.rows.reduce((a,r)=>a+N(r.qty),0);
   const RH=46,absRows=Math.max(1,Math.ceil(Math.min(absent.length,12)/(absent.length>6?2:1)));
-  const W=1080,H=Math.max(1350,700+3*114+(Math.max(1,mrows.length)+1+Math.max(1,prows.length)+1+Math.max(1,krows.length)+1)*RH+182+44+absRows*44+120);
+  const W=1080,H=Math.max(1100,700+3*114+(Math.max(1,mrows.length)+1+Math.max(1,prows.length)+1+Math.max(1,krows.length)+1)*RH+60);
   const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
   const font=(w,sz)=>`${w} ${sz}px "Segoe UI",Roboto,Arial,sans-serif`;
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0b120e");g.addColorStop(1,"#030504");x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -1375,7 +1375,7 @@ async function makeSummaryImage(){
   const pc=t.tp?Math.round(t.tb/t.tp*100):0;
   card(70,240,455,190,"MECH",`${t.tb}/${t.tp}`,`${pc}% · ${he?"קצב":"PACE"} ${p.diff>=0?"+":""}${p.diff}`,p.diff>=0?"#9be000":"#ff5c5c");
   card(555,240,455,190,"KANBAN",String(kan),he?"סה\"כ נמכרו":"TOTAL SOLD","#3fb6ff");
-  card(70,455,455,190,he?"נוכחות":"ATTENDANCE",`${s.present}/${s.planned}`,`${s.planned?Math.round(s.pct*100):0}% · ${he?"איחורים":"late"}: ${s.late}`,"#9be000");
+  card(70,455,455,190,he?"אריזות":"PACKED",String(pkt.tb),`${prows.length} ${he?"מק\"טים":"PART NUMBERS"}`,"#9be000");
   card(555,455,455,190,he?"עצירות":"DOWNTIME",`${d.total}′`,`${d.count} ${he?"אירועים":"events"}${d.top!=="—"?" · "+d.top:""}`.slice(0,34),d.total>=60?"#ff5c5c":"#ffb020");
   let y=700;
   // generic table
@@ -1405,15 +1405,6 @@ async function makeSummaryImage(){
     [{x:90},{x:150,w:800},{x:560,a:"right",w:900},{x:610}],
     krows.map((r,i)=>[String(i+1),r.sa||"—",{t:String(N(r.qty)),c:N(r.qty)>0?"#9be000":"#9aa49f"},String(r.remark||"").slice(0,26)]),
     ["",he?"סה\"כ":"TOTAL",{t:String(kan),c:"#3fb6ff"},""]);
-  // lines
-  x.fillStyle="#76b900";x.font=font(800,26);x.fillText(he?"נוכחות לפי קו":"ATTENDANCE BY LINE",70,y);y+=22;
-  LINES.forEach((L,i)=>{const ls=stats(emps.filter(e=>e.area===L)),cx=70+i*320;x.fillStyle="#101713";x.beginPath();x.roundRect(cx,y,300,104,18);x.fill();x.fillStyle="#fff";x.font=font(900,34);x.fillText(L,cx+26,y+46);x.fillStyle="#9aa49f";x.font=font(600,22);x.fillText(`${ls.present}/${ls.planned} ${he?"נוכחים":"present"}`,cx+26,y+82);
-    x.fillStyle="#1b251f";x.fillRect(cx+170,y+36,104,10);x.fillStyle="#9be000";x.fillRect(cx+170,y+36,104*(ls.pct||0),10)});
-  y+=104+56;
-  x.fillStyle="#ff5c5c";x.font=font(800,26);x.fillText(`${he?"חסרים":"ABSENT"} (${absent.length})`,70,y);y+=44;
-  x.font=font(600,27);x.fillStyle="#eef3f0";const col2=absent.length>6;
-  absent.slice(0,12).forEach((nm,i)=>{const cx=70+(col2?(i%2)*480:0),cy=y+Math.floor(col2?i/2:i)*44;const rtl=/[֐-׿]/.test(nm);x.direction=rtl?"rtl":"ltr";x.textAlign=rtl?"right":"left";x.fillText("• "+nm,rtl?cx+460:cx,cy);x.direction="ltr";x.textAlign="left"});
-  if(!absent.length){x.fillStyle="#9be000";x.fillText(he?"אין חסרים ✓":"No absences ✓",70,y)}
   x.fillStyle="#76b900";x.fillRect(0,H-70,W,70);x.fillStyle="#081300";x.font=font(900,26);x.fillText("NVIDIA SWITCH · OPERATIONS CONTROL CENTER",70,H-26);
   return new Promise(r=>c.toBlob(r,"image/png"));
 }
