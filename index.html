@@ -546,19 +546,17 @@ textarea.raw:focus{border-color:var(--nv)}
             <div class="card">
               <div class="ctitle">MECH SETTINGS</div>
               <div class="mbody">
-                <p class="hint">PLAN is manual and is never taken from QMS. Only configured part numbers and source stations are updated.</p>
-                <table class="etbl" style="width:100%"><thead><tr><th>PART NUMBER</th><th style="width:110px">PLAN</th><th style="width:44px"></th></tr></thead><tbody id="qMechParts"></tbody></table>
-                <div class="toolbar" style="margin:10px 0"><button class="btn sm g" id="qAddMech">+ ADD PART</button></div>
-                <div class="field"><label>MECH SOURCE STATIONS</label><input class="ctl" id="qMechSt" placeholder="1080, 1943"></div>
+                <p class="hint">One line per part number + station, each with its own PLAN. The same part number can appear several times with different stations. BUILT is taken from QMS.</p>
+                <table class="etbl" style="width:100%"><thead><tr><th>PART NUMBER</th><th style="width:96px">STATION</th><th style="width:86px">PLAN</th><th style="width:44px"></th></tr></thead><tbody id="qMechParts"></tbody></table>
+                <div class="toolbar" style="margin:10px 0 0"><button class="btn sm g" id="qAddMech">+ ADD LINE</button></div>
               </div>
             </div>
             <div class="card">
               <div class="ctitle">PACK SETTINGS</div>
               <div class="mbody">
-                <p class="hint">PLAN is manual. PACKED quantity is taken from QMS at the pack station.</p>
-                <table class="etbl" style="width:100%"><thead><tr><th>PART NUMBER</th><th style="width:110px">PLAN</th><th style="width:44px"></th></tr></thead><tbody id="qPackParts"></tbody></table>
-                <div class="toolbar" style="margin:10px 0"><button class="btn sm g" id="qAddPack">+ ADD PART</button></div>
-                <div class="field"><label>PACK SOURCE STATIONS</label><input class="ctl" id="qPackSt" placeholder="e.g. 1500"></div>
+                <p class="hint">One line per part number + station, each with its own PLAN. PACKED is taken from QMS.</p>
+                <table class="etbl" style="width:100%"><thead><tr><th>PART NUMBER</th><th style="width:96px">STATION</th><th style="width:86px">PLAN</th><th style="width:44px"></th></tr></thead><tbody id="qPackParts"></tbody></table>
+                <div class="toolbar" style="margin:10px 0 0"><button class="btn sm g" id="qAddPack">+ ADD LINE</button></div>
               </div>
             </div>
             <div class="card">
@@ -655,6 +653,7 @@ textarea.raw:focus{border-color:var(--nv)}
   <button data-v="settings" class="editonly"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>SETTINGS</span></button>
 </div>
 <div class="mback" id="mback"><div class="modal" id="modal"></div></div>
+<datalist id="dlSt"></datalist>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -672,7 +671,7 @@ function emptyState(){return{
   pack:{rows:[],planDate:""},
   kanban:{rows:[],statusAt:null},
   mp:{departments:["TEST OPERATORS","MECHANICS"],roles:["TEST OPERATOR","QC","MECHANIC"],employees:[],records:[],filters:{shift:"ALL",area:"ALL"}},
-  qms:{mechParts:[],mechStations:["1080","1943"],packParts:[],packStations:[],autoClean:true,kanbanParts:[],kanbanStation:"1181",lastRaw:"",lastImport:null},
+  qms:{mechParts:[],mechStations:[],packParts:[],packStations:[],autoClean:true,kanbanParts:[],kanbanStation:"1181",lastRaw:"",lastImport:null},
   lastUpdated:null
 }}
 let S=load();
@@ -1010,36 +1009,35 @@ function empModal(emp){
 function refreshRail(){const all=stats(S.mp.employees.filter(e=>e.active!==false&&shiftMatch(e,shiftAt().letter)));$("railAtt").textContent=all.planned?Math.round(all.pct*100)+"%":"—";$("railMech").textContent=mechTotals().pct+"%"}
 
 /* ================================================================== QMS */
+function normParts(list,fallback){const out=[];(list||[]).forEach(x=>{const pn=String(x.pn||"").trim().toUpperCase(),plan=Math.max(0,Math.floor(N(x.plan)));
+  if(x.station!==undefined)out.push({pn,station:String(x.station||"").trim(),plan});else if((fallback||[]).length)fallback.forEach(st=>out.push({pn,station:String(st),plan}));else out.push({pn,station:"",plan})});return out}
 function renderQms(){
-  const q=S.qms;
-  $("qMechParts").innerHTML=q.mechParts.map((r,i)=>`<tr><td><input data-mpn="${i}" value="${esc(r.pn)}"></td><td><input type="number" min="0" data-mplan="${i}" value="${N(r.plan)}"></td><td><button class="btn sm r" data-mdel="${i}">✕</button></td></tr>`).join("")||`<tr><td colspan="3" class="hint">No parts configured</td></tr>`;
+  const q=S.qms;q.mechParts=normParts(q.mechParts,q.mechStations);q.packParts=normParts(q.packParts,q.packStations);
+  const known=[...new Set([...S.mech.stations.map(s=>s.code),...q.mechParts.map(p=>p.station),...q.packParts.map(p=>p.station),q.kanbanStation].filter(Boolean))];
+  $("dlSt").innerHTML=known.map(c=>`<option value="${esc(c)}">${esc(stName(c)!=="UNKNOWN"?stName(c):"")}</option>`).join("");
+  const rowH=(k,r,i)=>`<tr><td><input data-${k}pn="${i}" value="${esc(r.pn)}" placeholder="MLSA…"></td><td><input data-${k}st="${i}" value="${esc(r.station)}" list="dlSt" inputmode="numeric" placeholder="1080"></td><td><input type="number" min="0" data-${k}plan="${i}" value="${N(r.plan)}"></td><td><button class="btn sm r" data-${k}del="${i}">✕</button></td></tr>`;
+  $("qMechParts").innerHTML=q.mechParts.map((r,i)=>rowH("m",r,i)).join("")||`<tr><td colspan="4" class="hint">No lines configured</td></tr>`;
+  $("qPackParts").innerHTML=q.packParts.map((r,i)=>rowH("p",r,i)).join("")||`<tr><td colspan="4" class="hint">No lines configured</td></tr>`;
   $("qKanParts").innerHTML=q.kanbanParts.map((pn,i)=>`<tr><td><input data-kpn="${i}" value="${esc(pn)}"></td><td><button class="btn sm r" data-kdel="${i}">✕</button></td></tr>`).join("")||`<tr><td colspan="2" class="hint">No parts configured</td></tr>`;
-  q.packParts=q.packParts||[];q.packStations=q.packStations||[];
-  $("qPackParts").innerHTML=q.packParts.map((r,i)=>`<tr><td><input data-ppn="${i}" value="${esc(r.pn)}"></td><td><input type="number" min="0" data-pplan="${i}" value="${N(r.plan)}"></td><td><button class="btn sm r" data-pdel="${i}">✕</button></td></tr>`).join("")||`<tr><td colspan="3" class="hint">No parts configured</td></tr>`;
-  $("qPackSt").value=q.packStations.join(", ");
   {const sg=$("qClean");sg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",(b.dataset.v==="1")===(q.autoClean!==false)));requestAnimationFrame(()=>segPill(sg))}
-  $("qMechSt").value=q.mechStations.join(", ");$("qKanSt").value=q.kanbanStation;
+  $("qKanSt").value=q.kanbanStation;
   if(!$("qmsRaw").value&&q.lastRaw)$("qmsRaw").value=q.lastRaw;
   $("qmsBadge").textContent=$("qmsRaw").value.trim()?(q.lastImport?"QMS DATA PROCESSED":"QMS DATA READY"):"QMS DATA EMPTY";
   const li=q.lastImport;if(li){$("qRows").textContent=li.rows;$("qMech").textContent=li.mech;$("qKan").textContent=li.kanban;$("qIgn").textContent=li.ignored;$("qLast").textContent=li.timestamp}
   const m=$("v-qms");
-  m.querySelectorAll("[data-mpn]").forEach(x=>x.oninput=()=>{q.mechParts[+x.dataset.mpn].pn=x.value.toUpperCase().trim();save()});
-  m.querySelectorAll("[data-mplan]").forEach(x=>{x.oninput=()=>{q.mechParts[+x.dataset.mplan].plan=Math.max(0,Math.floor(N(x.value)));save()};x.onchange=()=>applyPlans("mech",q.mechParts[+x.dataset.mplan])});
-  m.querySelectorAll("[data-mpn]").forEach(x=>x.addEventListener("change",()=>applyPlans("mech",q.mechParts[+x.dataset.mpn])));
-  m.querySelectorAll("[data-mdel]").forEach(x=>x.onclick=()=>{q.mechParts.splice(+x.dataset.mdel,1);save();renderQms()});
-  m.querySelectorAll("[data-ppn]").forEach(x=>x.oninput=()=>{q.packParts[+x.dataset.ppn].pn=x.value.toUpperCase().trim();save()});
-  m.querySelectorAll("[data-pplan]").forEach(x=>{x.oninput=()=>{q.packParts[+x.dataset.pplan].plan=Math.max(0,Math.floor(N(x.value)));save()};x.onchange=()=>applyPlans("pack",q.packParts[+x.dataset.pplan])});
-  m.querySelectorAll("[data-ppn]").forEach(x=>x.addEventListener("change",()=>applyPlans("pack",q.packParts[+x.dataset.ppn])));
-  m.querySelectorAll("[data-pdel]").forEach(x=>x.onclick=()=>{q.packParts.splice(+x.dataset.pdel,1);save();renderQms()});
+  [["m","mechParts","mech"],["p","packParts","pack"]].forEach(([k,key,kind])=>{
+    m.querySelectorAll(`[data-${k}pn]`).forEach(x=>{x.oninput=()=>{q[key][+x.dataset[k+"pn"]].pn=x.value.toUpperCase().trim();save()};x.onchange=()=>applyPlans(kind,q[key][+x.dataset[k+"pn"]])});
+    m.querySelectorAll(`[data-${k}st]`).forEach(x=>{x.oninput=()=>{q[key][+x.dataset[k+"st"]].station=x.value.trim();save()};x.onchange=()=>applyPlans(kind,q[key][+x.dataset[k+"st"]])});
+    m.querySelectorAll(`[data-${k}plan]`).forEach(x=>{x.oninput=()=>{q[key][+x.dataset[k+"plan"]].plan=Math.max(0,Math.floor(N(x.value)));save()};x.onchange=()=>applyPlans(kind,q[key][+x.dataset[k+"plan"]])});
+    m.querySelectorAll(`[data-${k}del]`).forEach(x=>x.onclick=()=>{q[key].splice(+x.dataset[k+"del"],1);save();renderQms()});
+  });
   m.querySelectorAll("[data-kpn]").forEach(x=>x.oninput=()=>{q.kanbanParts[+x.dataset.kpn]=x.value.toUpperCase().trim();save()});
   m.querySelectorAll("[data-kdel]").forEach(x=>x.onclick=()=>{q.kanbanParts.splice(+x.dataset.kdel,1);save();renderQms()});
 }
-$("qAddMech").onclick=()=>{S.qms.mechParts.push({pn:"",plan:0});save();renderQms()};
-$("qAddPack").onclick=()=>{S.qms.packParts=S.qms.packParts||[];S.qms.packParts.push({pn:"",plan:0});save();renderQms()};
-$("qPackSt").onchange=()=>{S.qms.packStations=$("qPackSt").value.split(/[;,\s]+/).map(x=>x.trim()).filter(Boolean);save();renderQms()};
+$("qAddMech").onclick=()=>{const l=S.qms.mechParts[S.qms.mechParts.length-1];S.qms.mechParts.push({pn:l?l.pn:"",station:"",plan:0});save();renderQms();const ins=document.querySelectorAll("[data-mst]");if(ins.length)ins[ins.length-1].focus()};
+$("qAddPack").onclick=()=>{S.qms.packParts.push({pn:"",station:"",plan:0});save();renderQms();const ins=document.querySelectorAll("[data-ppn]");if(ins.length)ins[ins.length-1].focus()};
 $("qClean").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.qms.autoClean=b.dataset.v==="1";save(S.qms.autoClean?"AUTO-CLEAN ON":"AUTO-CLEAN OFF");renderQms()};
 $("qAddKan").onclick=()=>{S.qms.kanbanParts.push("");save();renderQms()};
-$("qMechSt").onchange=()=>{S.qms.mechStations=$("qMechSt").value.split(/[;,\s]+/).map(x=>x.trim()).filter(Boolean);save();renderQms()};
 $("qKanSt").onchange=()=>{S.qms.kanbanStation=$("qKanSt").value.trim()||"1181";save();renderQms()};
 $("qmsRaw").addEventListener("input",()=>{$("qmsBadge").textContent=$("qmsRaw").value.trim()?"QMS DATA READY":"QMS DATA EMPTY"});
 $("qmsClear").onclick=()=>{$("qmsRaw").value="";S.qms.lastRaw="";save();$("qmsBadge").textContent="QMS DATA EMPTY"};
@@ -1059,34 +1057,32 @@ function qmsParse(raw){
   return{lines,entries,unparsed};
 }
 $("qmsProcess").onclick=()=>{
-  const q=S.qms;q.mechParts=q.mechParts.map(x=>({pn:String(x.pn||"").trim().toUpperCase(),plan:Math.max(0,Math.floor(N(x.plan)))})).filter(x=>x.pn);
-  q.mechStations=$("qMechSt").value.split(/[;,\s]+/).map(x=>x.trim()).filter(Boolean);
-  q.packParts=(q.packParts||[]).map(x=>({pn:String(x.pn||"").trim().toUpperCase(),plan:Math.max(0,Math.floor(N(x.plan)))})).filter(x=>x.pn);q.packStations=$("qPackSt").value.split(/[;,\s]+/).map(x=>x.trim()).filter(Boolean);
+  const q=S.qms;q.mechParts=normParts(q.mechParts,q.mechStations).filter(x=>x.pn);q.packParts=normParts(q.packParts,q.packStations).filter(x=>x.pn);
   q.kanbanParts=q.kanbanParts.map(x=>String(x||"").trim().toUpperCase()).filter(Boolean);q.kanbanStation=$("qKanSt").value.trim()||"1181";
   const raw=$("qmsRaw").value;if(!raw.trim()){$("qmsResult").textContent="Paste QMS3 data before processing.";return}
   const P=qmsParse(raw),idx=new Map();P.entries.forEach(e=>{const k=e.pn+"|"+e.station;if(!idx.has(k))idx.set(k,[]);idx.get(k).push(e)});
-  const warn=[],mechV={},kanV={},stNames={},mechM=new Set(),kanM=new Set();
-  for(const part of q.mechParts)for(const st of q.mechStations){const k=part.pn+"|"+st,l=idx.get(k)||[];if(l.length===1){mechV[k]=l[0].qty;stNames[st]=l[0].stationName||stNames[st];mechM.add(part.pn)}else if(l.length>1)warn.push(`${part.pn} — Station ${st}: duplicate QMS entry`);else warn.push(`${part.pn} — Station ${st} not found`)}
+  const warn=[],mechV={},kanV={},packV={},stNames={},mechM=new Set(),kanM=new Set(),packM=new Set(),removed=[];
+  const match=(parts,V,M,label)=>parts.forEach(part=>{if(!part.station){warn.push(`${part.pn} — ${label}: station missing`);return}const k=part.pn+"|"+part.station,l=idx.get(k)||[];
+    if(l.length===1){V[k]=l[0].qty;stNames[part.station]=stNames[part.station]||l[0].stationName;M.add(k)}else if(l.length>1)warn.push(`${part.pn} — ${label} station ${part.station}: duplicate QMS entry`);else warn.push(`${part.pn} — ${label} station ${part.station} not found`)});
+  match(q.mechParts,mechV,mechM,"MECH");match(q.packParts,packV,packM,"PACK");
   for(const pn of q.kanbanParts){const k=pn+"|"+q.kanbanStation,l=idx.get(k)||[];if(l.length===1){kanV[pn]=l[0].qty;kanM.add(pn)}else if(l.length>1)warn.push(`${pn} — Kanban station ${q.kanbanStation}: duplicate QMS entry`);else warn.push(`${pn} — Kanban station ${q.kanbanStation} not found`)}
-  const packV={},packM=new Set();
-  for(const part of q.packParts)for(const st of q.packStations){const k=part.pn+"|"+st,l=idx.get(k)||[];if(l.length===1){packV[k]=l[0].qty;stNames[st]=stNames[st]||l[0].stationName;packM.add(part.pn)}else if(l.length>1)warn.push(`${part.pn} — Pack station ${st}: duplicate QMS entry`);else warn.push(`${part.pn} — Pack station ${st} not found`)}
   const targeted=new Set([...Object.keys(mechV),...Object.keys(packV),...Object.keys(kanV).map(pn=>pn+"|"+q.kanbanStation)]),ignored=P.unparsed.length+P.entries.filter(e=>!targeted.has(e.pn+"|"+e.station)).length;
-  // apply PACK
-  const removed=[];
-  const packPlan={};q.packParts.forEach(x=>packPlan[x.pn]=x.plan);
-  Object.keys(packV).forEach(k=>{const[pn,st]=k.split("|"),qty=Math.max(0,Math.floor(N(packV[k])));const row=S.pack.rows.find(r=>String(r.pn).toUpperCase()===pn&&String(r.station||"")===st)||S.pack.rows.find(r=>String(r.pn).toUpperCase()===pn&&!r.station);
-    if(row){row.station=st;row.plan=packPlan[pn];row.packed=qty}else S.pack.rows.push({pn,station:st,desc:"",plan:packPlan[pn],packed:qty,remark:""})});
-  // apply MECH
-  const allowed=new Set(q.mechParts.map(x=>x.pn)),planMap={};q.mechParts.forEach(x=>planMap[x.pn]=x.plan);
-  Object.keys(mechV).forEach(k=>{const[pn,st]=k.split("|"),qty=mechV[k];if(!allowed.has(pn)||!q.mechStations.includes(st)||!Number.isFinite(Number(qty)))return;
+  const mPlan={},pPlan={};q.mechParts.forEach(x=>mPlan[x.pn+"|"+x.station]=x.plan);q.packParts.forEach(x=>pPlan[x.pn+"|"+x.station]=x.plan);
+  // apply MECH (per part number + station)
+  Object.keys(mechV).forEach(k=>{const[pn,st]=k.split("|"),qty=Math.max(0,Math.floor(N(mechV[k])));
     if(!S.mech.stations.some(s=>s.code===st))S.mech.stations.push({code:st,name:(stNames[st]||"QMS STATION "+st).toUpperCase()});
     const row=S.mech.rows.find(r=>String(r.pn).toUpperCase()===pn&&String(r.station)===st);
-    if(row){row.plan=planMap[pn];row.built=Math.max(0,Math.floor(qty))}else S.mech.rows.push({pn,station:st,plan:planMap[pn],built:Math.max(0,Math.floor(qty)),remark:""})});
-  S.mech.rows.forEach(r=>{const pn=String(r.pn).toUpperCase();if(allowed.has(pn)&&q.mechStations.includes(String(r.station))&&pn in planMap)r.plan=planMap[pn]});
-  // AUTO-CLEAN: drop rows whose part number is missing from the pasted QMS data
+    if(row){row.plan=mPlan[k];row.built=qty}else S.mech.rows.push({pn,station:st,plan:mPlan[k],built:qty,remark:""})});
+  S.mech.rows.forEach(r=>{const k=String(r.pn).toUpperCase()+"|"+String(r.station);if(k in mPlan)r.plan=mPlan[k]});
+  // apply PACK (per part number + station)
+  Object.keys(packV).forEach(k=>{const[pn,st]=k.split("|"),qty=Math.max(0,Math.floor(N(packV[k])));
+    const row=S.pack.rows.find(r=>String(r.pn).toUpperCase()===pn&&String(r.station||"")===st)||S.pack.rows.find(r=>String(r.pn).toUpperCase()===pn&&!r.station);
+    if(row){row.station=st;row.plan=pPlan[k];row.packed=qty}else S.pack.rows.push({pn,station:st,desc:"",plan:pPlan[k],packed:qty,remark:""})});
+  S.pack.rows.forEach(r=>{const k=String(r.pn).toUpperCase()+"|"+String(r.station||"");if(k in pPlan)r.plan=pPlan[k]});
+  // AUTO-CLEAN: drop rows whose part number (or configured part+station) is missing from the pasted QMS data
   if(q.autoClean!==false&&P.entries.length){const seen=new Set(P.entries.map(e=>e.pn)),found=new Set(P.entries.map(e=>e.pn+"|"+e.station));
-    S.mech.rows=S.mech.rows.filter(r=>{const pn=String(r.pn||"").toUpperCase(),st=String(r.station);const keep=!pn||(seen.has(pn)&&(!q.mechStations.includes(st)||found.has(pn+"|"+st)));if(!keep)removed.push(`MECH ${pn} (${st})`);return keep});
-    S.pack.rows=S.pack.rows.filter(r=>{const pn=String(r.pn||"").toUpperCase(),st=String(r.station||"");const keep=!pn||(seen.has(pn)&&(!st||!q.packStations.includes(st)||found.has(pn+"|"+st)));if(!keep)removed.push(`PACK ${pn}`);return keep})}
+    S.mech.rows=S.mech.rows.filter(r=>{const pn=String(r.pn||"").toUpperCase(),k=pn+"|"+String(r.station);const keep=!pn||(seen.has(pn)&&(!(k in mPlan)||found.has(k)));if(!keep)removed.push(`MECH ${pn} (${r.station})`);return keep});
+    S.pack.rows=S.pack.rows.filter(r=>{const pn=String(r.pn||"").toUpperCase(),k=pn+"|"+String(r.station||"");const keep=!pn||(seen.has(pn)&&(!(k in pPlan)||found.has(k)));if(!keep)removed.push(`PACK ${pn}${r.station?" ("+r.station+")":""}`);return keep})}
   // apply KANBAN
   if(q.kanbanParts.length){const prev=new Map();S.kanban.rows.forEach(r=>{const pn=String(r.sa||"").toUpperCase();if(pn&&!prev.has(pn))prev.set(pn,r)});const next=[];
     q.kanbanParts.forEach(pn=>{if(pn in kanV)next.push({sa:pn,qty:Math.max(0,Math.floor(N(kanV[pn]))),remark:prev.get(pn)?.remark||""});else if(prev.has(pn))next.push({...prev.get(pn)})});
@@ -1408,7 +1404,7 @@ const HE={"MECH PLAN":"תוכנית MECH","STATUS KANBAN":"סטטוס KANBAN","D
 "DATA & BACKUP":"נתונים וגיבוי","⬇ EXPORT BACKUP":"⬇ ייצוא גיבוי","⬆ IMPORT DATA / BACKUP":"⬆ ייבוא נתונים / גיבוי","RESET CURRENT SHIFT ATTENDANCE":"איפוס נוכחות המשמרת","ERASE ALL DATA":"מחיקת כל הנתונים","CHANGE ACCESS CODE":"החלפת קוד גישה","ABOUT":"אודות",
 "NEWS TICKER":"פס הודעות","SAVE MESSAGES":"שמירת הודעות","SHOW":"הצג","HIDE":"הסתר","MECH PACE":"קצב MECH","PLAN = ONE SHIFT":"תוכנית = משמרת אחת","PLAN = FULL DAY":"תוכנית = יום שלם","NEWS":"הודעות",
 "LIVE STATUS":"סטטוס חי","ATTENDANCE":"נוכחות","DATA":"נתונים","LIVE SYNC":"סנכרון חי","● LIVE SYNC":"● סנכרון חי","MORNING":"בוקר","NIGHT":"לילה","PRODUCTION":"ייצור","NETWORKING":"תקשורת","CONTROL":"בקרה",
-"ACCESS CODE":"קוד גישה","UNLOCK":"כניסה","USE WITHOUT SYNC":"המשך בלי סנכרון","IMPORT DATA":"ייבוא נתונים","SHIFT SUMMARY IMAGE":"תמונת סיכום משמרת","DOWNLOAD":"הורדה","PRODUCTION DATA":"נתוני ייצור","STATIONS":"תחנות","+ ADD ROW":"+ הוספת שורה","+ ADD STATION":"+ הוספת תחנה","SAVE & UPDATE STATUS":"שמירה ועדכון סטטוס","ATTENDANCE FOR":"נוכחות עבור","RECORDING FOR":"רישום עבור","present ·":"נוכחים ·","absent ·":"חסרים ·","planned":"מתוכננים","min lost ·":"דק' אבדו ·","events":"אירועים","events ·":"אירועים ·","OFFLINE MODE":"ללא סנכרון","THIS DEVICE":"מכשיר זה","CONNECTING…":"מתחבר…","NO CONNECTION":"אין חיבור","OFFLINE":"לא מחובר","WRONG CODE":"קוד שגוי","SYNC ERROR":"שגיאת סנכרון","LIVE STATUS":"סטטוס חי","PACK PLAN":"תוכנית אריזה","PACKING CONTROL DASHBOARD":"לוח בקרת אריזה","TOTAL PACKED":"סה\"כ נארזו","UNITS":"יחידות","PACKED":"נארזו","CUSTOMER / PROJECT":"לקוח / פרויקט","PACK SUMMARY BY CUSTOMER":"סיכום אריזה לפי לקוח","PLAN vs PACKED BY PN":"תוכנית מול אריזה לפי PN","PACK DATE":"תאריך אריזה","PACK SETTINGS":"הגדרות PACK","PACK SOURCE STATIONS":"תחנות מקור PACK","AUTO-CLEAN":"ניקוי אוטומטי","ON":"פעיל","OFF":"כבוי","MORE":"עוד","PACK PLAN — EDIT DATA":"תוכנית אריזה — עריכה","MECH SOURCE STATIONS":"תחנות מקור MECH","KANBAN SOURCE STATION":"תחנת מקור KANBAN","ROWS DETECTED":"שורות שזוהו","MECH MATCHED":"MECH תואמו","KANBAN MATCHED":"KANBAN תואמו","IGNORED ROWS":"שורות שהתעלמו","LAST IMPORT":"ייבוא אחרון"};
+"ACCESS CODE":"קוד גישה","UNLOCK":"כניסה","USE WITHOUT SYNC":"המשך בלי סנכרון","IMPORT DATA":"ייבוא נתונים","SHIFT SUMMARY IMAGE":"תמונת סיכום משמרת","DOWNLOAD":"הורדה","PRODUCTION DATA":"נתוני ייצור","STATIONS":"תחנות","+ ADD ROW":"+ הוספת שורה","+ ADD STATION":"+ הוספת תחנה","SAVE & UPDATE STATUS":"שמירה ועדכון סטטוס","ATTENDANCE FOR":"נוכחות עבור","RECORDING FOR":"רישום עבור","present ·":"נוכחים ·","absent ·":"חסרים ·","planned":"מתוכננים","min lost ·":"דק' אבדו ·","events":"אירועים","events ·":"אירועים ·","OFFLINE MODE":"ללא סנכרון","THIS DEVICE":"מכשיר זה","CONNECTING…":"מתחבר…","NO CONNECTION":"אין חיבור","OFFLINE":"לא מחובר","WRONG CODE":"קוד שגוי","SYNC ERROR":"שגיאת סנכרון","LIVE STATUS":"סטטוס חי","PACK PLAN":"תוכנית אריזה","PACKING CONTROL DASHBOARD":"לוח בקרת אריזה","TOTAL PACKED":"סה\"כ נארזו","UNITS":"יחידות","PACKED":"נארזו","CUSTOMER / PROJECT":"לקוח / פרויקט","PACK SUMMARY BY CUSTOMER":"סיכום אריזה לפי לקוח","PLAN vs PACKED BY PN":"תוכנית מול אריזה לפי PN","PACK DATE":"תאריך אריזה","PACK SETTINGS":"הגדרות PACK","PACK SOURCE STATIONS":"תחנות מקור PACK","AUTO-CLEAN":"ניקוי אוטומטי","ON":"פעיל","OFF":"כבוי","MORE":"עוד","PACK PLAN — EDIT DATA":"תוכנית אריזה — עריכה","MECH SOURCE STATIONS":"תחנות מקור MECH","KANBAN SOURCE STATION":"תחנת מקור KANBAN","ROWS DETECTED":"שורות שזוהו","MECH MATCHED":"MECH תואמו","KANBAN MATCHED":"KANBAN תואמו","IGNORED ROWS":"שורות שהתעלמו","LAST IMPORT":"ייבוא אחרון","+ ADD LINE":"+ הוספת שורה","STATION":"תחנה","No lines configured":"אין שורות מוגדרות"};
 const HE_RX=[[/^SHIFT ([AB]) · (MORNING|NIGHT)$/,(m,a,b)=>`משמרת ${a} · ${b==="MORNING"?"בוקר":"לילה"}`],[/^SHIFT ([AB])$/,(m,a)=>`משמרת ${a}`],
 [/^(.+) · ends in (\d+)h (\d+)m$/,(m,a,h,mm)=>`${a} · נגמרת בעוד ${h}:${mm}`],[/^(\d+) \/ (\d+) BUILT$/,(m,a,b)=>`${a} / ${b} נבנו`],[/^(\d+) LATE · (\d+) NOT MARKED$/,(m,a,b)=>`${a} איחורים · ${b} לא סומנו`],
 [/^EXPECTED BY NOW: (\d+) · BUILT: (\d+) · (.+) LEFT$/,(m,a,b,c)=>`צפוי עד עכשיו: ${a} · נבנו: ${b} · נותרו ${c}`],[/^(\d+) min$/,(m,a)=>`${a} דק'`],[/^(\d+)h (\d+)m$/,(m,a,b)=>`${a}ש' ${b}ד'`],
@@ -1488,13 +1484,12 @@ $("packEdit").onclick=()=>{
 
 
 /* plan entered in QMS settings flows straight into MECH / PACK */
-function applyPlans(kind,part){if(!part||!part.pn)return;const pn=String(part.pn).toUpperCase(),plan=Math.max(0,Math.floor(N(part.plan)));
-  if(kind==="mech"){const st=S.qms.mechStations||[];let rows=S.mech.rows.filter(r=>String(r.pn).toUpperCase()===pn);const atSrc=rows.filter(r=>st.includes(String(r.station)));if(atSrc.length)rows=atSrc;
-    if(!rows.length){const code=st[0]||(S.mech.stations[0]||{}).code||"";if(code&&!S.mech.stations.some(s=>s.code===code))S.mech.stations.push({code,name:"QMS STATION "+code});S.mech.rows.push({pn,station:code,plan,built:0,remark:""});save(`${pn} ADDED TO MECH — PLAN ${plan}`)}
-    else{rows.forEach(r=>r.plan=plan);save(`MECH PLAN UPDATED — ${pn}: ${plan}`)}}
-  else{let rows=S.pack.rows.filter(r=>String(r.pn).toUpperCase()===pn);
-    if(!rows.length){S.pack.rows.push({pn,station:(S.qms.packStations||[])[0]||"",desc:"",plan,packed:0,remark:""});save(`${pn} ADDED TO PACK — PLAN ${plan}`)}
-    else{rows.forEach(r=>r.plan=plan);save(`PACK PLAN UPDATED — ${pn}: ${plan}`)}}
+function applyPlans(kind,part){if(!part||!part.pn)return;const pn=String(part.pn).toUpperCase(),st=String(part.station||"").trim(),plan=Math.max(0,Math.floor(N(part.plan)));
+  if(kind==="mech"){if(!st)return;const row=S.mech.rows.find(r=>String(r.pn).toUpperCase()===pn&&String(r.station)===st);
+    if(!S.mech.stations.some(s=>s.code===st))S.mech.stations.push({code:st,name:"STATION "+st});
+    if(row){if(row.plan===plan)return;row.plan=plan;save(`MECH PLAN UPDATED — ${pn} @ ${st}: ${plan}`)}else{S.mech.rows.push({pn,station:st,plan,built:0,remark:""});save(`${pn} @ ${st} ADDED TO MECH — PLAN ${plan}`)}}
+  else{let row=S.pack.rows.find(r=>String(r.pn).toUpperCase()===pn&&String(r.station||"")===st)||(st?S.pack.rows.find(r=>String(r.pn).toUpperCase()===pn&&!r.station):null);
+    if(row){if(row.plan===plan&&String(row.station||"")===st)return;row.plan=plan;if(st)row.station=st;save(`PACK PLAN UPDATED — ${pn}: ${plan}`)}else{S.pack.rows.push({pn,station:st,desc:"",plan,packed:0,remark:""});save(`${pn} ADDED TO PACK — PLAN ${plan}`)}}
   refreshRail()}
 /* ================================================================== render */
 function render(v){if(v==="pack")renderPack();else if(v==="downtime")renderDowntime();else if(v==="history")renderHistory();else if(v==="mech")renderMech();else if(v==="kanban")renderKanban();else if(v==="manpower")renderManpower();else if(v==="qms")renderQms();else if(v==="settings")renderSettings()}
