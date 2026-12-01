@@ -23,7 +23,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* ============ layout ============ */
 #app{position:fixed;inset:0;display:grid;grid-template-columns:var(--rail) 1fr}
-.main{position:relative;display:grid;grid-template-rows:var(--top) 1fr;min-width:0;
+.main{position:relative;display:grid;grid-template-rows:var(--top) 1fr auto;min-width:0;
   background:radial-gradient(900px 500px at 80% -10%,rgba(118,185,0,.07),transparent 60%),
              radial-gradient(700px 500px at 10% 110%,rgba(63,182,255,.04),transparent 60%),var(--bg)}
 .main::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
@@ -62,20 +62,22 @@ button,input,select,textarea{font:inherit;color:inherit}
 .rail-copy b{color:var(--nv)}
 
 /* ============ top bar ============ */
-.top{position:relative;z-index:5;display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(10,15,12,.95),rgba(5,8,6,.92));backdrop-filter:blur(8px)}
-.tabs{position:relative;display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:#060a08}
-.tab{position:relative;z-index:1;border:0;background:transparent;color:#aeb8b3;padding:11px 16px;border-radius:9px;font-weight:800;font-size:13px;letter-spacing:.8px;cursor:pointer;white-space:nowrap;transition:color .25s}
+.top{position:relative;z-index:5;display:flex;align-items:center;gap:10px;padding:0 14px;min-width:0;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(10,15,12,.95),rgba(5,8,6,.92));backdrop-filter:blur(8px)}
+.tabs{position:relative;display:flex;gap:2px;padding:4px;min-width:0;flex:0 1 auto;overflow-x:auto;scrollbar-width:none;border:1px solid var(--line);border-radius:12px;background:#060a08}
+.tab{position:relative;z-index:1;flex:0 0 auto;border:0;background:transparent;color:#aeb8b3;padding:11px 13px;border-radius:9px;font-weight:800;font-size:12.5px;letter-spacing:.6px;cursor:pointer;white-space:nowrap;transition:color .25s}
 .tab:hover{color:#fff}
 .tab.on{color:#eaffc9}
 .tab .ic{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin-right:7px;stroke:currentColor;fill:none;stroke-width:2}
 .tab-ind{position:absolute;top:4px;bottom:4px;border-radius:9px;background:linear-gradient(180deg,rgba(118,185,0,.22),rgba(118,185,0,.07));box-shadow:inset 0 0 0 1px rgba(118,185,0,.55),0 0 18px rgba(118,185,0,.14);transition:left .45s var(--ease),width .45s var(--ease)}
 .tab-ind::after{content:"";position:absolute;left:18%;right:18%;bottom:-1px;height:2px;border-radius:2px;background:var(--nv2);box-shadow:0 0 10px var(--nv2)}
 .spacer{flex:1}
-.clock{display:flex;align-items:center;gap:16px;border:1px solid var(--line);border-radius:12px;padding:7px 14px;background:#060a08}
+.clock{flex:0 0 auto;display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:12px;padding:7px 14px;background:#060a08}
 .clock .date{font-size:12px;color:var(--muted);letter-spacing:1px}
 .clock .time{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:1px}
 .clock .time .sec{font-size:13px;color:var(--nv);margin-left:2px}
-.shiftchip{display:flex;flex-direction:column;gap:5px;min-width:190px}
+.shiftchip{display:flex;flex-direction:column;gap:5px;min-width:176px}
+.top .iconbtn,.top .statusbadge{flex:0 0 auto}
+@media (max-width:1750px){.tab:not(.on) .lbl2{display:none}.tab:not(.on) .ic{margin:0}.tab{padding:11px 12px}}
 .shiftchip .lbl{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:1px}
 .shiftchip .letter{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--nv);color:#071200;font-weight:900}
 .shiftbar{height:4px;border-radius:4px;background:#1b241f;overflow:hidden}
@@ -131,7 +133,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ctitle .sub{margin-left:auto;color:var(--muted);font-weight:600;font-size:11px;letter-spacing:.5px}
 .kpi{display:flex;align-items:center;gap:16px;padding:18px 20px;transition:transform .25s,border-color .25s}
 .kpi:hover{transform:translateY(-3px);border-color:var(--nv-line)}
-.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent,var(--nv));box-shadow:0 0 12px var(--accent,var(--nv))}
+.kpi::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:3px;background:var(--accent,var(--nv));box-shadow:0 0 12px var(--accent,var(--nv))}
 .kpi .ico{width:54px;height:54px;flex:0 0 54px;border-radius:14px;display:grid;place-items:center;background:rgba(118,185,0,.08);border:1px solid rgba(118,185,0,.25)}
 .kpi .ico svg{width:30px;height:30px;stroke:var(--accent,var(--nv));fill:none;stroke-width:2}
 .kpi .t{font-size:11.5px;letter-spacing:1.8px;color:var(--muted);font-weight:700}
@@ -146,7 +148,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* tables */
 .tbl{width:100%;border-collapse:collapse}
-.tbl th{font-size:11px;letter-spacing:1.4px;color:#cfe8a8;text-align:left;padding:11px 14px;background:linear-gradient(180deg,rgba(118,185,0,.22),rgba(118,185,0,.10));border-bottom:1px solid var(--nv-line);white-space:nowrap}
+.tbl th{font-size:11px;letter-spacing:1.4px;color:#cfe8a8;text-align:start;padding:11px 14px;background:linear-gradient(180deg,rgba(118,185,0,.22),rgba(118,185,0,.10));border-bottom:1px solid var(--nv-line);white-space:nowrap}
 .tbl td{padding:11px 14px;border-bottom:1px solid #1a231e;font-size:14px;vertical-align:middle}
 .tbl tbody tr{transition:background .2s}
 .tbl tbody tr:hover{background:rgba(118,185,0,.035)}
@@ -157,7 +159,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 @keyframes rowIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
 .badge{display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:28px;padding:0 8px;border:1px solid rgba(118,185,0,.7);border-radius:7px;color:var(--nv);font-weight:900;font-size:13px;background:rgba(118,185,0,.06)}
 .bar{position:relative;height:12px;border-radius:12px;background:#1b251f;overflow:hidden;flex:1;min-width:60px}
-.bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:12px;background:linear-gradient(90deg,#5ea700,var(--nv2));transition:width 1.2s var(--ease)}
+.bar i{position:absolute;inset-inline-start:0;top:0;bottom:0;width:0;border-radius:12px;background:linear-gradient(90deg,#5ea700,var(--nv2));transition:width 1.2s var(--ease)}
 .bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);transform:translateX(-100%);animation:shine 2.6s ease-in-out infinite}
 @keyframes shine{to{transform:translateX(100%)}}
 .pcell{display:flex;align-items:center;gap:10px}
@@ -279,6 +281,60 @@ textarea.raw:focus{border-color:var(--nv)}
 .banner{display:flex;align-items:center;gap:14px;border:1px dashed var(--nv-line);background:rgba(118,185,0,.05);border-radius:12px;padding:14px 16px;margin-bottom:14px}
 .banner b{color:var(--nv)}
 
+
+/* ===== v3 additions ===== */
+[dir=rtl] .etbl th{text-align:right}
+[dir=rtl] .pct{text-align:left}
+[dir=rtl] .phead .line{background:linear-gradient(270deg,var(--nv-line),transparent)}
+[dir=rtl] .bar i{background:linear-gradient(270deg,#5ea700,var(--nv2))}
+[dir=rtl] .tab .ic{margin-right:0;margin-left:7px}
+/* pace */
+.pace{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;padding:16px 20px;margin-top:14px}
+.pace .big{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.pace .lbl{font-size:11px;letter-spacing:1.8px;color:var(--muted);font-weight:800}
+.pace .sub{font-size:12px;color:#c3ccc7;margin-top:6px}
+.ptrack{position:relative;height:18px;border-radius:18px;background:#1b251f;overflow:visible}
+.ptrack .fill{position:absolute;inset-inline-start:0;top:0;bottom:0;border-radius:18px;background:linear-gradient(90deg,#5ea700,var(--nv2));transition:width 1.2s var(--ease)}
+[dir=rtl] .ptrack .fill{background:linear-gradient(270deg,#5ea700,var(--nv2))}
+.ptrack .exp{position:absolute;top:-6px;bottom:-6px;width:2px;background:#fff;box-shadow:0 0 10px #fff;transition:inset-inline-start 1.2s var(--ease)}
+.ptrack .exp::after{content:attr(data-l);position:absolute;top:-17px;transform:translateX(-50%);font-size:10px;font-weight:800;letter-spacing:1px;color:#fff;white-space:nowrap}
+.ahead{color:var(--nv2)}.behind{color:var(--red)}
+.pace.behind-box{border-color:rgba(255,92,92,.45);box-shadow:0 0 0 1px rgba(255,92,92,.15),0 14px 34px rgba(0,0,0,.28)}
+.bar .mk{position:absolute;top:-3px;bottom:-3px;width:2px;background:rgba(255,255,255,.85);z-index:2}
+/* downtime */
+.open-stop{display:flex;align-items:center;gap:16px;padding:16px 18px;border:1px solid rgba(255,92,92,.55);border-radius:12px;background:linear-gradient(90deg,rgba(255,92,92,.14),rgba(255,92,92,.04));margin-bottom:12px;animation:alarm 1.6s ease-in-out infinite}
+@keyframes alarm{0%,100%{box-shadow:0 0 0 0 rgba(255,92,92,.0)}50%{box-shadow:0 0 22px 2px rgba(255,92,92,.28)}}
+.open-stop .tm{font-size:34px;font-weight:900;color:var(--red);font-variant-numeric:tabular-nums;min-width:120px}
+.open-stop .ds{flex:1}.open-stop .ds b{font-size:16px}.open-stop .ds div{color:#e2c9c9;font-size:13px;margin-top:3px}
+.siren{width:14px;height:14px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(255,92,92,.7);animation:siren 1.2s infinite}
+@keyframes siren{0%{box-shadow:0 0 0 0 rgba(255,92,92,.7)}70%{box-shadow:0 0 0 14px rgba(255,92,92,0)}100%{box-shadow:0 0 0 0 rgba(255,92,92,0)}}
+.btn.stop{background:linear-gradient(180deg,#ff6b6b,#d63c3c);border-color:#ff8a8a;color:#fff}
+.dt-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+/* history */
+.hcharts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.hchart{padding:6px 14px 12px}.hchart svg{width:100%;height:auto;display:block}
+.hchart .grow{transform-box:fill-box;transform-origin:bottom;animation:growY 1s var(--ease) both}
+.hline{stroke-dasharray:2000;stroke-dashoffset:2000;animation:draw 1.8s var(--ease) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.vs{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
+.vsbox{padding:16px 18px}.vsbox .hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.vsbox .row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #1a231e;font-size:14px}
+.vsbox .row b{font-variant-numeric:tabular-nums}
+/* ticker */
+.ticker{position:relative;z-index:5;display:none;align-items:stretch;height:42px;border-top:1px solid var(--nv-line);background:linear-gradient(180deg,#0b120d,#060a07);overflow:hidden}
+.ticker.on{display:flex}
+.ticker .tag{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--nv);color:#081300;font-weight:900;font-size:12px;letter-spacing:1.5px;z-index:2;box-shadow:0 0 18px rgba(118,185,0,.4)}
+.ticker .win{position:relative;flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.ticker .track{position:absolute;top:0;bottom:0;display:flex;align-items:center;white-space:nowrap;will-change:transform;animation:marquee var(--dur,30s) linear infinite}
+.ticker .track span{padding:0 34px;font-size:15px;font-weight:700;color:#eef3f0}
+.ticker .track span::before{content:"◆";color:var(--nv);margin-inline-end:14px;font-size:10px;vertical-align:2px}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+[dir=rtl] .ticker .track{animation-name:marqueeR}
+@keyframes marqueeR{from{transform:translateX(0)}to{transform:translateX(50%)}}
+.langbtn{font-weight:900;font-size:13px;width:auto;padding:0 12px}
+@media (max-width:1100px){.dt-grid,.hcharts{grid-template-columns:1fr}.pace{grid-template-columns:1fr}}
+@media (max-width:820px){.vs{grid-template-columns:1fr}.main{display:flex;flex-direction:column}.ticker{position:sticky;bottom:0}}
+
 /* responsive */
 @media (max-width:1280px){.k4{grid-template-columns:repeat(2,1fr)}.kstatus{grid-template-columns:repeat(2,1fr)}.qstats{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:1100px){:root{--rail:0px}.rail{display:none}.mech-bottom,.mp-grid,.qgrid,.sgrid{grid-template-columns:1fr}.clock .date{display:none}}
@@ -345,11 +401,13 @@ textarea.raw:focus{border-color:var(--nv)}
     <header class="top">
       <nav class="tabs" id="tabs" aria-label="Dashboards">
         <span class="tab-ind" id="tabInd"></span>
-        <button class="tab on" data-v="mech"><svg class="ic" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>MECH PLAN</button>
-        <button class="tab" data-v="kanban"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg>STATUS KANBAN</button>
-        <button class="tab" data-v="manpower"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 13.7c3 .1 5.5 2.2 5.5 5.8"/></svg>DAILY MANPOWER</button>
-        <button class="tab editonly" data-v="qms"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>QMS IMPORT</button>
-        <button class="tab editonly" data-v="settings"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>SETTINGS</button>
+        <button class="tab on" data-v="mech"><svg class="ic" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg><span class="lbl2">MECH PLAN</span></button>
+        <button class="tab" data-v="kanban"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg><span class="lbl2">STATUS KANBAN</span></button>
+        <button class="tab" data-v="manpower"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 13.7c3 .1 5.5 2.2 5.5 5.8"/></svg><span class="lbl2">DAILY MANPOWER</span></button>
+        <button class="tab" data-v="downtime"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2 2 20h20z"/><path d="M12 9v5M12 17h.01"/></svg><span class="lbl2">DOWNTIME</span></button>
+        <button class="tab" data-v="history"><svg class="ic" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg><span class="lbl2">HISTORY</span></button>
+        <button class="tab editonly" data-v="qms"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg><span class="lbl2">QMS IMPORT</span></button>
+        <button class="tab editonly" data-v="settings"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl2">SETTINGS</span></button>
       </nav>
       <div class="spacer"></div>
       <div class="clock" title="Updates automatically">
@@ -364,6 +422,8 @@ textarea.raw:focus{border-color:var(--nv)}
         </div>
       </div>
       <span class="statusbadge" id="syncChip" style="padding:6px 10px;font-size:10.5px" title="Data sync status">LOCAL</span>
+      <button class="iconbtn langbtn" id="langBtn" title="Language">עב</button>
+      <button class="iconbtn" id="shotBtn" title="Shift summary as image (for WhatsApp)"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg></button>
       <button class="iconbtn" id="cycleBtn" title="Auto-rotate dashboards"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg></button>
       <button class="iconbtn" id="dispBtn" title="Display (TV) mode — hides editing, fullscreen"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button>
       <div class="cyclebar" id="cycleBar"></div>
@@ -404,6 +464,27 @@ textarea.raw:focus{border-color:var(--nv)}
           </div>
         </div>
         <div id="mpBody"></div>
+      </section>
+
+      <!-- ================= DOWNTIME ================= -->
+      <section class="view" id="v-downtime">
+        <div class="phead">
+          <div><h1>DOWNTIME</h1><h2>STOPPAGES &amp; LOST TIME — CURRENT SHIFT</h2></div>
+          <div class="line"></div>
+          <button class="btn stop editonly" id="dtStop">■ STOP NOW</button>
+          <button class="btn g editonly" id="dtAdd">+ ADD EVENT</button>
+        </div>
+        <div id="dtBody"></div>
+      </section>
+
+      <!-- ================= HISTORY ================= -->
+      <section class="view" id="v-history">
+        <div class="phead">
+          <div><h1>HISTORY</h1><h2>TRENDS BY SHIFT · SHIFT A vs SHIFT B</h2></div>
+          <div class="line"></div>
+          <div class="seg" id="hRange"><span class="pill"></span><button data-v="7">7</button><button data-v="14" class="on">14</button><button data-v="30">30</button></div>
+        </div>
+        <div id="histBody"></div>
       </section>
 
       <!-- ================= QMS ================= -->
@@ -497,6 +578,21 @@ textarea.raw:focus{border-color:var(--nv)}
             </div>
           </div>
           <div class="card">
+            <div class="ctitle">NEWS TICKER</div>
+            <div class="mbody">
+              <p class="hint">Scrolling messages at the bottom of every screen. One message per line.</p>
+              <textarea class="raw" id="setTicker" style="min-height:110px;font-family:inherit;font-size:14px" placeholder="Customer audit tomorrow 10:00&#10;Safety first — glasses on the line"></textarea>
+              <div class="toolbar" style="margin-top:10px"><div class="seg" id="setTickOn"><span class="pill"></span><button data-v="1">SHOW</button><button data-v="0">HIDE</button></div><button class="btn solid" id="setTickSave">SAVE MESSAGES</button></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">MECH PACE</div>
+            <div class="mbody">
+              <p class="hint">Pace compares built quantity with where you should be by now. Choose what the MECH plan covers.</p>
+              <div class="seg" id="setScope"><span class="pill"></span><button data-v="shift">PLAN = ONE SHIFT</button><button data-v="day">PLAN = FULL DAY</button></div>
+            </div>
+          </div>
+          <div class="card">
             <div class="ctitle">ABOUT</div>
             <div class="mbody">
               <p class="hint">NVIDIA SWITCH · Operations Control Center. Single self-contained page — works offline and on any static host. Last change on this device: <b id="lastUpd">—</b></p>
@@ -505,6 +601,7 @@ textarea.raw:focus{border-color:var(--nv)}
         </div>
       </section>
     </div>
+    <div class="ticker" id="ticker"><div class="tag">📢 <span>NEWS</span></div><div class="win"><div class="track" id="tickTrack"></div></div></div>
   </div>
 </div>
 
@@ -520,7 +617,8 @@ const LINES=["SA","TOP","SFG"];
 const STATUSES=["NOT MARKED","PRESENT","ABSENT","LATE","VACATION"];
 function emptyState(){return{
   version:2,
-  settings:{morningStart:"07:00",nightStart:"19:00",morningLetter:"A",cycleSec:20},
+  settings:{morningStart:"07:00",nightStart:"19:00",morningLetter:"A",cycleSec:20,planScope:"shift"},
+  dt:[],hist:{},ticker:{on:true,items:[]},
   mech:{stations:[{code:"1080",name:"MECH BUILD"},{code:"1493",name:"HSK CLOSING"}],rows:[]},
   kanban:{rows:[],statusAt:null},
   mp:{departments:["TEST OPERATORS","MECHANICS"],roles:["TEST OPERATOR","QC","MECHANIC"],employees:[],records:[],filters:{shift:"ALL",area:"ALL"}},
@@ -530,7 +628,7 @@ function emptyState(){return{
 let S=load();
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.version===2)return deepMerge(emptyState(),x)}catch(e){}return emptyState()}
 function deepMerge(base,x){for(const k in x){if(x[k]&&typeof x[k]==="object"&&!Array.isArray(x[k])&&base[k]&&typeof base[k]==="object"&&!Array.isArray(base[k]))base[k]=deepMerge(base[k],x[k]);else base[k]=x[k]}return base}
-function save(msg){S.lastUpdated=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(msg)toast(readOnly?"VIEW-ONLY — CHANGES ARE NOT SHARED":msg);if(typeof schedulePush==="function")schedulePush()}
+function save(msg){S.lastUpdated=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(msg)toast(readOnly?"VIEW-ONLY — CHANGES ARE NOT SHARED":msg);try{const s=summaryNow();S.hist[s.id]=s;localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof schedulePush==="function")schedulePush()}
 let readOnly=false;
 window.addEventListener("storage",e=>{if(e.key===KEY){S=load();renderAll()}});
 
@@ -594,6 +692,7 @@ function tick(){
   if(curShiftKey&&k!==curShiftKey){toast(`NEW SHIFT STARTED — SHIFT ${sh.letter}`);if(typeof subscribeAtt==="function")subscribeAtt();renderAll()}
   curShiftKey=k;
   if(d.getSeconds()===0)liveRefresh();
+  tickLive(d);
 }
 function liveRefresh(){ // minute-level refresh of time-dependent texts without re-animating
   const ago=$("kanAgo");if(ago)ago.innerHTML=agoText(S.kanban.statusAt);
@@ -612,7 +711,7 @@ function agoText(iso){if(!iso)return"never updated";const m=Math.round((Date.now
 
 /* ------------------------------------------------------------------ navigation + transitions */
 let view="mech",mpSub="dash";
-const views=["mech","kanban","manpower","qms","settings"];
+const views=["mech","kanban","manpower","downtime","history","qms","settings"];
 function moveInd(){const on=document.querySelector(".tab.on"),ind=$("tabInd");if(!on||!on.offsetWidth){ind.style.width="0";return}ind.style.left=on.offsetLeft+"px";ind.style.width=on.offsetWidth+"px"}
 function go(v,auto){
   if(v===view){return}
@@ -631,7 +730,7 @@ window.addEventListener("resize",()=>{moveInd();document.querySelectorAll(".seg"
 /* display mode + auto rotate */
 let cycleTimer=null,cycleStart=0;
 function restartCycle(){if(!cycleTimer)return;cycleStart=performance.now()}
-function cycleLoop(){if(!cycleTimer)return;const ms=Math.max(5,N(S.settings.cycleSec)||20)*1000,el=performance.now()-cycleStart;$("cycleBar").style.width=Math.min(100,el/ms*100)+"%";if(el>=ms){const order=["mech","kanban","manpower"];const i=order.indexOf(view);go(order[(i+1)%order.length],true);cycleStart=performance.now()}cycleTimer=requestAnimationFrame(cycleLoop)}
+function cycleLoop(){if(!cycleTimer)return;const ms=Math.max(5,N(S.settings.cycleSec)||20)*1000,el=performance.now()-cycleStart;$("cycleBar").style.width=Math.min(100,el/ms*100)+"%";if(el>=ms){const order=["mech","kanban","manpower","downtime"];const i=order.indexOf(view);go(order[(i+1)%order.length],true);cycleStart=performance.now()}cycleTimer=requestAnimationFrame(cycleLoop)}
 function setCycle(on){if(on&&!cycleTimer){cycleStart=performance.now();cycleTimer=requestAnimationFrame(cycleLoop)}else if(!on&&cycleTimer){cancelAnimationFrame(cycleTimer);cycleTimer=null;$("cycleBar").style.width="0"}$("cycleBtn").classList.toggle("on",on)}
 $("cycleBtn").onclick=()=>setCycle(!cycleTimer);
 function setDisplay(on){document.body.classList.toggle("disp",on);$("dispBtn").classList.toggle("on",on);
@@ -666,9 +765,10 @@ function renderMech(){
   let h=rows.length?"":emptyBanner("MECH");
   h+=`<div class="grid k4 stagger">${kp("plan","TOTAL PLAN",t.tp,"SYSTEMS")}${kp("built","TOTAL BUILT",t.tb,"SYSTEMS")}${kp("remain","REMAINING",t.rem,"SYSTEMS",t.rem?"#ffb020":"")}
     <div class="card kpi">${ring(t.pct/100)}<div><div class="t">OVERALL PROGRESS</div><div class="u" style="margin-top:6px">${t.tb} / ${t.tp} BUILT</div><div style="margin-top:8px">${chip(stat(t.tp,t.tb))}</div></div></div></div>`;
+  h+=paceHtml();
   h+=`<div class="card" style="margin-top:14px;overflow-x:auto"><table class="tbl"><thead><tr><th>PN</th><th>PROCESS / STATION</th><th class="c">PLAN</th><th class="c">BUILT</th><th class="c">REMAINING</th><th style="width:20%">PROGRESS</th><th>STATUS</th><th style="width:18%">REMARK</th></tr></thead><tbody>`;
   rows.forEach((r,i)=>{const p=prog(N(r.plan),N(r.built)),rem=Math.max(0,N(r.plan)-N(r.built));
-    h+=`<tr class="rowin" style="animation-delay:${i*45}ms"><td class="num">${esc(r.pn)}</td><td><span class="badge">${esc(r.station)}</span> &nbsp;${esc(stName(r.station))}</td><td class="c num">${N(r.plan)}</td><td class="c num">${N(r.built)}</td><td class="c num ${rem?"ambert":"green"}">${rem}</td><td><div class="pcell"><div class="bar"><i data-w="${p}"></i></div><span class="pct">${p}%</span></div></td><td>${chip(stat(N(r.plan),N(r.built)))}</td><td><input class="remark" data-mremark="${i}" value="${esc(r.remark||"")}" placeholder="Add note…"></td></tr>`});
+    h+=`<tr class="rowin" style="animation-delay:${i*45}ms"><td class="num">${esc(r.pn)}</td><td><span class="badge">${esc(r.station)}</span> &nbsp;${esc(stName(r.station))}</td><td class="c num">${N(r.plan)}</td><td class="c num">${N(r.built)}</td><td class="c num ${rem?"ambert":"green"}">${rem}</td><td><div class="pcell"><div class="bar"><span class="mk" data-mk="1" style="inset-inline-start:${(paceFrac()*100).toFixed(1)}%"></span><i data-w="${p}"></i></div><span class="pct">${p}%</span></div></td><td>${chip(stat(N(r.plan),N(r.built)))}</td><td><input class="remark" data-mremark="${i}" value="${esc(r.remark||"")}" placeholder="Add note…"></td></tr>`});
   if(!rows.length)h+=`<tr><td colspan="8" class="empty">No production rows</td></tr>`;
   h+=`</tbody><tfoot><tr><td colspan="2">TOTAL</td><td class="c">${t.tp}</td><td class="c">${t.tb}</td><td class="c">${t.rem}</td><td><div class="pcell"><div class="bar"><i data-w="${t.pct}"></i></div><span class="pct">${t.pct}%</span></div></td><td>${chip(stat(t.tp,t.tb))}</td><td></td></tr></tfoot></table></div>`;
   // summary by PN
@@ -679,7 +779,7 @@ function renderMech(){
   if(!ents.length)h+=`<tr><td colspan="5" class="empty">—</td></tr>`;
   h+=`</tbody></table></div><div class="card"><div class="ctitle">PLAN vs BUILT BY PN</div><div class="legend"><span><i style="background:#76b900"></i>PLAN</span><span><i style="background:#d9dedb"></i>BUILT</span></div><div class="chart">${mechChart(ents)}</div></div></div>`;
   h+=`<div class="card" style="margin-top:14px"><div class="ctitle">PROCESS / STATION KEY</div><div class="keylist">${S.mech.stations.map(s=>`<div class="keyitem"><span class="badge">${esc(s.code)}</span><div><b>${esc(s.name)}</b><small>${esc(s.name)} station</small></div></div>`).join("")}</div></div>`;
-  $("mechBody").innerHTML=h;animate($("mechBody"));
+  $("mechBody").innerHTML=h;animate($("mechBody"));setTimeout(paintPace,120);
   $("railMech").textContent=t.pct+"%";
   $("mechBody").querySelectorAll("[data-mremark]").forEach(el=>el.addEventListener("change",()=>{S.mech.rows[+el.dataset.mremark].remark=el.value;save("REMARK SAVED")}));
 }
@@ -924,7 +1024,7 @@ $("qmsProcess").onclick=()=>{
 };
 
 /* ================================================================== SETTINGS + DATA */
-function renderSettings(){
+function renderSettings(){renderTickerSettings();
   $("setMorning").value=S.settings.morningStart;$("setNight").value=S.settings.nightStart;$("setCycle").value=S.settings.cycleSec;
   const sg=$("setLetter");sg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.settings.morningLetter));requestAnimationFrame(()=>segPill(sg));
   $("lastUpd").textContent=fmtDT(S.lastUpdated);
@@ -955,25 +1055,27 @@ $("resetAllBtn").onclick=()=>confirmBox("ERASE ALL DATA","Delete ALL data on thi
 const FB_CONFIG={apiKey:"AIzaSyDkohqmm2aFHWkqB5aVqTSCgKlsfidlF_Y",authDomain:"nvidia-sw-status.firebaseapp.com",projectId:"nvidia-sw-status",storageBucket:"nvidia-sw-status.firebasestorage.app",messagingSenderId:"351890612558",appId:"1:351890612558:web:ffeebe89bede8641663e1f"};
 const SEED={"s": "0AQRDOW+zTFPZWsHelpE0Q==", "i": "noUFs2RXV5amKBUA", "c": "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"}; // initial data, encrypted with the access code
 const CODE_KEY="NVSW_ACCESS_CODE";
-let db=null,unsubCore=null,unsubAtt=null,attId="",lastCore="",lastAtt="",pushing=false,again=false,pushT=null,pendingRender=false,loadT=null;
+let lastHist="",fsLib=null,fsStore=null,boardCode="";let db=null,unsubCore=null,unsubAtt=null,attId="",lastCore="",lastAtt="",pushing=false,again=false,pushT=null,pendingRender=false,loadT=null;
 function setSync(s){const map={local:["OFFLINE MODE","THIS DEVICE"],connecting:["CONNECTING…","CONNECTING…"],live:["● LIVE SYNC","LIVE SYNC"],denied:["WRONG CODE","WRONG CODE"],offline:["NO CONNECTION","OFFLINE"],err:["SYNC ERROR","SYNC ERROR"]}[s];$("syncChip").textContent=map[0];$("syncState").textContent=map[1];$("syncChip").style.color=s==="live"?"":s==="local"?"var(--muted)":"var(--amber)"}
-function coreBody(){return{settings:S.settings,mech:S.mech,kanban:S.kanban,mp:{departments:S.mp.departments,roles:S.mp.roles,employees:S.mp.employees,filters:S.mp.filters},qms:{...S.qms,lastRaw:String(S.qms.lastRaw||"").slice(0,60000)},lastUpdated:S.lastUpdated}}
+function coreBody(){return{settings:S.settings,ticker:S.ticker,mech:S.mech,kanban:S.kanban,mp:{departments:S.mp.departments,roles:S.mp.roles,employees:S.mp.employees,filters:S.mp.filters},qms:{...S.qms,lastRaw:String(S.qms.lastRaw||"").slice(0,60000)},lastUpdated:S.lastUpdated}}
 function curAttId(){const sh=shiftAt();return `${sh.date}_${sh.letter}`}
-function attBody(){const sh=shiftAt();return{records:S.mp.records.filter(r=>r.date===sh.date&&r.shift===sh.letter)}}
+function attBody(){const sh=shiftAt();return{records:S.mp.records.filter(r=>r.date===sh.date&&r.shift===sh.letter),downtime:S.dt.filter(e=>e.date===sh.date&&e.shift===sh.letter)}}
 function schedulePush(){if(!db)return;clearTimeout(pushT);pushT=setTimeout(flush,450)}
 async function flush(){if(!db)return;if(pushing){again=true;return}pushing=true;
   try{const cb=JSON.stringify(coreBody());if(cb!==lastCore){await db.doc("app/core").set(JSON.parse(cb));lastCore=cb}
       const ab=JSON.stringify(attBody()),id=curAttId();if(ab!==lastAtt){await db.doc("att/"+id).set(JSON.parse(ab));lastAtt=ab}
+      const hs=summaryNow(),hj=JSON.stringify(hs);if(hj!==lastHist){await db.doc("hist/"+id).set(hs);lastHist=hj}
       setSync("live")}
   catch(e){const c=e&&e.code;if(c==="permission-denied"){setSync("denied");toast("ACCESS CODE NOT ACCEPTED — CHANGES NOT SHARED")}else if(c==="unavailable"){setSync("offline");setTimeout(schedulePush,3000)}else setSync("err")}
   pushing=false;if(again){again=false;flush()}}
 function requestRender(){const a=document.activeElement;if(a&&a.closest&&a.closest(".view,.modal")&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pendingRender=true;return}renderAll()}
 document.addEventListener("focusout",()=>setTimeout(()=>{if(pendingRender){const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){pendingRender=false;renderAll()}}},120));
-function applyCore(d){const keepRec=S.mp.records;const n=deepMerge(emptyState(),{version:2,settings:d.settings||{},mech:d.mech||{},kanban:d.kanban||{},mp:d.mp||{},qms:d.qms||{},lastUpdated:d.lastUpdated||null});n.mp.records=keepRec;S=n;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}lastCore=JSON.stringify(coreBody())}
+function applyCore(d){const keepRec=S.mp.records,keepDt=S.dt,keepHist=S.hist;const n=deepMerge(emptyState(),{version:2,ticker:d.ticker||{on:true,items:[]},settings:d.settings||{},mech:d.mech||{},kanban:d.kanban||{},mp:d.mp||{},qms:d.qms||{},lastUpdated:d.lastUpdated||null});n.mp.records=keepRec;n.dt=keepDt;n.hist=keepHist;S=n;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}lastCore=JSON.stringify(coreBody())}
 function subscribeAtt(){if(!db)return;const id=curAttId();if(id===attId&&unsubAtt)return;if(unsubAtt)unsubAtt();attId=id;lastAtt="";
   unsubAtt=db.doc("att/"+id).onSnapshot(snap=>{if(snap.metadata.hasPendingWrites)return;const sh=shiftAt();
     if(!snap.exists){if(attBody().records.length)schedulePush();return}
-    const recs=snap.data().records||[],js=JSON.stringify({records:recs});if(js===lastAtt)return;
+    const recs=snap.data().records||[],dts=snap.data().downtime||[],js=JSON.stringify({records:recs,downtime:dts});if(js===lastAtt)return;
+    S.dt=S.dt.filter(e=>!(e.date===sh.date&&e.shift===sh.letter)).concat(dts.map(e=>({...e})));
     S.mp.records=S.mp.records.filter(r=>!(r.date===sh.date&&r.shift===sh.letter)).concat(recs.map(r=>({...r})));lastAtt=JSON.stringify(attBody());try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}requestRender()},
   e=>{if(e.code==="permission-denied")setSync("denied")})}
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -994,7 +1096,7 @@ async function startSync(code){
   const wrap=p=>{const ref=F.doc(store,"boards",code,...p.split("/"));return{
     set:d=>F.setDoc(ref,d),
     onSnapshot:(n,e)=>F.onSnapshot(ref,{includeMetadataChanges:true},s=>n({exists:s.exists(),data:()=>s.data(),metadata:s.metadata}),err=>e&&e({code:err.code}))}};
-  db={doc:wrap};
+  db={doc:wrap};fsLib=F;fsStore=store;boardCode=code;
   if(unsubCore)unsubCore();if(unsubAtt){unsubAtt();unsubAtt=null;attId=""}
   clearTimeout(loadT);loadT=setTimeout(()=>setSync("offline"),12000);
   unsubCore=db.doc("app/core").onSnapshot(async snap=>{
@@ -1009,12 +1111,219 @@ async function startSync(code){
 }
 (function initSync(){const code=getCode();if(code)startSync(code);else setTimeout(()=>lockScreen(),400)})();
 
+/* ================================================================== v3: PACE */
+function paceFrac(d=new Date()){
+  if(S.settings.planScope==="day"){const ms=tmin(S.settings.morningStart),st=new Date(d);st.setHours(0,ms,0,0);if(st>d)st.setDate(st.getDate()-1);return Math.max(0,Math.min(1,(d-st)/864e5))}
+  const sh=shiftAt(d);return Math.max(0,Math.min(1,(d-sh.start)/(sh.end-sh.start)))}
+function paceData(){const t=mechTotals(),f=paceFrac(),exp=Math.round(t.tp*f),diff=t.tb-exp;
+  const sh=shiftAt();let endT=sh.end;if(S.settings.planScope==="day"){const ms=tmin(S.settings.morningStart),st=new Date();st.setHours(0,ms,0,0);if(st>new Date())st.setDate(st.getDate()-1);endT=new Date(st.getTime()+864e5)}
+  const hrsLeft=Math.max(0.01,(endT-Date.now())/36e5),need=t.rem>0?Math.ceil(t.rem/hrsLeft):0;return{t,f,exp,diff,need,hrsLeft}}
+function paceHtml(){const p=paceData();if(!p.t.tp)return"";const cls=p.diff>=0?"ahead":"behind";
+  return `<div class="card pace ${p.diff<0?"behind-box":""}" id="paceBox"><div><div class="lbl">PACE</div><div class="big ${cls}" id="paceBig">${p.diff>=0?"+":""}${p.diff}</div><div class="sub" id="paceTxt">${p.diff>=0?"AHEAD OF PLAN":"BEHIND PLAN"}</div></div>
+  <div><div class="ptrack"><div class="fill" id="paceFill" style="width:0"></div><div class="exp" id="paceExp" data-l="NOW" style="inset-inline-start:0"></div></div>
+  <div class="sub" id="paceSub" style="margin-top:10px"></div></div>
+  <div style="text-align:end"><div class="lbl">NEEDED RATE</div><div class="big" id="paceNeed">${p.need}</div><div class="sub">PER HOUR</div></div></div>`}
+function paintPace(){const box=$("paceBox");if(!box)return;const p=paceData(),cls=p.diff>=0?"ahead":"behind";
+  $("paceBig").className="big "+cls;$("paceBig").textContent=(p.diff>=0?"+":"")+p.diff;$("paceTxt").textContent=p.diff>=0?"AHEAD OF PLAN":"BEHIND PLAN";
+  box.classList.toggle("behind-box",p.diff<0);
+  $("paceFill").style.width=(p.t.tp?Math.min(100,p.t.tb/p.t.tp*100):0)+"%";$("paceExp").style.insetInlineStart=(p.f*100).toFixed(1)+"%";
+  $("paceSub").textContent=`EXPECTED BY NOW: ${p.exp} · BUILT: ${p.t.tb} · ${Math.floor(p.hrsLeft)}h ${pad(Math.round(p.hrsLeft*60)%60)}m LEFT`;
+  $("paceNeed").textContent=p.need;
+  document.querySelectorAll("[data-mk]").forEach(m=>m.style.insetInlineStart=(p.f*100).toFixed(1)+"%")}
+
+/* ================================================================== v3: DOWNTIME */
+const DT_REASONS=["MACHINE FAILURE","MISSING MATERIAL","QUALITY ISSUE","NO MANPOWER","WAITING FOR TECHNICIAN","TEST / SOFTWARE ISSUE","PLANNED MAINTENANCE","OTHER"];
+const curDt=()=>{const sh=shiftAt();return S.dt.filter(e=>e.date===sh.date&&e.shift===sh.letter)};
+const dtMin=e=>Math.max(0,Math.round(((e.end?new Date(e.end):new Date())-new Date(e.start))/6e4));
+const hhmm=iso=>{if(!iso)return"—";const d=new Date(iso);return pad(d.getHours())+":"+pad(d.getMinutes())};
+const dur=m=>m>=60?`${Math.floor(m/60)}h ${pad(m%60)}m`:`${m} min`;
+function dtStats(list){const total=list.reduce((a,e)=>a+dtMin(e),0),by={};list.forEach(e=>{by[e.reason]=(by[e.reason]||0)+dtMin(e)});const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];return{total,count:list.length,open:list.filter(e=>!e.end).length,top:top?top[0]:"—",by}}
+function renderDowntime(){
+  const list=curDt().sort((a,b)=>new Date(b.start)-new Date(a.start)),st=dtStats(list),open=list.filter(e=>!e.end),sh=shiftAt();
+  let h="";
+  open.forEach(e=>{h+=`<div class="open-stop"><span class="siren"></span><div class="tm" data-since="${esc(e.start)}">${dur(dtMin(e))}</div><div class="ds"><b>${esc(e.line)} · ${esc(e.reason)}</b><div>${e.desc?bidi(e.desc)+" · ":""}since ${hhmm(e.start)}${e.by?" · "+bidi(e.by):""}</div></div><button class="btn solid editonly" data-resolve="${esc(e.id)}">✓ RESOLVE</button></div>`});
+  const kp=(icon,title,val,accent,sub)=>`<div class="card kpi" style="--accent:${accent}"><div class="ico" style="border-color:${accent}40;background:${accent}14">${ICON[icon]}</div><div><div class="t">${title}</div><div class="v" ${typeof val==="number"?`data-count="${val}"`:""} style="${typeof val==="number"?"":"font-size:20px"}">${typeof val==="number"?0:esc(val)}</div><div class="u">${sub||""}</div></div></div>`;
+  h+=`<div class="grid k4 stagger">${kp("clock","LOST TIME",st.total,"#ffb020","MINUTES")}${kp("x","EVENTS",st.count,"#ff5c5c","THIS SHIFT")}${kp("remain","OPEN STOPPAGES",st.open,st.open?"#ff5c5c":"#76b900",st.open?"LINE STOPPED":"ALL RUNNING")}${kp("built","TOP REASON",st.top,"#3fb6ff","")}</div>`;
+  h+=`<div class="lines">${LINES.map(L=>{const ls=list.filter(e=>e.line===L),m=ls.reduce((a,e)=>a+dtMin(e),0),o=ls.some(e=>!e.end);const pct=sh.end-sh.start?Math.min(1,m/((sh.end-sh.start)/6e4)):0;return `<div class="card linecard">${ring(1-pct,null,o?"#ff5c5c":"#76b900")}<div><div class="nm">${L}</div><div class="st"><b class="${m?"ambert":""}">${m}</b> min lost · <b>${ls.length}</b> events${o?' · <b class="redt">STOPPED</b>':""}</div></div></div>`}).join("")}</div>`;
+  const reasons=Object.entries(st.by).sort((a,b)=>b[1]-a[1]);
+  h+=`<div class="dt-grid"><div class="card"><div class="ctitle amber">LOST TIME BY REASON</div><table class="tbl"><tbody>${reasons.map(([r,m])=>`<tr><td style="width:42%">${esc(r)}</td><td><div class="pcell"><div class="bar"><i data-w="${st.total?(m/st.total*100).toFixed(0):0}" style="background:linear-gradient(90deg,#c98300,#ffb020)"></i></div><span class="pct ambert">${m}′</span></div></td></tr>`).join("")||`<tr><td class="empty">No downtime this shift ✓</td></tr>`}</tbody></table></div>
+   <div class="card" style="overflow-x:auto"><div class="ctitle">EVENT LOG<span class="sub">${fmtDate(sh.start)} · SHIFT ${sh.letter}</span></div><table class="tbl"><thead><tr><th>TIME</th><th>LINE</th><th>REASON</th><th class="c">DURATION</th><th class="editonly"></th></tr></thead><tbody>${list.map(e=>`<tr class="rowin"><td class="num">${hhmm(e.start)}–${e.end?hhmm(e.end):'<span class="redt">NOW</span>'}</td><td><span class="badge" style="min-width:44px;height:24px">${esc(e.line)}</span></td><td>${esc(e.reason)}${e.desc?`<div class="hint" style="margin:2px 0 0">${bidi(e.desc)}</div>`:""}</td><td class="c num ${dtMin(e)>=30?"redt":"ambert"}">${dur(dtMin(e))}</td><td class="editonly" style="white-space:nowrap"><button class="btn sm" data-dted="${esc(e.id)}">EDIT</button> <button class="btn sm r" data-dtdel="${esc(e.id)}">✕</button></td></tr>`).join("")||`<tr><td colspan="5" class="empty">No events</td></tr>`}</tbody></table></div></div>`;
+  $("dtBody").innerHTML=h;animate($("dtBody"));
+  $("dtBody").querySelectorAll("[data-resolve]").forEach(b=>b.onclick=()=>{const e=S.dt.find(x=>x.id===b.dataset.resolve);if(e){e.end=new Date().toISOString();save("STOPPAGE RESOLVED — "+dur(dtMin(e)));renderDowntime()}});
+  $("dtBody").querySelectorAll("[data-dted]").forEach(b=>b.onclick=()=>dtModal(S.dt.find(x=>x.id===b.dataset.dted)));
+  $("dtBody").querySelectorAll("[data-dtdel]").forEach(b=>b.onclick=()=>confirmBox("DELETE EVENT","Delete this downtime event?",()=>{S.dt=S.dt.filter(x=>x.id!==b.dataset.dtdel);save("EVENT DELETED");renderDowntime()}));
+}
+function timeToISO(hm){const sh=shiftAt(),m=/^(\d{1,2}):(\d{2})$/.exec(hm||"");if(!m)return null;const d=new Date(sh.start);d.setHours(+m[1],+m[2],0,0);if(d<sh.start)d.setDate(d.getDate()+1);return d.toISOString()}
+function dtModal(ev,quick){
+  const ed=!!ev,now=new Date(),o=(arr,v)=>arr.map(x=>`<option ${x===v?"selected":""}>${esc(x)}</option>`).join("");
+  openModal(`<div class="mhead"><h3>${quick?"■ LINE STOPPED":ed?"EDIT DOWNTIME":"ADD DOWNTIME"}</h3><button class="x" data-close>×</button></div><div class="mbody"><div class="row2">
+   <div class="field"><label>LINE</label><select class="ctl" id="dLine">${o(LINES,ev?.line||"SA")}</select></div>
+   <div class="field"><label>REASON</label><select class="ctl" id="dReason">${o(DT_REASONS,ev?.reason||DT_REASONS[0])}</select></div>
+   <div class="field"><label>START</label><input class="ctl" type="time" id="dStart" value="${ev?hhmm(ev.start):pad(now.getHours())+":"+pad(now.getMinutes())}"></div>
+   <div class="field"><label>END (EMPTY = STILL STOPPED)</label><input class="ctl" type="time" id="dEnd" value="${ev&&ev.end?hhmm(ev.end):""}"></div></div>
+   <div class="field"><label>DESCRIPTION</label><input class="ctl" id="dDesc" value="${esc(ev?.desc||"")}" placeholder="What happened?"></div>
+   <div class="field"><label>HANDLED BY</label><input class="ctl" id="dBy" value="${esc(ev?.by||"")}"></div><div id="dErr"></div></div>
+   <div class="mfoot"><button class="btn" data-close>CANCEL</button><button class="btn solid" id="dSave">${quick?"START STOPPAGE":"SAVE"}</button></div>`,true);
+  if(quick)$("dEnd").closest(".field").style.display="none";
+  $("dSave").onclick=()=>{const s=timeToISO($("dStart").value),e=$("dEnd").value?timeToISO($("dEnd").value):null;if(!s){$("dErr").innerHTML='<div class="warnbox">START TIME IS REQUIRED</div>';return}
+    if(e&&new Date(e)<new Date(s)){$("dErr").innerHTML='<div class="warnbox">END MUST BE AFTER START</div>';return}
+    const sh=shiftAt(),ob={line:$("dLine").value,reason:$("dReason").value,start:s,end:e,desc:$("dDesc").value.trim(),by:$("dBy").value.trim()};
+    if(ed)Object.assign(ev,ob);else S.dt.push({id:"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),date:sh.date,shift:sh.letter,...ob});
+    save(quick?"STOPPAGE STARTED":"DOWNTIME SAVED");closeModal();if(view!=="downtime")go("downtime");else renderDowntime()};
+}
+$("dtStop").onclick=()=>dtModal(null,true);
+$("dtAdd").onclick=()=>dtModal(null,false);
+function tickLive(d){
+  document.querySelectorAll("[data-since]").forEach(el=>{const m=Math.max(0,Math.floor((d-new Date(el.dataset.since))/1000));el.textContent=`${Math.floor(m/3600)?Math.floor(m/3600)+":":""}${pad(Math.floor(m/60)%60)}:${pad(m%60)}`});
+  if(d.getSeconds()%20===0&&view==="mech")paintPace();
+}
+
+/* ================================================================== v3: HISTORY */
+function summaryNow(){const sh=shiftAt(),t=mechTotals(),emps=S.mp.employees.filter(e=>e.active!==false&&shiftMatch(e,sh.letter)),s=stats(emps),d=dtStats(curDt());
+  return{id:`${sh.date}_${sh.letter}`,date:sh.date,shift:sh.letter,name:sh.name,plan:t.tp,built:t.tb,kanban:S.kanban.rows.reduce((a,r)=>a+N(r.qty),0),planned:s.planned,present:s.present,absent:s.absent,late:s.late,dtMin:d.total,dtEvents:d.count,dtTop:d.top==="—"?"":d.top}}
+let histRange=14,histFetched=0;
+async function fetchHist(){if(!fsLib||!fsStore||Date.now()-histFetched<20000)return;histFetched=Date.now();
+  try{const F=fsLib,q=F.query(F.collection(fsStore,"boards",boardCode,"hist"),F.orderBy(F.documentId(),"desc"),F.limit(90));const snap=await F.getDocs(q);let ch=false;
+    snap.forEach(d=>{const v=d.data();if(v&&v.id&&JSON.stringify(S.hist[v.id])!==JSON.stringify(v)){S.hist[v.id]=v;ch=true}});
+    if(ch){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(view==="history")renderHistory(true)}}catch(e){}}
+function renderHistory(fromFetch){
+  if(!fromFetch)fetchHist();
+  const cur=summaryNow();S.hist[cur.id]=cur;
+  const all=Object.values(S.hist).filter(x=>x&&x.id).sort((a,b)=>a.id<b.id?-1:1).slice(-histRange);
+  const sg=$("hRange");sg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",+b.dataset.v===histRange));requestAnimationFrame(()=>segPill(sg));
+  if(all.length<2){$("histBody").innerHTML=`<div class="banner"><div style="font-size:26px">📈</div><div><b>History builds up automatically.</b><div class="hint" style="margin:3px 0 0">Every shift is recorded as data changes. Trends appear after the first few shifts.</div></div></div>`+histTable(all);return}
+  const lab=x=>`${x.date.slice(8,10)}/${x.date.slice(5,7)} ${x.shift}`;
+  const W=720,H=240,L=38,R=10,T=26,B=36,ph=H-T-B,gw=(W-L-R)/all.length;
+  function axis(max,fmt){let s="";for(let i=0;i<=4;i++){const y=H-B-i/4*ph;s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,${i?0.06:0.25})"/><text x="${L-6}" y="${y+4}" fill="#8f9a95" font-size="10" text-anchor="end">${fmt(max*i/4)}</text>`}
+    all.forEach((x,i)=>{if(all.length<=16||i%2===0)s+=`<text x="${L+gw*i+gw/2}" y="${H-14}" fill="${x.shift==="A"?"#9be000":"#3fb6ff"}" font-size="9.5" text-anchor="middle">${lab(x)}</text>`});return s}
+  // build chart
+  const mx=Math.max(10,...all.flatMap(x=>[x.plan,x.built]));let c1=`<svg viewBox="0 0 ${W} ${H}">${axis(mx,v=>Math.round(v))}`,bw=Math.min(18,gw*.32);
+  all.forEach((x,i)=>{const cx=L+gw*i+gw/2,hp=x.plan/mx*ph,hb=x.built/mx*ph;c1+=`<rect class="grow" x="${cx-bw-1}" y="${H-B-hp}" width="${bw}" height="${hp}" rx="2" fill="#2f4a12" style="animation-delay:${i*40}ms"/><rect class="grow" x="${cx+1}" y="${H-B-hb}" width="${bw}" height="${hb}" rx="2" fill="${x.built>=x.plan?"#9be000":"#ffb020"}" style="animation-delay:${i*40+80}ms"/>`});c1+="</svg>";
+  // attendance line
+  let c2=`<svg viewBox="0 0 ${W} ${H}">${axis(100,v=>v+"%")}`,pts=all.map((x,i)=>[L+gw*i+gw/2,H-B-(x.planned?x.present/x.planned:0)*ph]);
+  c2+=`<path class="hline" d="M${pts.map(p=>p.join(",")).join(" L")}" fill="none" stroke="#76b900" stroke-width="2.5" style="filter:drop-shadow(0 0 4px #76b900)"/>`;
+  pts.forEach((p,i)=>{const x=all[i];c2+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${x.shift==="A"?"#9be000":"#3fb6ff"}" stroke="#050806" stroke-width="2"/>`});c2+="</svg>";
+  // downtime bars
+  const md=Math.max(30,...all.map(x=>x.dtMin||0));let c3=`<svg viewBox="0 0 ${W} ${H}">${axis(md,v=>Math.round(v)+"′")}`;
+  all.forEach((x,i)=>{const cx=L+gw*i+gw/2,hd=(x.dtMin||0)/md*ph,w=Math.min(26,gw*.6);c3+=`<rect class="grow" x="${cx-w/2}" y="${H-B-hd}" width="${w}" height="${hd}" rx="2" fill="${(x.dtMin||0)>=60?"#ff5c5c":"#ffb020"}" style="animation-delay:${i*40}ms"/>`});c3+="</svg>";
+  // A vs B
+  const avg=(arr,f)=>arr.length?arr.reduce((a,x)=>a+f(x),0)/arr.length:0;
+  const side=L=>{const a=all.filter(x=>x.shift===L);return{n:a.length,att:avg(a,x=>x.planned?x.present/x.planned*100:0),built:avg(a,x=>x.built),done:avg(a,x=>x.plan?Math.min(100,x.built/x.plan*100):0),dt:avg(a,x=>x.dtMin||0),abs:avg(a,x=>x.absent||0)}};
+  const A=side("A"),Bs=side("B"),best=(a,b,hi)=>hi?(a>b?"green":""):(a<b?"green":"");
+  const vs=(Ltr,s,o,col)=>`<div class="card vsbox"><div class="hd"><span class="letter" style="display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:${col};color:#071200;font-weight:900">${Ltr}</span><b style="letter-spacing:1px">SHIFT ${Ltr}</b><span class="hint" style="margin:0 0 0 auto">${s.n} shifts</span></div>
+    <div class="row"><span>AVG ATTENDANCE</span><b class="${best(s.att,o.att,1)}">${s.att.toFixed(1)}%</b></div><div class="row"><span>AVG BUILT</span><b class="${best(s.built,o.built,1)}">${s.built.toFixed(1)}</b></div>
+    <div class="row"><span>PLAN COMPLETION</span><b class="${best(s.done,o.done,1)}">${s.done.toFixed(0)}%</b></div><div class="row"><span>AVG DOWNTIME</span><b class="${best(s.dt,o.dt,0)}">${s.dt.toFixed(0)} min</b></div><div class="row" style="border:0"><span>AVG ABSENT</span><b class="${best(s.abs,o.abs,0)}">${s.abs.toFixed(1)}</b></div></div>`;
+  const legend=`<div class="legend"><span><i style="background:#9be000"></i>SHIFT A</span><span><i style="background:#3fb6ff"></i>SHIFT B</span></div>`;
+  $("histBody").innerHTML=`<div class="vs stagger">${vs("A",A,Bs,"#9be000")}${vs("B",Bs,A,"#3fb6ff")}</div>
+   <div class="hcharts"><div class="card"><div class="ctitle">MECH — BUILT vs PLAN</div><div class="legend"><span><i style="background:#2f4a12"></i>PLAN</span><span><i style="background:#9be000"></i>BUILT</span></div><div class="hchart">${c1}</div></div>
+   <div class="card"><div class="ctitle">ATTENDANCE %</div>${legend}<div class="hchart">${c2}</div></div>
+   <div class="card"><div class="ctitle amber">DOWNTIME (MIN)</div>${legend}<div class="hchart">${c3}</div></div>
+   <div class="card" style="overflow-x:auto"><div class="ctitle">SHIFT LOG</div>${histTable(all.slice().reverse())}</div></div>`;
+}
+function histTable(rows){return `<table class="tbl"><thead><tr><th>DATE</th><th class="c">SHIFT</th><th class="c">BUILT / PLAN</th><th class="c">ATTENDANCE</th><th class="c">DOWNTIME</th></tr></thead><tbody>${rows.map(x=>`<tr><td class="num">${x.date.split("-").reverse().join("/")}</td><td class="c"><b style="color:${x.shift==="A"?"#9be000":"#3fb6ff"}">${x.shift}</b></td><td class="c num">${x.built} / ${x.plan}</td><td class="c num">${x.present}/${x.planned}</td><td class="c num ${(x.dtMin||0)>=60?"redt":""}">${x.dtMin||0}′</td></tr>`).join("")||`<tr><td colspan="5" class="empty">—</td></tr>`}</tbody></table>`}
+$("hRange").onclick=e=>{const b=e.target.closest("button");if(!b)return;histRange=+b.dataset.v;renderHistory(true)};
+
+/* ================================================================== v3: TICKER */
+function renderTicker(){const tk=$("ticker"),items=(S.ticker&&S.ticker.items||[]).map(s=>String(s).trim()).filter(Boolean),on=S.ticker&&S.ticker.on!==false&&items.length;
+  tk.classList.toggle("on",!!on);if(!on)return;const html=items.map(s=>`<span>${bidi(s)}</span>`).join("");const key=JSON.stringify(items);if(tk.dataset.k===key)return;tk.dataset.k=key;
+  const tr=$("tickTrack");tr.innerHTML=html+html;requestAnimationFrame(()=>{tr.style.setProperty("--dur",Math.max(18,tr.scrollWidth/2/70)+"s")})}
+function renderTickerSettings(){$("setTicker").value=(S.ticker.items||[]).join("\n");const sg=$("setTickOn");sg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",(b.dataset.v==="1")===(S.ticker.on!==false)));requestAnimationFrame(()=>segPill(sg));
+  const sc=$("setScope");sc.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===(S.settings.planScope||"shift")));requestAnimationFrame(()=>segPill(sc))}
+$("setTickSave").onclick=()=>{S.ticker.items=$("setTicker").value.split("\n").map(s=>s.trim()).filter(Boolean).slice(0,20);save("MESSAGES SAVED");renderTicker()};
+$("setTickOn").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.ticker.on=b.dataset.v==="1";save(S.ticker.on?"TICKER ON":"TICKER OFF");renderTickerSettings();renderTicker()};
+$("setScope").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.settings.planScope=b.dataset.v;save("PACE SETTING SAVED");renderTickerSettings()};
+
+/* ================================================================== v3: SHIFT SUMMARY AS IMAGE */
+async function makeSummaryImage(){
+  const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),he=LANG==="he";
+  const sh=shiftAt(),t=mechTotals(),p=paceData(),emps=S.mp.employees.filter(e=>e.active!==false&&shiftMatch(e,sh.letter)),s=stats(emps),d=dtStats(curDt());
+  const absent=emps.filter(e=>isAbsent(statusOf(e))).map(e=>`${e.firstName} ${e.lastName}${reasonOf(e)?" ("+reasonOf(e)+")":""}`);
+  const kan=S.kanban.rows.reduce((a,r)=>a+N(r.qty),0);
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0b120e");g.addColorStop(1,"#030504");x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.strokeStyle="rgba(118,185,0,.08)";x.lineWidth=1;for(let i=0;i<W;i+=54){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}for(let i=0;i<H;i+=54){x.beginPath();x.moveTo(0,i);x.lineTo(W,i);x.stroke()}
+  x.fillStyle="#76b900";x.fillRect(0,0,W,10);
+  const logo=new Image();logo.src=document.querySelector(".brand img").src;await logo.decode().catch(()=>{});
+  try{const lw=300,lh=lw*logo.naturalHeight/logo.naturalWidth;x.drawImage(logo,70,70,lw,lh)}catch(e){}
+  const font=(w,sz)=>`${w} ${sz}px "Segoe UI",Roboto,Arial,sans-serif`;
+  x.textAlign="right";x.fillStyle="#9be000";x.font=font(800,30);x.fillText(he?"סיכום משמרת":"SHIFT SUMMARY",W-70,100);
+  x.fillStyle="#fff";x.font=font(900,48);x.fillText(`${he?"משמרת":"SHIFT"} ${sh.letter} · ${fmtDate(sh.start)}`,W-70,160);
+  x.fillStyle="#9aa49f";x.font=font(600,26);const n=new Date();x.fillText(`${he?(sh.name==="MORNING"?"בוקר":"לילה"):sh.name} · ${sh.hours} · ${he?"עודכן":"as of"} ${pad(n.getHours())}:${pad(n.getMinutes())}`,W-70,200);
+  x.textAlign="left";
+  const card=(cx,cy,cw,ch,title,val,sub,col)=>{x.fillStyle="#101713";x.strokeStyle="#25302a";x.lineWidth=2;x.beginPath();x.roundRect(cx,cy,cw,ch,22);x.fill();x.stroke();x.fillStyle=col;x.fillRect(cx,cy+22,6,ch-44);
+    x.fillStyle="#9aa49f";x.font=font(800,24);x.fillText(title,cx+34,cy+52);x.fillStyle=col;x.font=font(900,76);x.fillText(val,cx+34,cy+136);x.fillStyle="#cfd6d2";x.font=font(600,24);x.fillText(sub,cx+34,cy+176)};
+  const pc=t.tp?Math.round(t.tb/t.tp*100):0;
+  card(70,250,455,210,"MECH",`${pc}%`,`${t.tb} / ${t.tp} · ${he?"קצב":"PACE"} ${p.diff>=0?"+":""}${p.diff}`,p.diff>=0?"#9be000":"#ff5c5c");
+  card(555,250,455,210,"KANBAN",String(kan),he?"סה\"כ SA":"TOTAL SOLD","#3fb6ff");
+  card(70,490,455,210,he?"נוכחות":"ATTENDANCE",`${s.present}/${s.planned}`,`${s.planned?Math.round(s.pct*100):0}% · ${he?"איחורים":"late"}: ${s.late}`,"#9be000");
+  card(555,490,455,210,he?"עצירות":"DOWNTIME",`${d.total}′`,`${d.count} ${he?"אירועים":"events"}${d.top!=="—"?" · "+d.top:""}`.slice(0,34),d.total>=60?"#ff5c5c":"#ffb020");
+  // lines
+  x.fillStyle="#76b900";x.font=font(800,26);x.fillText(he?"לפי קו":"BY LINE",70,760);
+  LINES.forEach((L,i)=>{const ls=stats(emps.filter(e=>e.area===L)),cx=70+i*320;x.fillStyle="#101713";x.beginPath();x.roundRect(cx,780,300,110,18);x.fill();x.fillStyle="#fff";x.font=font(900,36);x.fillText(L,cx+26,830);x.fillStyle="#9aa49f";x.font=font(600,22);x.fillText(`${ls.present}/${ls.planned} ${he?"נוכחים":"present"}`,cx+26,868);
+    x.fillStyle="#1b251f";x.fillRect(cx+170,815,104,10);x.fillStyle="#9be000";x.fillRect(cx+170,815,104*(ls.pct||0),10)});
+  // absent list
+  x.fillStyle="#ff5c5c";x.font=font(800,26);x.fillText(`${he?"חסרים":"ABSENT"} (${absent.length})`,70,950);
+  x.font=font(600,28);x.fillStyle="#eef3f0";const col=absent.length>6?2:1;
+  absent.slice(0,12).forEach((nm,i)=>{const cx=70+(col===2?(i%2)*480:0),cy=1000+Math.floor(col===2?i/2:i)*44;x.direction=/[֐-׿]/.test(nm)?"rtl":"ltr";x.textAlign=x.direction==="rtl"?"right":"left";x.fillText("• "+nm,x.direction==="rtl"?cx+460:cx,cy);x.direction="ltr";x.textAlign="left"});
+  if(!absent.length){x.fillStyle="#9be000";x.fillText(he?"אין חסרים ✓":"No absences ✓",70,1000)}
+  x.fillStyle="#76b900";x.fillRect(0,H-70,W,70);x.fillStyle="#081300";x.font=font(900,26);x.fillText("NVIDIA SWITCH · OPERATIONS CONTROL CENTER",70,H-26);
+  return new Promise(r=>c.toBlob(r,"image/png"));
+}
+$("shotBtn").onclick=async()=>{try{const blob=await makeSummaryImage(),sh=shiftAt(),name=`shift_${sh.letter}_${sh.date}.png`,file=new File([blob],name,{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"Shift summary"});return}catch(err){if(err&&err.name==="AbortError")return}}
+  const url=URL.createObjectURL(blob);openModal(`<div class="mhead"><h3>SHIFT SUMMARY IMAGE</h3><button class="x" data-close>×</button></div><div class="mbody" style="text-align:center"><img src="${url}" style="max-width:100%;max-height:60vh;border-radius:10px;border:1px solid var(--line)"><p class="hint">On a phone: press and hold the image → Share / Save. On a computer: right-click → Copy image, then paste into WhatsApp.</p></div><div class="mfoot"><a class="btn solid" href="${url}" download="${name}">DOWNLOAD</a></div>`)}
+  catch(e){if(e&&e.name!=="AbortError")toast("COULD NOT CREATE IMAGE")}};
+
+/* ================================================================== v3: HEBREW UI */
+const LANG=(()=>{try{return localStorage.getItem("NVSW_LANG")||"en"}catch(e){return"en"}})();
+$("langBtn").textContent=LANG==="he"?"EN":"עב";
+$("langBtn").onclick=()=>{try{localStorage.setItem("NVSW_LANG",LANG==="he"?"en":"he")}catch(e){}location.reload()};
+const HE={"MECH PLAN":"תוכנית MECH","STATUS KANBAN":"סטטוס KANBAN","DAILY MANPOWER":"כוח אדם יומי","DOWNTIME":"עצירות","HISTORY":"היסטוריה","QMS IMPORT":"ייבוא QMS","SETTINGS":"הגדרות",
+"MECH BUILD":"ייצור MECH","PRODUCTION CONTROL DASHBOARD":"לוח בקרת ייצור","EDIT DATA":"עריכת נתונים","TOTAL PLAN":"סה\"כ תוכנית","TOTAL BUILT":"סה\"כ נבנו","REMAINING":"נותרו","OVERALL PROGRESS":"התקדמות כוללת","SYSTEMS":"מערכות",
+"PACE":"קצב","AHEAD OF PLAN":"מקדימים את התוכנית","BEHIND PLAN":"מפגרים אחרי התוכנית","NEEDED RATE":"קצב נדרש","PER HOUR":"לשעה","NOW":"עכשיו",
+"PN":"PN","PROCESS / STATION":"תהליך / תחנה","PLAN":"תוכנית","BUILT":"נבנו","PROGRESS":"התקדמות","STATUS":"סטטוס","REMARK":"הערה","TOTAL":"סה\"כ","COMPLETE":"הושלם","IN PROGRESS":"בתהליך","PENDING":"ממתין",
+"BUILD SUMMARY BY PN":"סיכום לפי PN","ALL PROCESSES":"כל התהליכים","PLAN vs BUILT BY PN":"תוכנית מול ביצוע לפי PN","PROCESS / STATION KEY":"מקרא תחנות",
+"KANBAN":"KANBAN","SOLD SYSTEMS TRACKING":"מעקב מערכות שנמכרו","STATUS DATE":"תאריך סטטוס","STATUS TIME":"שעת סטטוס","SHIFT":"משמרת","LINES WITH QTY":"שורות עם כמות","TOTAL SOLD":"סה\"כ נמכרו","SA (SYSTEM NUMBER)":"SA (מספר מערכת)","QTY":"כמות",
+"ATTENDANCE & WORKFORCE OVERVIEW":"נוכחות ותמונת כוח אדם","DASHBOARD":"דשבורד","ATTENDANCE":"נוכחות","EMPLOYEE MASTER":"רשימת עובדים","LINE":"קו","ALL":"הכל","PLANNED":"מתוכננים","PRESENT":"נוכחים","ABSENT":"חסרים",
+"WORKFORCE SUMMARY BY LINE":"סיכום כוח אדם לפי קו","ABSENT THIS SHIFT":"חסרים במשמרת","ABSENCE REASONS":"סיבות היעדרות","LATE THIS SHIFT":"איחורים במשמרת","NAME":"שם","ROLE":"תפקיד","REASON":"סיבה","NOTE":"הערה","COUNT":"כמות","% OF ABSENT":"% מהחסרים",
+"No absences marked ✓":"אין חסרים ✓","No late employees ✓":"אין איחורים ✓","EMPLOYEE ID":"מספר עובד","DEPARTMENT":"מחלקה","REASON / NOTE":"סיבה / הערה","✓ MARK ALL PRESENT":"✓ סמן את כולם נוכחים","CHECK MISSING REASONS":"בדיקת סיבות חסרות",
+"ALL DEPARTMENTS":"כל המחלקות","ALL LINES":"כל הקווים","DEFAULT ORDER":"סדר ברירת מחדל","ALL SHIFTS":"כל המשמרות","+ ADD EMPLOYEE":"+ הוספת עובד","ROLES":"תפקידים","DEPARTMENTS":"מחלקות","EDIT":"עריכה","DELETE":"מחיקה","ACTIVE":"פעיל","INACTIVE":"לא פעיל",
+"NOT MARKED":"לא סומן","LATE":"איחור","VACATION":"חופש",
+"STOPPAGES & LOST TIME — CURRENT SHIFT":"עצירות וזמן אבוד — המשמרת הנוכחית","■ STOP NOW":"■ עצירה עכשיו","+ ADD EVENT":"+ הוספת אירוע","LOST TIME":"זמן אבוד","EVENTS":"אירועים","OPEN STOPPAGES":"עצירות פתוחות","TOP REASON":"סיבה עיקרית","MINUTES":"דקות","THIS SHIFT":"במשמרת","LINE STOPPED":"הקו עצור","ALL RUNNING":"הכל עובד",
+"LOST TIME BY REASON":"זמן אבוד לפי סיבה","EVENT LOG":"יומן אירועים","TIME":"שעה","DURATION":"משך","No downtime this shift ✓":"אין עצירות במשמרת ✓","No events":"אין אירועים","✓ RESOLVE":"✓ סיום עצירה","STOPPED":"עצור",
+"MACHINE FAILURE":"תקלת מכונה","MISSING MATERIAL":"חוסר חומר","QUALITY ISSUE":"בעיית איכות","NO MANPOWER":"חוסר כוח אדם","WAITING FOR TECHNICIAN":"המתנה לטכנאי","TEST / SOFTWARE ISSUE":"תקלת בדיקה / תוכנה","PLANNED MAINTENANCE":"תחזוקה מתוכננת","OTHER":"אחר",
+"ADD DOWNTIME":"הוספת עצירה","EDIT DOWNTIME":"עריכת עצירה","■ LINE STOPPED":"■ הקו נעצר","START":"התחלה","END (EMPTY = STILL STOPPED)":"סיום (ריק = עדיין עצור)","DESCRIPTION":"תיאור","HANDLED BY":"טופל ע\"י","START STOPPAGE":"התחלת עצירה","SAVE":"שמירה","CANCEL":"ביטול","CONFIRM":"אישור",
+"TRENDS BY SHIFT · SHIFT A vs SHIFT B":"מגמות לפי משמרת · A מול B","AVG ATTENDANCE":"ממוצע נוכחות","AVG BUILT":"ממוצע נבנו","PLAN COMPLETION":"עמידה בתוכנית","AVG DOWNTIME":"ממוצע עצירות","AVG ABSENT":"ממוצע חסרים","MECH — BUILT vs PLAN":"MECH — ביצוע מול תוכנית","ATTENDANCE %":"% נוכחות","DOWNTIME (MIN)":"עצירות (דק')","SHIFT LOG":"יומן משמרות","DATE":"תאריך","BUILT / PLAN":"נבנו / תוכנית",
+"History builds up automatically.":"ההיסטוריה נבנית אוטומטית.","SHIFT A":"משמרת A","SHIFT B":"משמרת B",
+"PASTE QMS3 PRODUCTIVITY & YIELD DATA":"הדבקת נתוני QMS3","PASTE QMS3 DATA":"הדבקת נתוני QMS3","PROCESS DATA":"עיבוד נתונים","CLEAR":"ניקוי","MECH SETTINGS":"הגדרות MECH","KANBAN SETTINGS":"הגדרות KANBAN","PART NUMBER":"מק\"ט","+ ADD PART":"+ הוספת מק\"ט",
+"SHIFTS · DISPLAY · DATA":"משמרות · תצוגה · נתונים","SHIFT SCHEDULE":"שעות משמרות","MORNING SHIFT STARTS":"משמרת בוקר מתחילה","NIGHT SHIFT STARTS":"משמרת לילה מתחילה","THIS WEEK, MORNING SHIFT IS":"השבוע משמרת הבוקר היא","DISPLAY (TV) MODE":"מצב תצוגה (TV)","AUTO-ROTATE EVERY (SECONDS)":"החלפת מסך כל (שניות)",
+"DATA & BACKUP":"נתונים וגיבוי","⬇ EXPORT BACKUP":"⬇ ייצוא גיבוי","⬆ IMPORT DATA / BACKUP":"⬆ ייבוא נתונים / גיבוי","RESET CURRENT SHIFT ATTENDANCE":"איפוס נוכחות המשמרת","ERASE ALL DATA":"מחיקת כל הנתונים","CHANGE ACCESS CODE":"החלפת קוד גישה","ABOUT":"אודות",
+"NEWS TICKER":"פס הודעות","SAVE MESSAGES":"שמירת הודעות","SHOW":"הצג","HIDE":"הסתר","MECH PACE":"קצב MECH","PLAN = ONE SHIFT":"תוכנית = משמרת אחת","PLAN = FULL DAY":"תוכנית = יום שלם","NEWS":"הודעות",
+"LIVE STATUS":"סטטוס חי","ATTENDANCE":"נוכחות","DATA":"נתונים","LIVE SYNC":"סנכרון חי","● LIVE SYNC":"● סנכרון חי","MORNING":"בוקר","NIGHT":"לילה","PRODUCTION":"ייצור","NETWORKING":"תקשורת","CONTROL":"בקרה",
+"ACCESS CODE":"קוד גישה","UNLOCK":"כניסה","USE WITHOUT SYNC":"המשך בלי סנכרון","IMPORT DATA":"ייבוא נתונים","SHIFT SUMMARY IMAGE":"תמונת סיכום משמרת","DOWNLOAD":"הורדה","PRODUCTION DATA":"נתוני ייצור","STATIONS":"תחנות","+ ADD ROW":"+ הוספת שורה","+ ADD STATION":"+ הוספת תחנה","SAVE & UPDATE STATUS":"שמירה ועדכון סטטוס","ATTENDANCE FOR":"נוכחות עבור","RECORDING FOR":"רישום עבור","present ·":"נוכחים ·","absent ·":"חסרים ·","planned":"מתוכננים","min lost ·":"דק' אבדו ·","events":"אירועים","events ·":"אירועים ·","OFFLINE MODE":"ללא סנכרון","THIS DEVICE":"מכשיר זה","CONNECTING…":"מתחבר…","NO CONNECTION":"אין חיבור","OFFLINE":"לא מחובר","WRONG CODE":"קוד שגוי","SYNC ERROR":"שגיאת סנכרון","LIVE STATUS":"סטטוס חי"};
+const HE_RX=[[/^SHIFT ([AB]) · (MORNING|NIGHT)$/,(m,a,b)=>`משמרת ${a} · ${b==="MORNING"?"בוקר":"לילה"}`],[/^SHIFT ([AB])$/,(m,a)=>`משמרת ${a}`],
+[/^(.+) · ends in (\d+)h (\d+)m$/,(m,a,h,mm)=>`${a} · נגמרת בעוד ${h}:${mm}`],[/^(\d+) \/ (\d+) BUILT$/,(m,a,b)=>`${a} / ${b} נבנו`],[/^(\d+) LATE · (\d+) NOT MARKED$/,(m,a,b)=>`${a} איחורים · ${b} לא סומנו`],
+[/^EXPECTED BY NOW: (\d+) · BUILT: (\d+) · (.+) LEFT$/,(m,a,b,c)=>`צפוי עד עכשיו: ${a} · נבנו: ${b} · נותרו ${c}`],[/^(\d+) min$/,(m,a)=>`${a} דק'`],[/^(\d+)h (\d+)m$/,(m,a,b)=>`${a}ש' ${b}ד'`],
+[/^ATTENDANCE FOR (.+)$/,(m,a)=>`נוכחות עבור ${a}`],[/^RECORDING FOR (.+)$/,(m,a)=>`רישום עבור ${a}`],[/^(\d+) shifts$/,(m,a)=>`${a} משמרות`],[/^since (.+)$/,(m,a)=>`מאז ${a}`],[/^CURRENT SHIFT \(([AB])\)$/,(m,a)=>`המשמרת הנוכחית (${a})`],
+[/^(.*)SHIFT ([AB]) \((MORNING|NIGHT)\)$/,(m,p,a,b)=>`${p}משמרת ${a} (${b==="MORNING"?"בוקר":"לילה"})`],[/^(.+) ago$/,(m,a)=>`לפני ${a}`],[/^just now$/,()=>"ממש עכשיו"],[/^FIXED AM$/,()=>"בוקר קבוע"],[/^No (\w+) data yet\.$/,(m,a)=>`אין עדיין נתוני ${a}.`]];
+function trText(s){const k=s.trim();if(!k)return null;if(HE[k]!==undefined)return s.replace(k,HE[k]);for(const [rx,f] of HE_RX){if(rx.test(k))return s.replace(k,k.replace(rx,f))}return null}
+function translate(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentElement.tagName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  let n;const todo=[];while(n=w.nextNode())todo.push(n);todo.forEach(n=>{const r=trText(n.nodeValue);if(r!==null&&r!==n.nodeValue)n.nodeValue=r});
+}
+if(LANG==="he"){document.documentElement.lang="he";$("app").setAttribute("dir","rtl");document.querySelector(".mback").setAttribute("dir","rtl");document.title="NVIDIA SWITCH · מרכז בקרה";
+  // keep <option> values in English so saved data stays consistent
+  const fixOpts=root=>root.querySelectorAll&&root.querySelectorAll("select option").forEach(o=>{if(!o.hasAttribute("value"))o.setAttribute("value",o.textContent.trim())});
+  const run=root=>{fixOpts(root);translate(root)};
+  run(document.body);
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData"){const r=trText(m.target.nodeValue);if(r!==null&&r!==m.target.nodeValue)m.target.nodeValue=r}else m.addedNodes.forEach(nd=>{if(nd.nodeType===3){const r=trText(nd.nodeValue);if(r!==null&&r!==nd.nodeValue)nd.nodeValue=r}else if(nd.nodeType===1)run(nd)})}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+}
+
+
 /* ================================================================== render */
-function render(v){if(v==="mech")renderMech();else if(v==="kanban")renderKanban();else if(v==="manpower")renderManpower();else if(v==="qms")renderQms();else if(v==="settings")renderSettings()}
-function renderAll(){render(view);refreshRail();tick()}
+function render(v){if(v==="downtime")renderDowntime();else if(v==="history")renderHistory();else if(v==="mech")renderMech();else if(v==="kanban")renderKanban();else if(v==="manpower")renderManpower();else if(v==="qms")renderQms();else if(v==="settings")renderSettings()}
+function renderAll(){render(view);refreshRail();renderTicker();tick()}
 
 tick();setInterval(tick,1000);
-render("mech");refreshRail();
+render("mech");refreshRail();renderTicker();
 requestAnimationFrame(()=>{moveInd();$("v-mech").classList.add("enter")});
 })();
 </script>
