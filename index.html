@@ -353,6 +353,18 @@ textarea.raw:focus{border-color:var(--nv)}
 .pack-date{font-size:13px;font-weight:900;letter-spacing:2px;color:#081300;background:linear-gradient(180deg,var(--nv2),var(--nv));padding:8px 14px;border-radius:9px;box-shadow:0 0 14px rgba(118,185,0,.3)}
 .boxanim{display:inline-block;animation:boxbob 2.4s ease-in-out infinite}
 @keyframes boxbob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-4deg)}}
+.shiftchip.ot .letter{background:var(--amber)}.shiftchip.ot .lbl{color:var(--amber)}.shiftchip.ot .shiftbar i{background:linear-gradient(90deg,#c98300,var(--amber));box-shadow:0 0 8px var(--amber)}
+.shiftchip.off .letter{background:#3a4440;color:#aab4af}.shiftchip.off .lbl{color:var(--muted)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:6px}
+.day{border:1px solid var(--line2);border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;background:#070b09;transition:all .25s var(--ease);user-select:none}
+.day:hover{transform:translateY(-2px);border-color:#5d6b63}
+.day .dn{font-size:11px;letter-spacing:1px;color:var(--muted);font-weight:800}.day .dd{font-size:17px;font-weight:900;margin:3px 0 6px}
+.day .md{font-size:10px;font-weight:900;letter-spacing:.3px;padding:5px 2px;border-radius:7px;line-height:1.3;overflow:hidden;text-overflow:ellipsis}.day .md .em{font-size:15px}
+.field .seg{align-self:flex-start}
+.day.night .md{background:rgba(63,182,255,.14);color:var(--blue)}.day.afternoon .md{background:rgba(255,176,32,.14);color:var(--amber)}
+.day.today{border-color:var(--nv);box-shadow:0 0 0 1px var(--nv),0 0 16px rgba(118,185,0,.15)}
+.day .lt{font-size:10px;color:var(--muted);margin-top:5px}
+@media (max-width:820px){.days{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* responsive */
 @media (max-width:1280px){.k4{grid-template-columns:repeat(2,1fr)}.kstatus{grid-template-columns:repeat(2,1fr)}.qstats{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:1100px){:root{--rail:0px}.rail{display:none}.mech-bottom,.mp-grid,.qgrid,.sgrid{grid-template-columns:1fr}.clock .date{display:none}}
@@ -586,14 +598,18 @@ textarea.raw:focus{border-color:var(--nv)}
           <div class="card">
             <div class="ctitle">SHIFT SCHEDULE</div>
             <div class="mbody">
-              <p class="hint">Two shifts, A and B. Date, time and the current shift update automatically from the device clock. Attendance is recorded per shift date + shift, so a new shift always starts clean.</p>
+              <p class="hint">Teams A and B rotate weekly: one team works MORNING, the other works NIGHT — or AFTERNOON on days without a night shift. Everything switches automatically by the clock. Attendance is recorded per shift date + shift, so a new shift always starts clean.</p>
               <div class="row2">
-                <div class="field"><label>MORNING SHIFT STARTS</label><input class="ctl" type="time" id="setMorning"></div>
-                <div class="field"><label>NIGHT SHIFT STARTS</label><input class="ctl" type="time" id="setNight"></div>
+                <div class="field"><label>MORNING</label><div style="display:flex;gap:6px;align-items:center"><input class="ctl" type="time" id="setMorning" style="flex:1"><span>–</span><input class="ctl" type="time" id="setMorningEnd" style="flex:1"></div></div>
+                <div class="field"><label>MORNING OVERTIME / NIGHT STARTS</label><input class="ctl" type="time" id="setNight"></div>
+                <div class="field"><label>AFTERNOON (NO NIGHT)</label><div style="display:flex;gap:6px;align-items:center"><input class="ctl" type="time" id="setAft" style="flex:1"><span>–</span><input class="ctl" type="time" id="setAftEnd" style="flex:1"></div></div>
+                <div class="field"><label>NIGHT</label><div class="ctl" id="nightTxt" style="opacity:.8">19:00 – 07:00</div></div>
               </div>
               <div class="field"><label>THIS WEEK, MORNING SHIFT IS</label>
                 <div class="seg" id="setLetter"><span class="pill"></span><button data-v="A">SHIFT A</button><button data-v="B">SHIFT B</button></div>
+                <div class="hint" style="margin-top:6px">Rotates automatically every Sunday.</div>
               </div>
+              <div class="field"><label>SECOND SHIFT — TAP A DAY TO SWITCH NIGHT / AFTERNOON</label><div class="days" id="dayPlan"></div></div>
             </div>
           </div>
           <div class="card">
@@ -665,7 +681,7 @@ const LINES=["SA","TOP","SFG"];
 const STATUSES=["NOT MARKED","PRESENT","ABSENT","LATE","VACATION"];
 function emptyState(){return{
   version:2,
-  settings:{morningStart:"07:00",nightStart:"19:00",morningLetter:"A",cycleSec:20,planScope:"shift"},
+  settings:{morningStart:"07:00",morningEnd:"16:00",nightStart:"19:00",aftStart:"16:00",aftEnd:"00:00",morningLetter:"A",rot:null,defaultMode:"night",dayModes:{},cycleSec:20,planScope:"shift"},
   dt:[],hist:{},ticker:{on:true,items:[]},
   mech:{stations:[{code:"1080",name:"MECH BUILD"},{code:"1493",name:"HSK CLOSING"}],rows:[]},
   pack:{rows:[],planDate:""},
@@ -714,16 +730,31 @@ const ICON={
 
 /* ------------------------------------------------------------------ shifts (auto) */
 function tmin(s){const m=/^(\d{1,2}):(\d{2})$/.exec(s||"");return m?(+m[1])*60+(+m[2]):0}
+const otherL=L=>L==="A"?"B":"A";
+function atTime(base,hm,addDays=0){const x=new Date(base);x.setHours(0,0,0,0);x.setDate(x.getDate()+addDays);x.setMinutes(tmin(hm));return x}
+function sundayOf(d){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-x.getDay());return x}
+function morningLetterFor(d=new Date()){const r=S.settings.rot;if(!r||!r.week)return S.settings.morningLetter||"A";
+  const w=Math.round((sundayOf(d)-new Date(r.week+"T00:00:00"))/(7*864e5));return Math.abs(w)%2===0?r.letter:otherL(r.letter)}
+function modeFor(key){return (S.settings.dayModes||{})[key]||S.settings.defaultMode||"night"}
 function shiftAt(d=new Date()){
-  const ms=tmin(S.settings.morningStart),ns=tmin(S.settings.nightStart),now=d.getHours()*60+d.getMinutes();
-  const other=S.settings.morningLetter==="A"?"B":"A";
-  const isMorning=ms<ns?(now>=ms&&now<ns):(now>=ms||now<ns);
-  const base=new Date(d);base.setSeconds(0,0);
-  let start=new Date(base),end=new Date(base);
-  if(isMorning){start.setHours(0,ms,0,0);if(start>d)start.setDate(start.getDate()-1);end=new Date(start);end.setMinutes(end.getMinutes()+((ns-ms+1440)%1440||1440))}
-  else{start.setHours(0,ns,0,0);if(start>d)start.setDate(start.getDate()-1);end=new Date(start);end.setMinutes(end.getMinutes()+((ms-ns+1440)%1440||1440))}
-  return {name:isMorning?"MORNING":"NIGHT",letter:isMorning?S.settings.morningLetter:other,start,end,date:dayKey(start),
-          hours:`${isMorning?S.settings.morningStart:S.settings.nightStart} – ${isMorning?S.settings.nightStart:S.settings.morningStart}`};
+  const st=S.settings,ms=st.morningStart||"07:00",me=st.morningEnd||"16:00",ns=st.nightStart||"19:00",as=st.aftStart||"16:00",ae=st.aftEnd||"00:00";
+  const mk=(o)=>Object.assign({overtime:false,off:false},o);
+  const aftEndFor=base=>tmin(ae)<=tmin(as)?atTime(base,ae,1):atTime(base,ae);
+  const mS=atTime(d,ms),mE=atTime(d,me),today=dayKey(d),ML=morningLetterFor(d),mode=modeFor(today);
+  if(d>=mS&&d<mE)return mk({name:"MORNING",letter:ML,start:mS,end:mE,planEnd:mE,date:today,hours:`${ms} – ${me}`});
+  if(d>=mE){
+    if(mode==="night"){const otE=atTime(d,ns);
+      if(d<otE)return mk({name:"MORNING",overtime:true,letter:ML,start:mS,end:otE,planEnd:mE,date:today,hours:`${ms} – ${me} · OT ${ns}`});
+      return mk({name:"NIGHT",letter:otherL(ML),start:otE,end:atTime(d,ms,1),date:today,hours:`${ns} – ${ms}`})}
+    const aS=atTime(d,as),aE=aftEndFor(d);
+    if(d<aE)return mk({name:"AFTERNOON",letter:otherL(ML),start:aS,end:aE,date:today,hours:`${as} – ${ae==="00:00"?"24:00":ae}`});
+    return mk({name:"AFTERNOON",off:true,letter:otherL(ML),start:aS,end:aE,date:today,next:atTime(d,ms,1),hours:`${as} – ${ae==="00:00"?"24:00":ae}`})}
+  // before the morning shift starts
+  const y=new Date(d);y.setDate(y.getDate()-1);const yk=dayKey(y),YML=morningLetterFor(y);
+  if(modeFor(yk)==="night")return mk({name:"NIGHT",letter:otherL(YML),start:atTime(y,ns),end:mS,date:yk,hours:`${ns} – ${ms}`});
+  const aS=atTime(y,as),aE=aftEndFor(y);
+  if(d<aE)return mk({name:"AFTERNOON",letter:otherL(YML),start:aS,end:aE,date:yk,hours:`${as} – ${ae==="00:00"?"24:00":ae}`});
+  return mk({name:"AFTERNOON",off:true,letter:otherL(YML),start:aS,end:aE,date:yk,next:mS,hours:`${as} – ${ae==="00:00"?"24:00":ae}`});
 }
 let curShiftKey="";
 function tick(){
@@ -731,14 +762,15 @@ function tick(){
   $("clkDate").textContent=fmtDate(d)+" · "+d.toLocaleDateString("en-GB",{weekday:"long"}).toUpperCase();
   $("clkTime").textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}`;
   $("clkSec").textContent=":"+pad(d.getSeconds());
-  $("shLetter").textContent=sh.letter;
-  $("shName").textContent=`SHIFT ${sh.letter} · ${sh.name}`;
-  const tot=sh.end-sh.start,el=d-sh.start,left=Math.max(0,sh.end-d);
-  $("shBar").style.width=Math.min(100,el/tot*100)+"%";
-  $("shLeft").textContent=`${sh.hours} · ends in ${Math.floor(left/3600000)}h ${pad(Math.floor(left/60000)%60)}m`;
-  $("railShift").textContent=`SHIFT ${sh.letter} · ${sh.name}`;
+  const chip=document.querySelector(".shiftchip");chip.classList.toggle("ot",sh.overtime);chip.classList.toggle("off",sh.off);
+  if(sh.off){const nx=Math.max(0,sh.next-d);$("shLetter").textContent="–";$("shName").textContent="NO ACTIVE SHIFT";$("shBar").style.width="0%";
+    $("shLeft").textContent=`NEXT: MORNING ${S.settings.morningStart} · in ${Math.floor(nx/3600000)}h ${pad(Math.floor(nx/60000)%60)}m`;$("railShift").textContent="NO ACTIVE SHIFT"}
+  else{$("shLetter").textContent=sh.letter;$("shName").textContent=`SHIFT ${sh.letter} · ${sh.name}${sh.overtime?" · OVERTIME":""}`;
+    const tot=sh.end-sh.start,el=d-sh.start,left=Math.max(0,sh.end-d);$("shBar").style.width=Math.min(100,el/tot*100)+"%";
+    $("shLeft").textContent=`${sh.hours} · ${sh.overtime?"overtime ends":"ends"} in ${Math.floor(left/3600000)}h ${pad(Math.floor(left/60000)%60)}m`;
+    $("railShift").textContent=`SHIFT ${sh.letter} · ${sh.name}${sh.overtime?" · OT":""}`}
   const k=sh.date+"|"+sh.letter;
-  if(curShiftKey&&k!==curShiftKey){toast(`NEW SHIFT STARTED — SHIFT ${sh.letter}`);if(typeof subscribeAtt==="function")subscribeAtt();renderAll()}
+  if(curShiftKey&&k!==curShiftKey){toast(`NEW SHIFT STARTED — SHIFT ${sh.letter} · ${sh.name}`);if(typeof subscribeAtt==="function")subscribeAtt();renderAll()}
   curShiftKey=k;
   if(d.getSeconds()===0)liveRefresh();
   tickLive(d);
@@ -893,7 +925,7 @@ $("kanEdit").onclick=()=>{
 
 /* ================================================================== MANPOWER */
 const empShift=e=>String(e?.shift||"").toUpperCase();
-function shiftMatch(e,sel){const es=empShift(e);if(sel==="ALL")return true;if(es===sel)return true;return es==="FIXED_MORNING"&&S.settings.morningLetter===sel}
+function shiftMatch(e,sel){const es=empShift(e);if(sel==="ALL")return true;if(es===sel)return true;return es==="FIXED_MORNING"&&morningLetterFor()===sel}
 function recKey(id){const sh=shiftAt();return `${sh.date}|${sh.letter}|${id}`}
 function rec(id){const k=recKey(id);return S.mp.records.find(r=>r.key===k)}
 const statusOf=e=>rec(e.id)?.status||"NOT MARKED";
@@ -1098,14 +1130,27 @@ $("qmsProcess").onclick=()=>{
 
 /* ================================================================== SETTINGS + DATA */
 function renderSettings(){renderTickerSettings();
-  $("setMorning").value=S.settings.morningStart;$("setNight").value=S.settings.nightStart;$("setCycle").value=S.settings.cycleSec;
-  const sg=$("setLetter");sg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.settings.morningLetter));requestAnimationFrame(()=>segPill(sg));
+  const st=S.settings;$("setMorning").value=st.morningStart;$("setMorningEnd").value=st.morningEnd||"16:00";$("setNight").value=st.nightStart;$("setAft").value=st.aftStart||"16:00";$("setAftEnd").value=st.aftEnd||"00:00";$("setCycle").value=st.cycleSec;
+  $("nightTxt").textContent=`${st.nightStart} – ${st.morningStart}`;
+  const sg=$("setLetter");sg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===morningLetterFor()));requestAnimationFrame(()=>segPill(sg));
+  renderDayPlan();
   $("lastUpd").textContent=fmtDT(S.lastUpdated);
 }
 $("setMorning").onchange=()=>{S.settings.morningStart=$("setMorning").value||"07:00";save("SHIFT TIMES SAVED");tick()};
 $("setNight").onchange=()=>{S.settings.nightStart=$("setNight").value||"19:00";save("SHIFT TIMES SAVED");tick()};
 $("setCycle").onchange=()=>{S.settings.cycleSec=Math.max(5,Math.min(600,Math.floor(N($("setCycle").value))||20));save("SAVED")};
-$("setLetter").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.settings.morningLetter=b.dataset.v;save("MORNING SHIFT = SHIFT "+b.dataset.v);renderSettings();tick()};
+$("setLetter").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.settings.morningLetter=b.dataset.v;S.settings.rot={week:dayKey(sundayOf(new Date())),letter:b.dataset.v};save("THIS WEEK MORNING = SHIFT "+b.dataset.v);renderSettings();tick()};
+$("setMorningEnd").onchange=()=>{S.settings.morningEnd=$("setMorningEnd").value||"16:00";save("SHIFT TIMES SAVED");tick()};
+$("setAft").onchange=()=>{S.settings.aftStart=$("setAft").value||"16:00";save("SHIFT TIMES SAVED");tick()};
+$("setAftEnd").onchange=()=>{S.settings.aftEnd=$("setAftEnd").value||"00:00";save("SHIFT TIMES SAVED");tick()};
+function renderDayPlan(){const box=$("dayPlan");if(!box)return;const t0=new Date();t0.setHours(12,0,0,0);let h="";
+  for(let i=0;i<7;i++){const d=new Date(t0);d.setDate(d.getDate()+i);const k=dayKey(d),m=modeFor(k),ML=morningLetterFor(d);
+    h+=`<div class="day ${m} ${i===0?"today":""}" data-day="${k}"><div class="dn">${d.toLocaleDateString("en-GB",{weekday:"short"}).toUpperCase()}</div><div class="dd">${pad(d.getDate())}/${pad(d.getMonth()+1)}</div><div class="md"><div class="em">${m==="night"?"🌙":"🌇"}</div><span>${m==="night"?"NIGHT":"AFTERNOON"}</span></div><div class="lt">AM ${ML} · ${m==="night"?"NT":"PM"} ${otherL(ML)}</div></div>`}
+  box.innerHTML=h;
+  box.querySelectorAll("[data-day]").forEach(el=>el.onclick=()=>{const k=el.dataset.day,cur=modeFor(k),nx=cur==="night"?"afternoon":"night";S.settings.dayModes=S.settings.dayModes||{};
+    if(nx===(S.settings.defaultMode||"night"))delete S.settings.dayModes[k];else S.settings.dayModes[k]=nx;
+    const cut=dayKey(new Date(Date.now()-14*864e5));Object.keys(S.settings.dayModes).forEach(x=>{if(x<cut)delete S.settings.dayModes[x]});
+    save(`${k.split("-").reverse().slice(0,2).join("/")}: ${nx==="night"?"NIGHT SHIFT":"AFTERNOON SHIFT"}`);renderDayPlan();tick()})}
 $("expBtn").onclick=()=>{const js=JSON.stringify(S);openModal(`<div class="mhead"><h3>EXPORT BACKUP</h3><button class="x" data-close>×</button></div><div class="mbody"><p class="hint">Copy this text and keep it (e.g. send it to yourself). To restore, save it as a .json file and use IMPORT.</p><textarea class="raw" id="expTxt" style="min-height:220px" readonly></textarea></div><div class="mfoot"><button class="btn" id="expDl">DOWNLOAD FILE</button><button class="btn solid" id="expCopy">COPY</button></div>`);$("expTxt").value=js;
   $("expCopy").onclick=async()=>{try{await navigator.clipboard.writeText(js);toast("BACKUP COPIED")}catch(e){$("expTxt").select();toast("SELECT ALL AND COPY")}};
   $("expDl").onclick=()=>{try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([js],{type:"application/json"}));a.download=`NVSW_BACKUP_${dayKey(new Date())}.json`;document.body.appendChild(a);a.click();a.remove()}catch(e){toast("DOWNLOAD NOT AVAILABLE HERE — USE COPY")}}};
@@ -1187,9 +1232,9 @@ async function startSync(code){
 /* ================================================================== v3: PACE */
 function paceFrac(d=new Date()){
   if(S.settings.planScope==="day"){const ms=tmin(S.settings.morningStart),st=new Date(d);st.setHours(0,ms,0,0);if(st>d)st.setDate(st.getDate()-1);return Math.max(0,Math.min(1,(d-st)/864e5))}
-  const sh=shiftAt(d);return Math.max(0,Math.min(1,(d-sh.start)/(sh.end-sh.start)))}
+  const sh=shiftAt(d);if(sh.off)return 1;const pe=sh.planEnd||sh.end;return Math.max(0,Math.min(1,(d-sh.start)/(pe-sh.start)))}
 function paceData(){const t=mechTotals(),f=paceFrac(),exp=Math.round(t.tp*f),diff=t.tb-exp;
-  const sh=shiftAt();let endT=sh.end;if(S.settings.planScope==="day"){const ms=tmin(S.settings.morningStart),st=new Date();st.setHours(0,ms,0,0);if(st>new Date())st.setDate(st.getDate()-1);endT=new Date(st.getTime()+864e5)}
+  const sh=shiftAt();let endT=sh.planEnd||sh.end;if(S.settings.planScope==="day"){const ms=tmin(S.settings.morningStart),st=new Date();st.setHours(0,ms,0,0);if(st>new Date())st.setDate(st.getDate()-1);endT=new Date(st.getTime()+864e5)}
   const hrsLeft=Math.max(0.01,(endT-Date.now())/36e5),need=t.rem>0?Math.ceil(t.rem/hrsLeft):0;return{t,f,exp,diff,need,hrsLeft}}
 function paceHtml(){const p=paceData();if(!p.t.tp)return"";const cls=p.diff>=0?"ahead":"behind";
   return `<div class="card pace ${p.diff<0?"behind-box":""}" id="paceBox"><div><div class="lbl">PACE</div><div class="big ${cls}" id="paceBig">${p.diff>=0?"+":""}${p.diff}</div><div class="sub" id="paceTxt">${p.diff>=0?"AHEAD OF PLAN":"BEHIND PLAN"}</div></div>
@@ -1323,7 +1368,7 @@ async function makeSummaryImage(){
   try{const lw=300,lh=lw*logo.naturalHeight/logo.naturalWidth;x.drawImage(logo,70,70,lw,lh)}catch(e){}
   x.textAlign="right";x.fillStyle="#9be000";x.font=font(800,30);x.fillText(he?"סיכום משמרת":"SHIFT SUMMARY",W-70,100);
   x.fillStyle="#fff";x.font=font(900,48);x.fillText(`${he?"משמרת":"SHIFT"} ${sh.letter} · ${fmtDate(sh.start)}`,W-70,160);
-  x.fillStyle="#9aa49f";x.font=font(600,26);const n=new Date();x.fillText(`${he?(sh.name==="MORNING"?"בוקר":"לילה"):sh.name} · ${sh.hours} · ${he?"עודכן":"as of"} ${pad(n.getHours())}:${pad(n.getMinutes())}`,W-70,200);
+  x.fillStyle="#9aa49f";x.font=font(600,26);const n=new Date();x.fillText(`${he?({MORNING:"בוקר",NIGHT:"לילה",AFTERNOON:"צהריים"}[sh.name]||sh.name):sh.name}${sh.overtime?(he?" · שעות נוספות":" · OVERTIME"):""} · ${sh.hours} · ${he?"עודכן":"as of"} ${pad(n.getHours())}:${pad(n.getMinutes())}`,W-70,200);
   x.textAlign="left";
   const card=(cx,cy,cw,ch,title,val,sub,col)=>{x.fillStyle="#101713";x.strokeStyle="#25302a";x.lineWidth=2;x.beginPath();x.roundRect(cx,cy,cw,ch,22);x.fill();x.stroke();x.fillStyle=col;x.fillRect(cx,cy+22,6,ch-44);
     x.fillStyle="#9aa49f";x.font=font(800,24);x.fillText(title,cx+34,cy+50);x.fillStyle=col;x.font=font(900,70);x.fillText(val,cx+34,cy+128);x.fillStyle="#cfd6d2";x.font=font(600,23);x.fillText(sub,cx+34,cy+166)};
@@ -1403,8 +1448,8 @@ const HE={"MECH PLAN":"תוכנית MECH","STATUS KANBAN":"סטטוס KANBAN","D
 "DATA & BACKUP":"נתונים וגיבוי","⬇ EXPORT BACKUP":"⬇ ייצוא גיבוי","⬆ IMPORT DATA / BACKUP":"⬆ ייבוא נתונים / גיבוי","RESET CURRENT SHIFT ATTENDANCE":"איפוס נוכחות המשמרת","ERASE ALL DATA":"מחיקת כל הנתונים","CHANGE ACCESS CODE":"החלפת קוד גישה","ABOUT":"אודות",
 "NEWS TICKER":"פס הודעות","SAVE MESSAGES":"שמירת הודעות","SHOW":"הצג","HIDE":"הסתר","MECH PACE":"קצב MECH","PLAN = ONE SHIFT":"תוכנית = משמרת אחת","PLAN = FULL DAY":"תוכנית = יום שלם","NEWS":"הודעות",
 "LIVE STATUS":"סטטוס חי","ATTENDANCE":"נוכחות","DATA":"נתונים","LIVE SYNC":"סנכרון חי","● LIVE SYNC":"● סנכרון חי","MORNING":"בוקר","NIGHT":"לילה","PRODUCTION":"ייצור","NETWORKING":"תקשורת","CONTROL":"בקרה",
-"ACCESS CODE":"קוד גישה","UNLOCK":"כניסה","USE WITHOUT SYNC":"המשך בלי סנכרון","IMPORT DATA":"ייבוא נתונים","SHIFT SUMMARY IMAGE":"תמונת סיכום משמרת","DOWNLOAD":"הורדה","PRODUCTION DATA":"נתוני ייצור","STATIONS":"תחנות","+ ADD ROW":"+ הוספת שורה","+ ADD STATION":"+ הוספת תחנה","SAVE & UPDATE STATUS":"שמירה ועדכון סטטוס","ATTENDANCE FOR":"נוכחות עבור","RECORDING FOR":"רישום עבור","present ·":"נוכחים ·","absent ·":"חסרים ·","planned":"מתוכננים","min lost ·":"דק' אבדו ·","events":"אירועים","events ·":"אירועים ·","OFFLINE MODE":"ללא סנכרון","THIS DEVICE":"מכשיר זה","CONNECTING…":"מתחבר…","NO CONNECTION":"אין חיבור","OFFLINE":"לא מחובר","WRONG CODE":"קוד שגוי","SYNC ERROR":"שגיאת סנכרון","LIVE STATUS":"סטטוס חי","PACK PLAN":"תוכנית אריזה","PACKING CONTROL DASHBOARD":"לוח בקרת אריזה","TOTAL PACKED":"סה\"כ נארזו","UNITS":"יחידות","PACKED":"נארזו","CUSTOMER / PROJECT":"לקוח / פרויקט","PACK SUMMARY BY CUSTOMER":"סיכום אריזה לפי לקוח","PLAN vs PACKED BY PN":"תוכנית מול אריזה לפי PN","PACK DATE":"תאריך אריזה","PACK SETTINGS":"הגדרות PACK","PACK SOURCE STATIONS":"תחנות מקור PACK","AUTO-CLEAN":"ניקוי אוטומטי","ON":"פעיל","OFF":"כבוי","MORE":"עוד","PACK PLAN — EDIT DATA":"תוכנית אריזה — עריכה","MECH SOURCE STATIONS":"תחנות מקור MECH","KANBAN SOURCE STATION":"תחנת מקור KANBAN","ROWS DETECTED":"שורות שזוהו","MECH MATCHED":"MECH תואמו","KANBAN MATCHED":"KANBAN תואמו","IGNORED ROWS":"שורות שהתעלמו","LAST IMPORT":"ייבוא אחרון","+ ADD LINE":"+ הוספת שורה","STATION":"תחנה","No lines configured":"אין שורות מוגדרות","PART NUMBERS":"מק\"טים","CUSTOMERS / PROJECTS":"לקוחות / פרויקטים","LARGEST LINE":"השורה הגדולה","SHARE":"חלק","PACKED BY CUSTOMER / PROJECT":"נארזו לפי לקוח / פרויקט","PACKED BY PN":"נארזו לפי PN"};
-const HE_RX=[[/^SHIFT ([AB]) · (MORNING|NIGHT)$/,(m,a,b)=>`משמרת ${a} · ${b==="MORNING"?"בוקר":"לילה"}`],[/^SHIFT ([AB])$/,(m,a)=>`משמרת ${a}`],
+"ACCESS CODE":"קוד גישה","UNLOCK":"כניסה","USE WITHOUT SYNC":"המשך בלי סנכרון","IMPORT DATA":"ייבוא נתונים","SHIFT SUMMARY IMAGE":"תמונת סיכום משמרת","DOWNLOAD":"הורדה","PRODUCTION DATA":"נתוני ייצור","STATIONS":"תחנות","+ ADD ROW":"+ הוספת שורה","+ ADD STATION":"+ הוספת תחנה","SAVE & UPDATE STATUS":"שמירה ועדכון סטטוס","ATTENDANCE FOR":"נוכחות עבור","RECORDING FOR":"רישום עבור","present ·":"נוכחים ·","absent ·":"חסרים ·","planned":"מתוכננים","min lost ·":"דק' אבדו ·","events":"אירועים","events ·":"אירועים ·","OFFLINE MODE":"ללא סנכרון","THIS DEVICE":"מכשיר זה","CONNECTING…":"מתחבר…","NO CONNECTION":"אין חיבור","OFFLINE":"לא מחובר","WRONG CODE":"קוד שגוי","SYNC ERROR":"שגיאת סנכרון","LIVE STATUS":"סטטוס חי","PACK PLAN":"תוכנית אריזה","PACKING CONTROL DASHBOARD":"לוח בקרת אריזה","TOTAL PACKED":"סה\"כ נארזו","UNITS":"יחידות","PACKED":"נארזו","CUSTOMER / PROJECT":"לקוח / פרויקט","PACK SUMMARY BY CUSTOMER":"סיכום אריזה לפי לקוח","PLAN vs PACKED BY PN":"תוכנית מול אריזה לפי PN","PACK DATE":"תאריך אריזה","PACK SETTINGS":"הגדרות PACK","PACK SOURCE STATIONS":"תחנות מקור PACK","AUTO-CLEAN":"ניקוי אוטומטי","ON":"פעיל","OFF":"כבוי","MORE":"עוד","PACK PLAN — EDIT DATA":"תוכנית אריזה — עריכה","MECH SOURCE STATIONS":"תחנות מקור MECH","KANBAN SOURCE STATION":"תחנת מקור KANBAN","ROWS DETECTED":"שורות שזוהו","MECH MATCHED":"MECH תואמו","KANBAN MATCHED":"KANBAN תואמו","IGNORED ROWS":"שורות שהתעלמו","LAST IMPORT":"ייבוא אחרון","+ ADD LINE":"+ הוספת שורה","STATION":"תחנה","NO ACTIVE SHIFT":"אין משמרת פעילה","AFTERNOON":"צהריים","OVERTIME":"שעות נוספות","🌙 NIGHT":"🌙 לילה","🌇 AFTERNOON":"🌇 צהריים","MORNING OVERTIME / NIGHT STARTS":"סוף שעות נוספות / תחילת לילה","AFTERNOON (NO NIGHT)":"צהריים (כשאין לילה)","SECOND SHIFT — TAP A DAY TO SWITCH NIGHT / AFTERNOON":"משמרת שנייה — לחיצה על יום מחליפה לילה / צהריים","Rotates automatically every Sunday.":"מתחלף אוטומטית בכל יום ראשון.","No lines configured":"אין שורות מוגדרות","PART NUMBERS":"מק\"טים","CUSTOMERS / PROJECTS":"לקוחות / פרויקטים","LARGEST LINE":"השורה הגדולה","SHARE":"חלק","PACKED BY CUSTOMER / PROJECT":"נארזו לפי לקוח / פרויקט","PACKED BY PN":"נארזו לפי PN"};
+const HE_RX=[[/^SHIFT ([AB]) · (MORNING|NIGHT|AFTERNOON)( · OVERTIME| · OT)?$/,(m,a,b,c)=>`משמרת ${a} · ${{MORNING:"בוקר",NIGHT:"לילה",AFTERNOON:"צהריים"}[b]}${c?" · שעות נוספות":""}`],[/^(.+) · (?:overtime ends|ends) in (\d+)h (\d+)m$/,(m,a,h,mm)=>`${a} · נגמרת בעוד ${h}:${mm}`],[/^NEXT: MORNING (.+) · in (\d+)h (\d+)m$/,(m,a,h,mm)=>`הבאה: בוקר ${a} · בעוד ${h}:${mm}`],[/^(.*)SHIFT ([AB]) \((MORNING|NIGHT|AFTERNOON)\)$/,(m,p,a,b)=>`${p}משמרת ${a} (${{MORNING:"בוקר",NIGHT:"לילה",AFTERNOON:"צהריים"}[b]})`],[/^SHIFT ([AB])$/,(m,a)=>`משמרת ${a}`],
 [/^(.+) · ends in (\d+)h (\d+)m$/,(m,a,h,mm)=>`${a} · נגמרת בעוד ${h}:${mm}`],[/^(\d+) \/ (\d+) BUILT$/,(m,a,b)=>`${a} / ${b} נבנו`],[/^(\d+) LATE · (\d+) NOT MARKED$/,(m,a,b)=>`${a} איחורים · ${b} לא סומנו`],
 [/^EXPECTED BY NOW: (\d+) · BUILT: (\d+) · (.+) LEFT$/,(m,a,b,c)=>`צפוי עד עכשיו: ${a} · נבנו: ${b} · נותרו ${c}`],[/^(\d+) min$/,(m,a)=>`${a} דק'`],[/^(\d+)h (\d+)m$/,(m,a,b)=>`${a}ש' ${b}ד'`],
 [/^ATTENDANCE FOR (.+)$/,(m,a)=>`נוכחות עבור ${a}`],[/^RECORDING FOR (.+)$/,(m,a)=>`רישום עבור ${a}`],[/^(\d+) shifts$/,(m,a)=>`${a} משמרות`],[/^since (.+)$/,(m,a)=>`מאז ${a}`],[/^CURRENT SHIFT \(([AB])\)$/,(m,a)=>`המשמרת הנוכחית (${a})`],
