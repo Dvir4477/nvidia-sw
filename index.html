@@ -540,7 +540,7 @@ textarea.raw:focus{border-color:var(--nv)}
               <textarea class="raw" id="qmsRaw" placeholder="Paste QMS3 raw text or copied table here..."></textarea>
               <div class="toolbar" style="margin-top:12px;margin-bottom:0">
                 <button class="btn solid" id="qmsProcess">PROCESS DATA</button>
-                <label class="hint" style="margin:0;display:flex;align-items:center;gap:8px">QTY COLUMN <select class="ctl" id="qmsCol" style="padding:7px 9px"><option value="1">1st number</option><option value="2">2nd</option><option value="3">3rd</option><option value="4">4th</option><option value="5">5th</option><option value="6">6th</option></select></label>
+                <label class="hint" style="margin:0;display:flex;align-items:center;gap:8px">QTY COLUMN <select class="ctl" id="qmsCol" style="padding:7px 9px"><option value="1">1st number</option><option value="2">2nd number (default)</option><option value="3">3rd</option><option value="4">4th</option><option value="5">5th</option><option value="6">6th</option></select></label>
                 <button class="btn" id="qmsClear">CLEAR</button>
                 <span class="green" id="qmsResult" style="font-weight:800"></span>
               </div>
@@ -688,7 +688,7 @@ function emptyState(){return{
   pack:{rows:[],planDate:""},
   kanban:{rows:[],statusAt:null},
   mp:{departments:["TEST OPERATORS","MECHANICS"],roles:["TEST OPERATOR","QC","MECHANIC"],employees:[],records:[],filters:{shift:"ALL",area:"ALL"}},
-  qms:{mechParts:[],mechStations:[],packParts:[],packStations:[],autoClean:true,kanbanParts:[],kanbanStation:"1560",qtyCol:1,lastRaw:"",lastImport:null},
+  qms:{mechParts:[],mechStations:[],packParts:[],packStations:[],autoClean:true,kanbanParts:[],kanbanStation:"1560",qtyCol:2,lastRaw:"",lastImport:null},
   lastUpdated:null
 }}
 let S=load();
@@ -1045,7 +1045,7 @@ function refreshRail(){const all=stats(S.mp.employees.filter(e=>e.active!==false
 function normParts(list,fallback){const out=[];(list||[]).forEach(x=>{const pn=String(x.pn||"").trim().toUpperCase(),plan=Math.max(0,Math.floor(N(x.plan)));
   if(x.station!==undefined)out.push({pn,station:String(x.station||"").trim(),plan});else if((fallback||[]).length)fallback.forEach(st=>out.push({pn,station:String(st),plan}));else out.push({pn,station:"",plan})});return out}
 function renderQms(){
-  const q=S.qms;if(!q.kanMigr){q.kanMigr=1;if(!q.kanbanStation||q.kanbanStation==="1181"){q.kanbanStation="1560";save()}}q.mechParts=normParts(q.mechParts,q.mechStations);q.packParts=normParts(q.packParts,q.packStations);
+  const q=S.qms;if(!q.colMigr){q.colMigr=1;q.qtyCol=2;save()}if(!q.kanMigr){q.kanMigr=1;if(!q.kanbanStation||q.kanbanStation==="1181"){q.kanbanStation="1560";save()}}q.mechParts=normParts(q.mechParts,q.mechStations);q.packParts=normParts(q.packParts,q.packStations);
   const known=[...new Set([...S.mech.stations.map(s=>s.code),...q.mechParts.map(p=>p.station),...q.packParts.map(p=>p.station),q.kanbanStation].filter(Boolean))];
   $("dlSt").innerHTML=known.map(c=>`<option value="${esc(c)}">${esc(stName(c)!=="UNKNOWN"?stName(c):"")}</option>`).join("");
   const rowH=(k,r,i)=>`<tr><td><input data-${k}pn="${i}" value="${esc(r.pn)}" placeholder="${k==="p"?"ML…":"MLSA…"}"></td><td><input data-${k}st="${i}" value="${esc(r.station)}" list="dlSt" inputmode="numeric" placeholder="${k==="p"?"1500":"1080"}"></td>${k==="m"?`<td><input type="number" min="0" data-${k}plan="${i}" value="${N(r.plan)}"></td>`:""}<td><button class="btn sm r" data-${k}del="${i}">✕</button></td></tr>`;
@@ -1053,7 +1053,7 @@ function renderQms(){
   $("qPackParts").innerHTML=q.packParts.map((r,i)=>rowH("p",r,i)).join("")||`<tr><td colspan="3" class="hint">No lines configured</td></tr>`;
   $("qKanParts").innerHTML=q.kanbanParts.map((pn,i)=>`<tr><td><input data-kpn="${i}" value="${esc(pn)}"></td><td><button class="btn sm r" data-kdel="${i}">✕</button></td></tr>`).join("")||`<tr><td colspan="2" class="hint">No parts configured</td></tr>`;
   {const sg=$("qClean");sg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",(b.dataset.v==="1")===(q.autoClean!==false)));requestAnimationFrame(()=>segPill(sg))}
-  $("qKanSt").value=q.kanbanStation;$("qmsCol").value=String(q.qtyCol||1);
+  $("qKanSt").value=q.kanbanStation;$("qmsCol").value=String(q.qtyCol||2);
   if(!$("qmsRaw").value&&q.lastRaw)$("qmsRaw").value=q.lastRaw;
   $("qmsBadge").textContent=$("qmsRaw").value.trim()?(q.lastImport?"QMS DATA PROCESSED":"QMS DATA READY"):"QMS DATA EMPTY";
   const li=q.lastImport;if(li){$("qRows").textContent=li.rows;$("qMech").textContent=li.mech;$("qKan").textContent=li.kanban;$("qIgn").textContent=li.ignored;$("qLast").textContent=li.timestamp}
@@ -1076,7 +1076,7 @@ $("qKanSt").onchange=()=>{S.qms.kanbanStation=$("qKanSt").value.trim()||"1560";s
 $("qmsRaw").addEventListener("input",()=>{$("qmsBadge").textContent=$("qmsRaw").value.trim()?"QMS DATA READY":"QMS DATA EMPTY"});
 $("qmsClear").onclick=()=>{$("qmsRaw").value="";S.qms.lastRaw="";save();$("qmsBadge").textContent="QMS DATA EMPTY"};
 function qmsParse(raw){
-  const col=Math.max(1,Math.floor(N(S.qms.qtyCol))||1);
+  const col=Math.max(1,Math.floor(N(S.qms.qtyCol))||2);
   const lines=String(raw||"").replace(/\r/g,"\n").split(/\n+/).map(x=>x.replace(/ /g," ")).filter(x=>x.trim()),entries=[],unparsed=[];
   const isNum=s=>/^-?\d+(?:\.\d+)?$/.test(String(s).trim());
   for(const original of lines){
