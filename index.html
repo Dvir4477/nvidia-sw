@@ -540,6 +540,7 @@ textarea.raw:focus{border-color:var(--nv)}
               <textarea class="raw" id="qmsRaw" placeholder="Paste QMS3 raw text or copied table here..."></textarea>
               <div class="toolbar" style="margin-top:12px;margin-bottom:0">
                 <button class="btn solid" id="qmsProcess">PROCESS DATA</button>
+                <label class="hint" style="margin:0;display:flex;align-items:center;gap:8px">QTY COLUMN <select class="ctl" id="qmsCol" style="padding:7px 9px"><option value="1">1st number</option><option value="2">2nd</option><option value="3">3rd</option><option value="4">4th</option><option value="5">5th</option><option value="6">6th</option></select></label>
                 <button class="btn" id="qmsClear">CLEAR</button>
                 <span class="green" id="qmsResult" style="font-weight:800"></span>
               </div>
@@ -584,7 +585,7 @@ textarea.raw:focus{border-color:var(--nv)}
                 <p class="hint">Only listed part numbers are allowed into Status Kanban.</p>
                 <table class="etbl" style="width:100%"><thead><tr><th>PART NUMBER</th><th style="width:44px"></th></tr></thead><tbody id="qKanParts"></tbody></table>
                 <div class="toolbar" style="margin:10px 0"><button class="btn sm g" id="qAddKan">+ ADD PART</button></div>
-                <div class="field"><label>KANBAN SOURCE STATION</label><input class="ctl" id="qKanSt" placeholder="1181"></div>
+                <div class="field"><label>KANBAN SOURCE STATION</label><input class="ctl" id="qKanSt" placeholder="1560"></div>
               </div>
             </div>
           </div>
@@ -687,7 +688,7 @@ function emptyState(){return{
   pack:{rows:[],planDate:""},
   kanban:{rows:[],statusAt:null},
   mp:{departments:["TEST OPERATORS","MECHANICS"],roles:["TEST OPERATOR","QC","MECHANIC"],employees:[],records:[],filters:{shift:"ALL",area:"ALL"}},
-  qms:{mechParts:[],mechStations:[],packParts:[],packStations:[],autoClean:true,kanbanParts:[],kanbanStation:"1181",lastRaw:"",lastImport:null},
+  qms:{mechParts:[],mechStations:[],packParts:[],packStations:[],autoClean:true,kanbanParts:[],kanbanStation:"1560",qtyCol:1,lastRaw:"",lastImport:null},
   lastUpdated:null
 }}
 let S=load();
@@ -1044,7 +1045,7 @@ function refreshRail(){const all=stats(S.mp.employees.filter(e=>e.active!==false
 function normParts(list,fallback){const out=[];(list||[]).forEach(x=>{const pn=String(x.pn||"").trim().toUpperCase(),plan=Math.max(0,Math.floor(N(x.plan)));
   if(x.station!==undefined)out.push({pn,station:String(x.station||"").trim(),plan});else if((fallback||[]).length)fallback.forEach(st=>out.push({pn,station:String(st),plan}));else out.push({pn,station:"",plan})});return out}
 function renderQms(){
-  const q=S.qms;q.mechParts=normParts(q.mechParts,q.mechStations);q.packParts=normParts(q.packParts,q.packStations);
+  const q=S.qms;if(!q.kanMigr){q.kanMigr=1;if(!q.kanbanStation||q.kanbanStation==="1181"){q.kanbanStation="1560";save()}}q.mechParts=normParts(q.mechParts,q.mechStations);q.packParts=normParts(q.packParts,q.packStations);
   const known=[...new Set([...S.mech.stations.map(s=>s.code),...q.mechParts.map(p=>p.station),...q.packParts.map(p=>p.station),q.kanbanStation].filter(Boolean))];
   $("dlSt").innerHTML=known.map(c=>`<option value="${esc(c)}">${esc(stName(c)!=="UNKNOWN"?stName(c):"")}</option>`).join("");
   const rowH=(k,r,i)=>`<tr><td><input data-${k}pn="${i}" value="${esc(r.pn)}" placeholder="${k==="p"?"ML…":"MLSA…"}"></td><td><input data-${k}st="${i}" value="${esc(r.station)}" list="dlSt" inputmode="numeric" placeholder="${k==="p"?"1500":"1080"}"></td>${k==="m"?`<td><input type="number" min="0" data-${k}plan="${i}" value="${N(r.plan)}"></td>`:""}<td><button class="btn sm r" data-${k}del="${i}">✕</button></td></tr>`;
@@ -1052,7 +1053,7 @@ function renderQms(){
   $("qPackParts").innerHTML=q.packParts.map((r,i)=>rowH("p",r,i)).join("")||`<tr><td colspan="3" class="hint">No lines configured</td></tr>`;
   $("qKanParts").innerHTML=q.kanbanParts.map((pn,i)=>`<tr><td><input data-kpn="${i}" value="${esc(pn)}"></td><td><button class="btn sm r" data-kdel="${i}">✕</button></td></tr>`).join("")||`<tr><td colspan="2" class="hint">No parts configured</td></tr>`;
   {const sg=$("qClean");sg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",(b.dataset.v==="1")===(q.autoClean!==false)));requestAnimationFrame(()=>segPill(sg))}
-  $("qKanSt").value=q.kanbanStation;
+  $("qKanSt").value=q.kanbanStation;$("qmsCol").value=String(q.qtyCol||1);
   if(!$("qmsRaw").value&&q.lastRaw)$("qmsRaw").value=q.lastRaw;
   $("qmsBadge").textContent=$("qmsRaw").value.trim()?(q.lastImport?"QMS DATA PROCESSED":"QMS DATA READY"):"QMS DATA EMPTY";
   const li=q.lastImport;if(li){$("qRows").textContent=li.rows;$("qMech").textContent=li.mech;$("qKan").textContent=li.kanban;$("qIgn").textContent=li.ignored;$("qLast").textContent=li.timestamp}
@@ -1070,27 +1071,38 @@ $("qAddMech").onclick=()=>{const l=S.qms.mechParts[S.qms.mechParts.length-1];S.q
 $("qAddPack").onclick=()=>{S.qms.packParts.push({pn:"",station:"",plan:0});save();renderQms();const ins=document.querySelectorAll("[data-ppn]");if(ins.length)ins[ins.length-1].focus()};
 $("qClean").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.qms.autoClean=b.dataset.v==="1";save(S.qms.autoClean?"AUTO-CLEAN ON":"AUTO-CLEAN OFF");renderQms()};
 $("qAddKan").onclick=()=>{S.qms.kanbanParts.push("");save();renderQms()};
-$("qKanSt").onchange=()=>{S.qms.kanbanStation=$("qKanSt").value.trim()||"1181";save();renderQms()};
+$("qmsCol").onchange=()=>{S.qms.qtyCol=+$("qmsCol").value;save("QTY COLUMN SAVED")};
+$("qKanSt").onchange=()=>{S.qms.kanbanStation=$("qKanSt").value.trim()||"1560";save();renderQms()};
 $("qmsRaw").addEventListener("input",()=>{$("qmsBadge").textContent=$("qmsRaw").value.trim()?"QMS DATA READY":"QMS DATA EMPTY"});
 $("qmsClear").onclick=()=>{$("qmsRaw").value="";S.qms.lastRaw="";save();$("qmsBadge").textContent="QMS DATA EMPTY"};
 function qmsParse(raw){
-  const lines=String(raw||"").replace(/\r/g,"\n").split(/\n+/).map(x=>x.replace(/ /g," ").trim()).filter(Boolean),entries=[],unparsed=[];
-  for(const original of lines){const line=original.replace(/[\t ]+/g," ").trim();
+  const col=Math.max(1,Math.floor(N(S.qms.qtyCol))||1);
+  const lines=String(raw||"").replace(/\r/g,"\n").split(/\n+/).map(x=>x.replace(/ /g," ")).filter(x=>x.trim()),entries=[],unparsed=[];
+  const isNum=s=>/^-?\d+(?:\.\d+)?$/.test(String(s).trim());
+  for(const original of lines){
+    // 1) table copied from QMS (tab separated): use real columns, so names like "Visual Q.C. 2" and empty cells are handled
+    if(original.includes("\t")){const c=original.split("\t").map(x=>x.trim());
+      let pi=c.findIndex(x=>/^MLSA[A-Z0-9_-]*\d[A-Z0-9_-]*$/i.test(x));if(pi<0)pi=c.findIndex(x=>/^[A-Z]{2,}[A-Z0-9_-]*\d[A-Z0-9_-]*$/i.test(x)&&!/^\d+$/.test(x));
+      if(pi>=0){const si=c.findIndex((x,i)=>i>pi&&/^\d{3,5}$/.test(x));
+        if(si>=0){const name=isNum(c[si+1]||"")?"":(c[si+1]||""),vals=c.slice(name?si+2:si+1),v=vals[col-1];
+          if(v!==undefined&&isNum(v)){entries.push({pn:c[pi].toUpperCase(),station:c[si],qty:Number(v),stationName:name,line:original});continue}
+          if(v!==undefined&&v===""){entries.push({pn:c[pi].toUpperCase(),station:c[si],qty:0,stationName:name,line:original});continue}}}}
+    // 2) plain text fallback
+    const line=original.replace(/[\t ]+/g," ").trim();
     const pm=line.match(/\b([A-Z]{2,}[A-Z0-9_-]*\d[A-Z0-9_-]*)\b/i);let pn=pm?pm[1].toUpperCase():"";
     const pref=line.match(/\b(MLSA[A-Z0-9_-]*\d[A-Z0-9_-]*)\b/i);if(pref)pn=pref[1].toUpperCase();
     if(!pn){unparsed.push(original);continue}
     const after=line.slice(line.toUpperCase().indexOf(pn)+pn.length);
     const sm=after.match(/(?:^|\s)(\d{3,5})(?=\s|$)/);if(!sm){unparsed.push(original);continue}
     const station=sm[1],afterSt=after.slice(sm.index+sm[0].length).trim();
-    const nums=[...afterSt.matchAll(/(?:^|\s)(-?\d+(?:\.\d+)?)(?=\s|$)/g)].map(m=>Number(m[1]));
-    if(!nums.length){unparsed.push(original);continue}
-    const qty=nums[nums.length-1],fp=afterSt.search(/(?:^|\s)-?\d+(?:\.\d+)?(?=\s|$)/),stationName=(fp>=0?afterSt.slice(0,fp):afterSt).trim();
-    entries.push({pn,station,qty,stationName,line:original})}
+    let toks=afterSt.split(" "),k=0;const nameT=[];while(k<toks.length&&!(isNum(toks[k])&&toks.slice(k).filter(isNum).length>=Math.min(2,toks.slice(k).length)))nameT.push(toks[k++]);
+    const nums=toks.slice(k).filter(isNum).map(Number);if(!nums.length){unparsed.push(original);continue}
+    entries.push({pn,station,qty:nums[Math.min(col,nums.length)-1],stationName:nameT.join(" "),line:original})}
   return{lines,entries,unparsed};
 }
 $("qmsProcess").onclick=()=>{
   const q=S.qms;q.mechParts=normParts(q.mechParts,q.mechStations).filter(x=>x.pn);q.packParts=normParts(q.packParts,q.packStations).filter(x=>x.pn);
-  q.kanbanParts=q.kanbanParts.map(x=>String(x||"").trim().toUpperCase()).filter(Boolean);q.kanbanStation=$("qKanSt").value.trim()||"1181";
+  q.kanbanParts=q.kanbanParts.map(x=>String(x||"").trim().toUpperCase()).filter(Boolean);q.kanbanStation=$("qKanSt").value.trim()||"1560";
   const raw=$("qmsRaw").value;if(!raw.trim()){$("qmsResult").textContent="Paste QMS3 data before processing.";return}
   const P=qmsParse(raw),idx=new Map();P.entries.forEach(e=>{const k=e.pn+"|"+e.station;if(!idx.has(k))idx.set(k,[]);idx.get(k).push(e)});
   const warn=[],mechV={},kanV={},packV={},stNames={},mechM=new Set(),kanM=new Set(),packM=new Set(),removed=[];
@@ -1102,7 +1114,7 @@ $("qmsProcess").onclick=()=>{
   const mPlan={},pPlan={};q.mechParts.forEach(x=>mPlan[x.pn+"|"+x.station]=x.plan);q.packParts.forEach(x=>pPlan[x.pn+"|"+x.station]=x.plan);
   // apply MECH (per part number + station)
   Object.keys(mechV).forEach(k=>{const[pn,st]=k.split("|"),qty=Math.max(0,Math.floor(N(mechV[k])));
-    if(!S.mech.stations.some(s=>s.code===st))S.mech.stations.push({code:st,name:(stNames[st]||"QMS STATION "+st).toUpperCase()});
+    {const ex=S.mech.stations.find(s=>s.code===st);if(!ex)S.mech.stations.push({code:st,name:(stNames[st]||"QMS STATION "+st).toUpperCase()});else if(stNames[st]&&/^(QMS )?STATION /.test(ex.name))ex.name=stNames[st].toUpperCase()}
     const row=S.mech.rows.find(r=>String(r.pn).toUpperCase()===pn&&String(r.station)===st);
     if(row){row.plan=mPlan[k];row.built=qty}else S.mech.rows.push({pn,station:st,plan:mPlan[k],built:qty,remark:""})});
   S.mech.rows.forEach(r=>{const k=String(r.pn).toUpperCase()+"|"+String(r.station);if(k in mPlan)r.plan=mPlan[k]});
@@ -1445,7 +1457,7 @@ const HE={"MECH PLAN":"תוכנית MECH","STATUS KANBAN":"סטטוס KANBAN","D
 "DATA & BACKUP":"נתונים וגיבוי","⬇ EXPORT BACKUP":"⬇ ייצוא גיבוי","⬆ IMPORT DATA / BACKUP":"⬆ ייבוא נתונים / גיבוי","RESET CURRENT SHIFT ATTENDANCE":"איפוס נוכחות המשמרת","ERASE ALL DATA":"מחיקת כל הנתונים","CHANGE ACCESS CODE":"החלפת קוד גישה","ABOUT":"אודות",
 "NEWS TICKER":"פס הודעות","SAVE MESSAGES":"שמירת הודעות","SHOW":"הצג","HIDE":"הסתר","MECH PACE":"קצב MECH","PLAN = ONE SHIFT":"תוכנית = משמרת אחת","PLAN = FULL DAY":"תוכנית = יום שלם","NEWS":"הודעות",
 "LIVE STATUS":"סטטוס חי","ATTENDANCE":"נוכחות","DATA":"נתונים","LIVE SYNC":"סנכרון חי","● LIVE SYNC":"● סנכרון חי","MORNING":"בוקר","NIGHT":"לילה","PRODUCTION":"ייצור","NETWORKING":"תקשורת","CONTROL":"בקרה",
-"ACCESS CODE":"קוד גישה","UNLOCK":"כניסה","USE WITHOUT SYNC":"המשך בלי סנכרון","IMPORT DATA":"ייבוא נתונים","SHIFT SUMMARY IMAGE":"תמונת סיכום משמרת","DOWNLOAD":"הורדה","⬇ DOWNLOAD":"⬇ הורדה","📋 COPY IMAGE":"📋 העתקת תמונה","📤 SHARE":"📤 שיתוף","PRODUCTION DATA":"נתוני ייצור","STATIONS":"תחנות","+ ADD ROW":"+ הוספת שורה","+ ADD STATION":"+ הוספת תחנה","SAVE & UPDATE STATUS":"שמירה ועדכון סטטוס","ATTENDANCE FOR":"נוכחות עבור","RECORDING FOR":"רישום עבור","present ·":"נוכחים ·","absent ·":"חסרים ·","planned":"מתוכננים","min lost ·":"דק' אבדו ·","events":"אירועים","events ·":"אירועים ·","OFFLINE MODE":"ללא סנכרון","THIS DEVICE":"מכשיר זה","CONNECTING…":"מתחבר…","NO CONNECTION":"אין חיבור","OFFLINE":"לא מחובר","WRONG CODE":"קוד שגוי","SYNC ERROR":"שגיאת סנכרון","LIVE STATUS":"סטטוס חי","PACK PLAN":"תוכנית אריזה","PACKING CONTROL DASHBOARD":"לוח בקרת אריזה","TOTAL PACKED":"סה\"כ נארזו","UNITS":"יחידות","PACKED":"נארזו","CUSTOMER / PROJECT":"לקוח / פרויקט","PACK SUMMARY BY CUSTOMER":"סיכום אריזה לפי לקוח","PLAN vs PACKED BY PN":"תוכנית מול אריזה לפי PN","PACK DATE":"תאריך אריזה","PACK SETTINGS":"הגדרות PACK","PACK SOURCE STATIONS":"תחנות מקור PACK","AUTO-CLEAN":"ניקוי אוטומטי","ON":"פעיל","OFF":"כבוי","MORE":"עוד","PACK PLAN — EDIT DATA":"תוכנית אריזה — עריכה","MECH SOURCE STATIONS":"תחנות מקור MECH","KANBAN SOURCE STATION":"תחנת מקור KANBAN","ROWS DETECTED":"שורות שזוהו","MECH MATCHED":"MECH תואמו","KANBAN MATCHED":"KANBAN תואמו","IGNORED ROWS":"שורות שהתעלמו","LAST IMPORT":"ייבוא אחרון","+ ADD LINE":"+ הוספת שורה","STATION":"תחנה","NO ACTIVE SHIFT":"אין משמרת פעילה","AFTERNOON":"צהריים","OVERTIME":"שעות נוספות","🌙 NIGHT":"🌙 לילה","🌇 AFTERNOON":"🌇 צהריים","MORNING OVERTIME / NIGHT STARTS":"סוף שעות נוספות / תחילת לילה","AFTERNOON (NO NIGHT)":"צהריים (כשאין לילה)","SECOND SHIFT — TAP A DAY TO SWITCH NIGHT / AFTERNOON":"משמרת שנייה — לחיצה על יום מחליפה לילה / צהריים","Rotates automatically every Sunday.":"מתחלף אוטומטית בכל יום ראשון.","No lines configured":"אין שורות מוגדרות","PART NUMBERS":"מק\"טים","CUSTOMERS / PROJECTS":"לקוחות / פרויקטים","LARGEST LINE":"השורה הגדולה","SHARE":"חלק","PACKED BY CUSTOMER / PROJECT":"נארזו לפי לקוח / פרויקט","PACKED BY PN":"נארזו לפי PN"};
+"ACCESS CODE":"קוד גישה","UNLOCK":"כניסה","USE WITHOUT SYNC":"המשך בלי סנכרון","IMPORT DATA":"ייבוא נתונים","SHIFT SUMMARY IMAGE":"תמונת סיכום משמרת","DOWNLOAD":"הורדה","⬇ DOWNLOAD":"⬇ הורדה","📋 COPY IMAGE":"📋 העתקת תמונה","📤 SHARE":"📤 שיתוף","PRODUCTION DATA":"נתוני ייצור","STATIONS":"תחנות","+ ADD ROW":"+ הוספת שורה","+ ADD STATION":"+ הוספת תחנה","SAVE & UPDATE STATUS":"שמירה ועדכון סטטוס","ATTENDANCE FOR":"נוכחות עבור","RECORDING FOR":"רישום עבור","present ·":"נוכחים ·","absent ·":"חסרים ·","planned":"מתוכננים","min lost ·":"דק' אבדו ·","events":"אירועים","events ·":"אירועים ·","OFFLINE MODE":"ללא סנכרון","THIS DEVICE":"מכשיר זה","CONNECTING…":"מתחבר…","NO CONNECTION":"אין חיבור","OFFLINE":"לא מחובר","WRONG CODE":"קוד שגוי","SYNC ERROR":"שגיאת סנכרון","LIVE STATUS":"סטטוס חי","PACK PLAN":"תוכנית אריזה","PACKING CONTROL DASHBOARD":"לוח בקרת אריזה","TOTAL PACKED":"סה\"כ נארזו","UNITS":"יחידות","PACKED":"נארזו","CUSTOMER / PROJECT":"לקוח / פרויקט","PACK SUMMARY BY CUSTOMER":"סיכום אריזה לפי לקוח","PLAN vs PACKED BY PN":"תוכנית מול אריזה לפי PN","PACK DATE":"תאריך אריזה","PACK SETTINGS":"הגדרות PACK","PACK SOURCE STATIONS":"תחנות מקור PACK","AUTO-CLEAN":"ניקוי אוטומטי","ON":"פעיל","OFF":"כבוי","MORE":"עוד","PACK PLAN — EDIT DATA":"תוכנית אריזה — עריכה","MECH SOURCE STATIONS":"תחנות מקור MECH","KANBAN SOURCE STATION":"תחנת מקור KANBAN","QTY COLUMN":"עמודת כמות","1st number":"מספר ראשון","ROWS DETECTED":"שורות שזוהו","MECH MATCHED":"MECH תואמו","KANBAN MATCHED":"KANBAN תואמו","IGNORED ROWS":"שורות שהתעלמו","LAST IMPORT":"ייבוא אחרון","+ ADD LINE":"+ הוספת שורה","STATION":"תחנה","NO ACTIVE SHIFT":"אין משמרת פעילה","AFTERNOON":"צהריים","OVERTIME":"שעות נוספות","🌙 NIGHT":"🌙 לילה","🌇 AFTERNOON":"🌇 צהריים","MORNING OVERTIME / NIGHT STARTS":"סוף שעות נוספות / תחילת לילה","AFTERNOON (NO NIGHT)":"צהריים (כשאין לילה)","SECOND SHIFT — TAP A DAY TO SWITCH NIGHT / AFTERNOON":"משמרת שנייה — לחיצה על יום מחליפה לילה / צהריים","Rotates automatically every Sunday.":"מתחלף אוטומטית בכל יום ראשון.","No lines configured":"אין שורות מוגדרות","PART NUMBERS":"מק\"טים","CUSTOMERS / PROJECTS":"לקוחות / פרויקטים","LARGEST LINE":"השורה הגדולה","SHARE":"חלק","PACKED BY CUSTOMER / PROJECT":"נארזו לפי לקוח / פרויקט","PACKED BY PN":"נארזו לפי PN"};
 const HE_RX=[[/^SHIFT ([AB]) · (MORNING|NIGHT|AFTERNOON)( · OVERTIME| · OT)?$/,(m,a,b,c)=>`משמרת ${a} · ${{MORNING:"בוקר",NIGHT:"לילה",AFTERNOON:"צהריים"}[b]}${c?" · שעות נוספות":""}`],[/^(.+) · (?:overtime ends|ends) in (\d+)h (\d+)m$/,(m,a,h,mm)=>`${a} · נגמרת בעוד ${h}:${mm}`],[/^NEXT: MORNING (.+) · in (\d+)h (\d+)m$/,(m,a,h,mm)=>`הבאה: בוקר ${a} · בעוד ${h}:${mm}`],[/^(.*)SHIFT ([AB]) \((MORNING|NIGHT|AFTERNOON)\)$/,(m,p,a,b)=>`${p}משמרת ${a} (${{MORNING:"בוקר",NIGHT:"לילה",AFTERNOON:"צהריים"}[b]})`],[/^SHIFT ([AB])$/,(m,a)=>`משמרת ${a}`],
 [/^(.+) · ends in (\d+)h (\d+)m$/,(m,a,h,mm)=>`${a} · נגמרת בעוד ${h}:${mm}`],[/^(\d+) \/ (\d+) BUILT$/,(m,a,b)=>`${a} / ${b} נבנו`],[/^(\d+) LATE · (\d+) NOT MARKED$/,(m,a,b)=>`${a} איחורים · ${b} לא סומנו`],
 [/^EXPECTED BY NOW: (\d+) · BUILT: (\d+) · (.+) LEFT$/,(m,a,b,c)=>`צפוי עד עכשיו: ${a} · נבנו: ${b} · נותרו ${c}`],[/^(\d+) min$/,(m,a)=>`${a} דק'`],[/^(\d+)h (\d+)m$/,(m,a,b)=>`${a}ש' ${b}ד'`],
