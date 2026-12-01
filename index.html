@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#050807">
+<title>NVIDIA SWITCH · Operations Control Center</title>
+<style>
+:root{
+  --nv:#76b900; --nv2:#9be000; --nv-dim:rgba(118,185,0,.16); --nv-line:rgba(118,185,0,.45);
+  --bg:#040605; --bg2:#070b09; --panel:#0c110f; --panel2:#101713; --line:#25302a; --line2:#34413a;
+  --text:#f2f5f3; --muted:#9aa49f; --red:#ff5c5c; --amber:#ffb020; --blue:#3fb6ff;
+  --rail:236px; --top:74px; --r:12px;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+.he{direction:rtl;unicode-bidi:isolate}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:#26322b;border-radius:9px}::-webkit-scrollbar-track{background:transparent}
+
+/* ============ layout ============ */
+#app{position:fixed;inset:0;display:grid;grid-template-columns:var(--rail) 1fr}
+.main{position:relative;display:grid;grid-template-rows:var(--top) 1fr;min-width:0;
+  background:radial-gradient(900px 500px at 80% -10%,rgba(118,185,0,.07),transparent 60%),
+             radial-gradient(700px 500px at 10% 110%,rgba(63,182,255,.04),transparent 60%),var(--bg)}
+.main::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:42px 42px;mask-image:radial-gradient(circle at 50% 0,#000,transparent 75%)}
+
+/* ============ brand rail ============ */
+.rail{position:relative;overflow:hidden;border-right:1px solid var(--nv-line);
+  background:linear-gradient(180deg,#030806 0%,#020504 100%);display:flex;flex-direction:column;align-items:center}
+.rail::after{content:"";position:absolute;top:0;right:-1px;width:1px;height:30%;background:linear-gradient(180deg,transparent,var(--nv2),transparent);animation:railScan 6s linear infinite}
+@keyframes railScan{from{transform:translateY(-100%)}to{transform:translateY(420%)}}
+.circuits{position:absolute;inset:0;width:100%;height:100%}
+.circuits .trace{stroke:rgba(118,185,0,.18);stroke-width:1.2;fill:none}
+.circuits .pulse{stroke:var(--nv2);stroke-width:2;fill:none;stroke-linecap:round;stroke-dasharray:14 400;filter:drop-shadow(0 0 4px var(--nv2));animation:flow var(--d,5s) linear infinite;animation-delay:var(--dl,0s)}
+@keyframes flow{from{stroke-dashoffset:414}to{stroke-dashoffset:0}}
+.circuits .node{fill:var(--nv);animation:nodeBlink 3s ease-in-out infinite;animation-delay:var(--dl,0s)}
+@keyframes nodeBlink{0%,100%{opacity:.25}50%{opacity:1;filter:drop-shadow(0 0 6px var(--nv2))}}
+.brand{position:relative;z-index:2;margin-top:34px;text-align:center;width:100%}
+.brand img{width:172px;height:auto;display:block;margin:0 auto;filter:drop-shadow(0 0 14px rgba(118,185,0,.18))}
+.brand .sw{margin-top:12px;font-weight:800;letter-spacing:9px;font-size:19px;color:var(--nv);text-shadow:0 0 18px rgba(118,185,0,.35);padding-left:9px}
+.device{position:relative;z-index:2;margin-top:58px;width:212px;perspective:700px}
+.device svg{width:100%;height:auto;display:block;transform:rotateY(-18deg) rotateX(8deg);transform-origin:center;animation:float 6s ease-in-out infinite;filter:drop-shadow(0 22px 22px rgba(0,0,0,.8)) drop-shadow(0 0 18px rgba(118,185,0,.12))}
+@keyframes float{0%,100%{transform:rotateY(-18deg) rotateX(8deg) translateY(0)}50%{transform:rotateY(-14deg) rotateX(6deg) translateY(-7px)}}
+.led{animation:led var(--d,1.2s) steps(2,jump-none) infinite;animation-delay:var(--dl,0s)}
+@keyframes led{0%{opacity:1}50%{opacity:.15}100%{opacity:1}}
+.device .shadow{width:70%;height:14px;margin:6px auto 0;border-radius:50%;background:radial-gradient(rgba(118,185,0,.25),transparent 70%);animation:shadowPulse 6s ease-in-out infinite}
+@keyframes shadowPulse{0%,100%{transform:scaleX(1);opacity:.8}50%{transform:scaleX(.85);opacity:.5}}
+.rail-status{position:relative;z-index:2;margin-top:auto;margin-bottom:18px;width:86%;border:1px solid var(--line2);border-radius:10px;background:rgba(5,10,8,.82);padding:12px 14px;backdrop-filter:blur(4px)}
+.rail-status .k{font-size:10px;letter-spacing:2px;color:var(--muted)}
+.rail-status .v{font-size:15px;font-weight:800;margin-top:3px}
+.rail-status .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--nv);box-shadow:0 0 0 0 rgba(118,185,0,.6);animation:live 1.8s infinite}
+@keyframes live{0%{box-shadow:0 0 0 0 rgba(118,185,0,.6)}70%{box-shadow:0 0 0 9px rgba(118,185,0,0)}100%{box-shadow:0 0 0 0 rgba(118,185,0,0)}}
+.rail-copy{position:relative;z-index:2;font-size:12px;letter-spacing:3px;line-height:1.9;color:#cfd6d2;margin-bottom:22px;width:86%}
+.rail-copy b{color:var(--nv)}
+
+/* ============ top bar ============ */
+.top{position:relative;z-index:5;display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(10,15,12,.95),rgba(5,8,6,.92));backdrop-filter:blur(8px)}
+.tabs{position:relative;display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:#060a08}
+.tab{position:relative;z-index:1;border:0;background:transparent;color:#aeb8b3;padding:11px 16px;border-radius:9px;font-weight:800;font-size:13px;letter-spacing:.8px;cursor:pointer;white-space:nowrap;transition:color .25s}
+.tab:hover{color:#fff}
+.tab.on{color:#eaffc9}
+.tab .ic{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin-right:7px;stroke:currentColor;fill:none;stroke-width:2}
+.tab-ind{position:absolute;top:4px;bottom:4px;border-radius:9px;background:linear-gradient(180deg,rgba(118,185,0,.22),rgba(118,185,0,.07));box-shadow:inset 0 0 0 1px rgba(118,185,0,.55),0 0 18px rgba(118,185,0,.14);transition:left .45s var(--ease),width .45s var(--ease)}
+.tab-ind::after{content:"";position:absolute;left:18%;right:18%;bottom:-1px;height:2px;border-radius:2px;background:var(--nv2);box-shadow:0 0 10px var(--nv2)}
+.spacer{flex:1}
+.clock{display:flex;align-items:center;gap:16px;border:1px solid var(--line);border-radius:12px;padding:7px 14px;background:#060a08}
+.clock .date{font-size:12px;color:var(--muted);letter-spacing:1px}
+.clock .time{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:1px}
+.clock .time .sec{font-size:13px;color:var(--nv);margin-left:2px}
+.shiftchip{display:flex;flex-direction:column;gap:5px;min-width:190px}
+.shiftchip .lbl{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:1px}
+.shiftchip .letter{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--nv);color:#071200;font-weight:900}
+.shiftbar{height:4px;border-radius:4px;background:#1b241f;overflow:hidden}
+.shiftbar i{display:block;height:100%;background:linear-gradient(90deg,var(--nv),var(--nv2));box-shadow:0 0 8px var(--nv);transition:width 1s linear}
+.shiftchip .left{font-size:10.5px;color:var(--muted);letter-spacing:.5px}
+.iconbtn{border:1px solid var(--line2);background:#0a0f0c;border-radius:10px;width:42px;height:42px;display:grid;place-items:center;cursor:pointer;transition:all .2s}
+.iconbtn:hover{border-color:var(--nv);box-shadow:0 0 12px rgba(118,185,0,.2)}
+.iconbtn.on{background:var(--nv-dim);border-color:var(--nv)}
+.iconbtn svg{width:19px;height:19px;stroke:#dfe7e2;fill:none;stroke-width:2}
+.cyclebar{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--nv2);box-shadow:0 0 8px var(--nv2)}
+
+/* ============ stage + transitions ============ */
+.stage{position:relative;overflow:hidden}
+.view{position:absolute;inset:0;overflow:auto;padding:22px 26px 34px;visibility:hidden;opacity:0}
+.view.on{visibility:visible;opacity:1}
+.view.enter{animation:viewIn .7s var(--ease) both}
+.view.leave{visibility:visible;animation:viewOut .38s ease both;pointer-events:none}
+@keyframes viewIn{0%{opacity:0;transform:translateY(18px) scale(.985);clip-path:inset(0 0 100% 0);filter:blur(6px)}60%{filter:blur(0)}100%{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}
+@keyframes viewOut{to{opacity:0;transform:translateY(-10px) scale(.99);filter:blur(4px)}}
+.scan{position:absolute;left:0;right:0;top:0;height:120px;pointer-events:none;z-index:4;opacity:0;
+  background:linear-gradient(180deg,transparent,rgba(118,185,0,.10) 70%,rgba(155,224,0,.55) 99%,transparent);}
+.scan.go{animation:scan .75s var(--ease)}
+@keyframes scan{0%{opacity:1;transform:translateY(-120px)}100%{opacity:0;transform:translateY(calc(100vh - 60px))}}
+.stagger>*{animation:rise .6s var(--ease) both}
+.stagger>*:nth-child(2){animation-delay:.06s}.stagger>*:nth-child(3){animation-delay:.12s}.stagger>*:nth-child(4){animation-delay:.18s}.stagger>*:nth-child(5){animation-delay:.24s}.stagger>*:nth-child(6){animation-delay:.3s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ============ page head ============ */
+.phead{display:flex;align-items:flex-end;gap:18px;margin-bottom:18px;flex-wrap:wrap}
+.phead h1{margin:0;font-size:34px;letter-spacing:1.5px;font-weight:900;line-height:1}
+.phead h2{margin:8px 0 0;font-size:14px;letter-spacing:2.5px;color:var(--nv);font-weight:700}
+.phead .line{flex:1;height:1px;min-width:40px;margin-bottom:8px;background:linear-gradient(90deg,var(--nv-line),transparent);position:relative;overflow:hidden}
+.phead .line::after{content:"";position:absolute;top:0;width:80px;height:1px;background:var(--nv2);box-shadow:0 0 8px var(--nv2);animation:lineRun 3.2s linear infinite}
+@keyframes lineRun{from{left:-80px}to{left:100%}}
+.btn{border:1px solid var(--line2);background:#0b100d;border-radius:9px;padding:10px 15px;font-weight:800;font-size:12.5px;letter-spacing:.8px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.btn:hover{border-color:#5d6b63;transform:translateY(-1px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.g{border-color:var(--nv);color:var(--nv);background:rgba(118,185,0,.06)}
+.btn.g:hover{box-shadow:0 0 16px rgba(118,185,0,.2)}
+.btn.solid{background:linear-gradient(180deg,#86cc00,#6aa600);color:#081300;border-color:#9be000}
+.btn.r{color:#ff8a8a;border-color:#6d3c3c}
+.btn.a{color:var(--amber);border-color:#6b5220}
+.btn.sm{padding:7px 10px;font-size:11.5px}
+.disp .editonly{display:none!important}
+
+/* ============ cards ============ */
+.grid{display:grid;gap:14px}
+.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{position:relative;border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,var(--panel2),var(--panel));box-shadow:0 14px 34px rgba(0,0,0,.28);overflow:hidden}
+.card.pad{padding:16px 18px}
+.ctitle{display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line);color:var(--nv);font-weight:800;font-size:13px;letter-spacing:1.4px}
+.ctitle.red{color:var(--red)}.ctitle.amber{color:var(--amber)}
+.ctitle .sub{margin-left:auto;color:var(--muted);font-weight:600;font-size:11px;letter-spacing:.5px}
+.kpi{display:flex;align-items:center;gap:16px;padding:18px 20px;transition:transform .25s,border-color .25s}
+.kpi:hover{transform:translateY(-3px);border-color:var(--nv-line)}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent,var(--nv));box-shadow:0 0 12px var(--accent,var(--nv))}
+.kpi .ico{width:54px;height:54px;flex:0 0 54px;border-radius:14px;display:grid;place-items:center;background:rgba(118,185,0,.08);border:1px solid rgba(118,185,0,.25)}
+.kpi .ico svg{width:30px;height:30px;stroke:var(--accent,var(--nv));fill:none;stroke-width:2}
+.kpi .t{font-size:11.5px;letter-spacing:1.8px;color:var(--muted);font-weight:700}
+.kpi .v{font-size:40px;font-weight:900;line-height:1.05;color:var(--accent,var(--nv));font-variant-numeric:tabular-nums}
+.kpi .u{font-size:11px;letter-spacing:1.5px;color:#c9d1cd}
+.ring{width:84px;height:84px;flex:0 0 84px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8}
+.ring .bgc{stroke:#1d2822}
+.ring .fg{stroke:var(--accent,var(--nv));stroke-linecap:round;transition:stroke-dashoffset 1.4s var(--ease);filter:drop-shadow(0 0 5px var(--accent,var(--nv)))}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:17px;font-variant-numeric:tabular-nums}
+
+/* tables */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:11px;letter-spacing:1.4px;color:#cfe8a8;text-align:left;padding:11px 14px;background:linear-gradient(180deg,rgba(118,185,0,.22),rgba(118,185,0,.10));border-bottom:1px solid var(--nv-line);white-space:nowrap}
+.tbl td{padding:11px 14px;border-bottom:1px solid #1a231e;font-size:14px;vertical-align:middle}
+.tbl tbody tr{transition:background .2s}
+.tbl tbody tr:hover{background:rgba(118,185,0,.035)}
+.tbl tfoot td{font-weight:900;background:#0e1511;border-bottom:0}
+.tbl .c{text-align:center}
+.tbl .num{font-variant-numeric:tabular-nums;font-weight:700}
+.rowin{animation:rowIn .5s var(--ease) both}
+@keyframes rowIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:28px;padding:0 8px;border:1px solid rgba(118,185,0,.7);border-radius:7px;color:var(--nv);font-weight:900;font-size:13px;background:rgba(118,185,0,.06)}
+.bar{position:relative;height:12px;border-radius:12px;background:#1b251f;overflow:hidden;flex:1;min-width:60px}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:12px;background:linear-gradient(90deg,#5ea700,var(--nv2));transition:width 1.2s var(--ease)}
+.bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);transform:translateX(-100%);animation:shine 2.6s ease-in-out infinite}
+@keyframes shine{to{transform:translateX(100%)}}
+.pcell{display:flex;align-items:center;gap:10px}
+.pct{min-width:44px;text-align:right;font-weight:800;color:var(--nv);font-variant-numeric:tabular-nums}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:1px;white-space:nowrap}
+.chip i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.chip.done{color:var(--nv);background:rgba(118,185,0,.1)}
+.chip.prog{color:var(--blue);background:rgba(63,182,255,.1)}
+.chip.prog i{animation:live 1.6s infinite;box-shadow:0 0 0 0 rgba(63,182,255,.6)}
+.chip.pend{color:var(--muted);background:rgba(255,255,255,.05)}
+.remark{width:100%;min-width:120px;border:1px solid transparent;border-radius:7px;background:rgba(255,255,255,.03);padding:7px 9px;outline:0;transition:border-color .2s,background .2s}
+.remark:focus{border-color:var(--nv);background:rgba(118,185,0,.06)}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+.empty .btn{margin-top:12px}
+
+/* MECH */
+.mech-bottom{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin-top:14px}
+.chart{padding:10px 16px 14px}
+.chart svg{width:100%;height:230px;display:block}
+.chart .barp{fill:url(#gPlan)}.chart .barb{fill:#d9dedb}
+.chart .grow{transform-box:fill-box;transform-origin:bottom;animation:growY 1.1s var(--ease) both}
+@keyframes growY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.legend{display:flex;gap:18px;font-size:12px;color:#cfd6d2;justify-content:flex-end;padding:10px 16px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.keylist{display:flex;gap:10px;flex-wrap:wrap;padding:14px 16px}
+.keyitem{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#0a0f0c}
+.keyitem b{font-size:13px}.keyitem small{display:block;color:var(--muted);font-size:11px}
+
+/* KANBAN */
+.kstatus{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kstat{display:flex;align-items:center;gap:14px;padding:16px 18px}
+.kstat svg{width:36px;height:36px;stroke:var(--nv);fill:none;stroke-width:2}
+.kstat .t{font-size:11px;letter-spacing:1.8px;color:var(--nv);font-weight:800}
+.kstat .v{font-size:22px;font-weight:900;margin-top:3px;font-variant-numeric:tabular-nums}
+.kstat .s{font-size:11px;color:var(--muted);margin-top:2px}
+.total{position:relative;margin:14px 0;padding:18px;text-align:center;overflow:hidden}
+.total .t{font-size:14px;letter-spacing:4px;font-weight:800}
+.total .v{font-size:76px;font-weight:900;line-height:1;margin-top:6px;color:var(--nv2);text-shadow:0 0 28px rgba(155,224,0,.35);font-variant-numeric:tabular-nums}
+.total .wire{position:absolute;top:50%;height:1px;width:28%;background:linear-gradient(90deg,transparent,var(--nv))}
+.total .wire.l{left:3%}.total .wire.r{right:3%;transform:scaleX(-1)}
+.total .wire::after{content:"";position:absolute;right:0;top:-3px;width:7px;height:7px;border-radius:50%;background:var(--nv2);box-shadow:0 0 12px 3px rgba(155,224,0,.6)}
+.total .wire::before{content:"";position:absolute;top:-1px;width:30px;height:3px;border-radius:3px;background:var(--nv2);box-shadow:0 0 10px var(--nv2);animation:packet 2.4s linear infinite}
+@keyframes packet{from{left:0;opacity:0}15%{opacity:1}to{left:calc(100% - 30px);opacity:.2}}
+.qty-pos{color:var(--nv2);font-weight:900}
+.stale{color:var(--amber)!important}
+
+/* MANPOWER */
+.subnav{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:11px;background:#060a08;margin-left:auto}
+.subnav button{border:0;background:transparent;color:#aeb8b3;padding:9px 14px;border-radius:8px;font-weight:800;font-size:12px;letter-spacing:.8px;cursor:pointer;transition:all .25s}
+.subnav button.on{background:var(--nv-dim);color:#eaffc9;box-shadow:inset 0 0 0 1px var(--nv-line)}
+.seg{position:relative;display:inline-flex;padding:3px;border:1px solid var(--line2);border-radius:10px;background:#050807}
+.seg button{position:relative;z-index:1;border:0;background:transparent;color:#aab4af;padding:7px 14px;font-weight:900;font-size:12px;letter-spacing:1px;cursor:pointer;border-radius:7px;transition:color .25s}
+.seg button.on{color:#081300}
+.seg .pill{position:absolute;top:3px;bottom:3px;border-radius:7px;background:linear-gradient(180deg,var(--nv2),var(--nv));box-shadow:0 0 12px rgba(118,185,0,.35);transition:left .35s var(--ease),width .35s var(--ease)}
+.filters{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.filters label{font-size:11px;letter-spacing:1.6px;color:var(--muted);font-weight:800;margin-right:8px}
+.lines{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.linecard{display:flex;align-items:center;gap:16px;padding:16px 18px;cursor:pointer;transition:transform .25s,border-color .25s}
+.linecard:hover{transform:translateY(-3px);border-color:var(--nv-line)}
+.linecard.sel{border-color:var(--nv);box-shadow:0 0 0 1px var(--nv),0 14px 34px rgba(0,0,0,.3)}
+.linecard .nm{font-size:26px;font-weight:900;letter-spacing:2px}
+.linecard .st{font-size:12px;color:var(--muted);margin-top:4px}
+.linecard .st b{color:var(--text)}
+.mp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.mini{height:6px;border-radius:6px;background:#1b251f;overflow:hidden;margin-top:6px}
+.mini i{display:block;height:100%;width:0;background:var(--nv);transition:width 1.1s var(--ease)}
+.green{color:var(--nv)}.redt{color:var(--red)}.ambert{color:var(--amber)}
+.ctl{background:#060a08;border:1px solid var(--line2);border-radius:9px;padding:9px 11px;outline:0;min-width:0}
+.ctl:focus{border-color:var(--nv)}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.recfor{font-size:12px;color:var(--muted);letter-spacing:.5px}
+.recfor b{color:var(--nv)}
+select.st{border-radius:8px;padding:7px 9px;font-weight:800;border:1px solid var(--line2);background:#060a08;outline:0}
+select.st.PRESENT{color:var(--nv);border-color:rgba(118,185,0,.6)}
+select.st.ABSENT,select.st.VACATION{color:var(--red);border-color:rgba(255,92,92,.5)}
+select.st.LATE{color:var(--amber);border-color:rgba(255,176,32,.5)}
+.warnbox{border:1px solid #5d4a20;background:#151006;color:#f0d79c;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px}
+.tags{display:flex;gap:8px;flex-wrap:wrap;padding:14px 16px}
+.tag{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:999px;padding:6px 8px 6px 12px;font-size:12px;font-weight:700}
+.tag button{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:2px 5px;border-radius:5px}
+.tag button:hover{color:#fff;background:#1a221e}
+.pillst{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:900;letter-spacing:1px}
+.pillst i{width:8px;height:8px;border-radius:50%}
+
+/* QMS */
+.qgrid{display:grid;grid-template-columns:1.45fr 1fr;gap:14px}
+textarea.raw{width:100%;min-height:300px;resize:vertical;background:#030504;border:1px solid var(--line2);border-radius:10px;padding:14px;font:12px/1.5 Consolas,Menlo,monospace;color:#e8eeea;outline:0}
+textarea.raw:focus{border-color:var(--nv)}
+.qstats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+.qstat{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#080c0a}
+.qstat span{font-size:10px;letter-spacing:1.2px;color:var(--muted)}
+.qstat b{display:block;font-size:20px;color:var(--nv);margin-top:3px}
+.hint{color:var(--muted);font-size:12px;line-height:1.5;margin:0 0 10px}
+.statusbadge{border:1px solid var(--nv-line);color:var(--nv);background:var(--nv-dim);padding:8px 12px;border-radius:9px;font-size:12px;font-weight:900;letter-spacing:1px}
+
+/* settings */
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:11px;letter-spacing:1.4px;color:var(--muted);font-weight:800}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* modal + toast */
+.mback{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.mback.show{opacity:1;visibility:visible}
+.modal{width:min(1080px,94vw);max-height:88vh;display:flex;flex-direction:column;border:1px solid var(--nv-line);border-radius:14px;background:linear-gradient(180deg,#0e1512,#090d0b);box-shadow:0 30px 80px #000,0 0 30px rgba(118,185,0,.08);transform:translateY(16px) scale(.97);transition:transform .35s var(--ease)}
+.mback.show .modal{transform:none}
+.modal.sm{width:min(560px,94vw)}
+.mhead{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.mhead h3{margin:0;color:var(--nv);letter-spacing:1px;font-size:17px}
+.mhead .x{margin-left:auto;border:1px solid var(--line2);background:#0b100d;border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:18px}
+.mbody{padding:16px 20px;overflow:auto}
+.mfoot{display:flex;gap:10px;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--line);flex-wrap:wrap}
+.etbl input,.etbl select,.etbl textarea{width:100%;background:#050806;border:1px solid var(--line2);border-radius:7px;padding:8px 9px;outline:0}
+.etbl input:focus,.etbl select:focus,.etbl textarea:focus{border-color:var(--nv)}
+.etbl td{padding:6px 6px;border-bottom:1px solid #1a231e}
+.etbl th{font-size:11px;letter-spacing:1.2px;color:var(--nv);text-align:left;padding:8px 6px}
+.toast{position:fixed;right:24px;bottom:22px;z-index:60;padding:12px 16px;border:1px solid var(--nv-line);border-radius:10px;background:#0e1512;box-shadow:0 14px 34px rgba(0,0,0,.5);font-weight:700;font-size:13px;opacity:0;transform:translateY(12px);transition:all .3s var(--ease);pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.banner{display:flex;align-items:center;gap:14px;border:1px dashed var(--nv-line);background:rgba(118,185,0,.05);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.banner b{color:var(--nv)}
+
+/* responsive */
+@media (max-width:1280px){.k4{grid-template-columns:repeat(2,1fr)}.kstatus{grid-template-columns:repeat(2,1fr)}.qstats{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:1100px){:root{--rail:0px}.rail{display:none}.mech-bottom,.mp-grid,.qgrid,.sgrid{grid-template-columns:1fr}.clock .date{display:none}}
+@media (max-width:820px){
+  body{overflow:auto}
+  #app{position:static;display:block}
+  .main{display:block}
+  .top{position:sticky;top:0;flex-wrap:wrap;height:auto;padding:10px}
+  .tabs{order:3;width:100%;overflow-x:auto}
+  .tab{padding:9px 11px;font-size:11.5px}
+  .stage{overflow:visible}
+  .view{position:static;display:none;padding:16px 12px 40px}
+  .view.on{display:block}
+  .lines{grid-template-columns:1fr}
+  .k4,.kstatus{grid-template-columns:1fr 1fr}
+  .kpi .v{font-size:30px}
+  .total .v{font-size:56px}
+  .shiftchip{min-width:150px}
+  .card{overflow-x:auto}
+  .ring{width:70px;height:70px;flex-basis:70px}
+}
+@media (max-width:560px){.k4,.kstatus{grid-template-columns:1fr}.qstats{grid-template-columns:1fr 1fr}.filters{gap:10px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ================= BRAND RAIL ================= -->
+  <aside class="rail" aria-label="NVIDIA Switch">
+    <svg class="circuits" viewBox="0 0 236 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g id="traces"></g>
+    </svg>
+    <div class="brand">
+      <img src="data:image/png;base64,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" alt="NVIDIA">
+      <div class="sw">SWITCH</div>
+    </div>
+    <div class="device" aria-hidden="true">
+      <svg viewBox="0 0 240 120" id="switchSvg">
+        <defs>
+          <linearGradient id="chassisTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4440"/><stop offset="1" stop-color="#151b18"/></linearGradient>
+          <linearGradient id="chassisFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2320"/><stop offset="1" stop-color="#070a09"/></linearGradient>
+          <linearGradient id="vent" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0c100e"/><stop offset=".5" stop-color="#1c2420"/><stop offset="1" stop-color="#0c100e"/></linearGradient>
+        </defs>
+        <!-- top lid -->
+        <path d="M14 28 L42 8 H226 L206 28 Z" fill="url(#chassisTop)" stroke="#55615b" stroke-width=".8"/>
+        <path d="M60 14 H200 M52 20 H194" stroke="rgba(118,185,0,.25)" stroke-width=".8"/>
+        <!-- side -->
+        <path d="M206 28 L226 8 V76 L206 98 Z" fill="#0c110f" stroke="#3c4742" stroke-width=".8"/>
+        <!-- front -->
+        <rect x="14" y="28" width="192" height="70" rx="2" fill="url(#chassisFront)" stroke="#4d5953" stroke-width=".8"/>
+        <rect x="18" y="32" width="38" height="62" rx="1.5" fill="url(#vent)" stroke="#2a332f" stroke-width=".6"/>
+        <g stroke="#2e3934" stroke-width="1.2">
+          <path d="M22 38h30M22 43h30M22 48h30M22 53h30M22 58h30M22 63h30M22 68h30M22 73h30M22 78h30M22 83h30M22 88h30"/>
+        </g>
+        <text x="62" y="39" fill="#8d9893" font-size="5" font-family="Arial" letter-spacing=".8">NETWORK SWITCH</text>
+        <text x="182" y="39" fill="#76b900" font-size="5" font-family="Arial" font-weight="bold">400G</text>
+        <g id="ports"></g>
+        <circle cx="198" cy="88" r="1.8" fill="#76b900" class="led" style="--d:1.6s"/>
+        <circle cx="192" cy="88" r="1.8" fill="#3fb6ff" class="led" style="--d:2.4s;--dl:.4s"/>
+      </svg>
+      <div class="shadow"></div>
+    </div>
+    <div class="rail-status">
+      <div class="k">LIVE STATUS</div>
+      <div class="row"><span class="v" id="railShift">SHIFT A</span><span class="live-dot"></span></div>
+      <div class="row"><span class="k">MECH</span><span class="v" id="railMech">0%</span></div>
+      <div class="row"><span class="k">ATTENDANCE</span><span class="v" id="railAtt">—</span></div>
+      <div class="row"><span class="k">DATA</span><span class="v" id="syncState" style="font-size:12px">LOCAL</span></div>
+    </div>
+    <div class="rail-copy">PRODUCTION <b>•</b><br>NETWORKING <b>•</b><br>CONTROL <b>•</b></div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <div class="main" id="main">
+    <header class="top">
+      <nav class="tabs" id="tabs" aria-label="Dashboards">
+        <span class="tab-ind" id="tabInd"></span>
+        <button class="tab on" data-v="mech"><svg class="ic" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>MECH PLAN</button>
+        <button class="tab" data-v="kanban"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg>STATUS KANBAN</button>
+        <button class="tab" data-v="manpower"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 13.7c3 .1 5.5 2.2 5.5 5.8"/></svg>DAILY MANPOWER</button>
+        <button class="tab editonly" data-v="qms"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>QMS IMPORT</button>
+        <button class="tab editonly" data-v="settings"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>SETTINGS</button>
+      </nav>
+      <div class="spacer"></div>
+      <div class="clock" title="Updates automatically">
+        <div>
+          <div class="date" id="clkDate">--/--/----</div>
+          <div class="time"><span id="clkTime">--:--</span><span class="sec" id="clkSec">:--</span></div>
+        </div>
+        <div class="shiftchip">
+          <div class="lbl"><span class="letter" id="shLetter">A</span><span id="shName">MORNING SHIFT</span></div>
+          <div class="shiftbar"><i id="shBar"></i></div>
+          <div class="left" id="shLeft">—</div>
+        </div>
+      </div>
+      <span class="statusbadge" id="syncChip" style="padding:6px 10px;font-size:10.5px" title="Data sync status">LOCAL</span>
+      <button class="iconbtn" id="cycleBtn" title="Auto-rotate dashboards"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg></button>
+      <button class="iconbtn" id="dispBtn" title="Display (TV) mode — hides editing, fullscreen"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button>
+      <div class="cyclebar" id="cycleBar"></div>
+    </header>
+
+    <div class="stage" id="stage">
+      <div class="scan" id="scan"></div>
+
+      <!-- ================= MECH ================= -->
+      <section class="view on" id="v-mech">
+        <div class="phead">
+          <div><h1>MECH BUILD</h1><h2>PRODUCTION CONTROL DASHBOARD</h2></div>
+          <div class="line"></div>
+          <button class="btn g editonly" id="mechEdit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>EDIT DATA</button>
+        </div>
+        <div id="mechBody"></div>
+      </section>
+
+      <!-- ================= KANBAN ================= -->
+      <section class="view" id="v-kanban">
+        <div class="phead">
+          <div><h1>KANBAN</h1><h2>SOLD SYSTEMS TRACKING</h2></div>
+          <div class="line"></div>
+          <button class="btn g editonly" id="kanEdit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>EDIT DATA</button>
+        </div>
+        <div id="kanBody"></div>
+      </section>
+
+      <!-- ================= MANPOWER ================= -->
+      <section class="view" id="v-manpower">
+        <div class="phead">
+          <div><h1>DAILY MANPOWER</h1><h2>ATTENDANCE &amp; WORKFORCE OVERVIEW</h2></div>
+          <div class="line"></div>
+          <div class="subnav editonly" id="mpNav">
+            <button class="on" data-s="dash">DASHBOARD</button>
+            <button data-s="att">ATTENDANCE</button>
+            <button data-s="master">EMPLOYEE MASTER</button>
+          </div>
+        </div>
+        <div id="mpBody"></div>
+      </section>
+
+      <!-- ================= QMS ================= -->
+      <section class="view" id="v-qms">
+        <div class="phead">
+          <div><h1>QMS IMPORT</h1><h2>PASTE QMS3 PRODUCTIVITY &amp; YIELD DATA</h2></div>
+          <div class="line"></div>
+          <span class="statusbadge" id="qmsBadge">QMS DATA EMPTY</span>
+        </div>
+        <div class="qgrid">
+          <div class="card">
+            <div class="ctitle">PASTE QMS3 DATA<span class="sub">Updates MECH (built qty) and KANBAN (qty)</span></div>
+            <div class="mbody">
+              <textarea class="raw" id="qmsRaw" placeholder="Paste QMS3 raw text or copied table here..."></textarea>
+              <div class="toolbar" style="margin-top:12px;margin-bottom:0">
+                <button class="btn solid" id="qmsProcess">PROCESS DATA</button>
+                <button class="btn" id="qmsClear">CLEAR</button>
+                <span class="green" id="qmsResult" style="font-weight:800"></span>
+              </div>
+              <div class="qstats">
+                <div class="qstat"><span>ROWS DETECTED</span><b id="qRows">0</b></div>
+                <div class="qstat"><span>MECH MATCHED</span><b id="qMech">0</b></div>
+                <div class="qstat"><span>KANBAN MATCHED</span><b id="qKan">0</b></div>
+                <div class="qstat"><span>IGNORED ROWS</span><b id="qIgn">0</b></div>
+                <div class="qstat"><span>LAST IMPORT</span><b id="qLast" style="font-size:12px">—</b></div>
+              </div>
+              <div class="warnbox" id="qWarn" style="display:none;margin-top:12px"></div>
+            </div>
+          </div>
+          <div class="grid" style="align-content:start">
+            <div class="card">
+              <div class="ctitle">MECH SETTINGS</div>
+              <div class="mbody">
+                <p class="hint">PLAN is manual and is never taken from QMS. Only configured part numbers and source stations are updated.</p>
+                <table class="etbl" style="width:100%"><thead><tr><th>PART NUMBER</th><th style="width:110px">PLAN</th><th style="width:44px"></th></tr></thead><tbody id="qMechParts"></tbody></table>
+                <div class="toolbar" style="margin:10px 0"><button class="btn sm g" id="qAddMech">+ ADD PART</button></div>
+                <div class="field"><label>MECH SOURCE STATIONS</label><input class="ctl" id="qMechSt" placeholder="1080, 1943"></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="ctitle">KANBAN SETTINGS</div>
+              <div class="mbody">
+                <p class="hint">Only listed part numbers are allowed into Status Kanban.</p>
+                <table class="etbl" style="width:100%"><thead><tr><th>PART NUMBER</th><th style="width:44px"></th></tr></thead><tbody id="qKanParts"></tbody></table>
+                <div class="toolbar" style="margin:10px 0"><button class="btn sm g" id="qAddKan">+ ADD PART</button></div>
+                <div class="field"><label>KANBAN SOURCE STATION</label><input class="ctl" id="qKanSt" placeholder="1181"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SETTINGS ================= -->
+      <section class="view" id="v-settings">
+        <div class="phead"><div><h1>SETTINGS</h1><h2>SHIFTS · DISPLAY · DATA</h2></div><div class="line"></div></div>
+        <div class="sgrid">
+          <div class="card">
+            <div class="ctitle">SHIFT SCHEDULE</div>
+            <div class="mbody">
+              <p class="hint">Two shifts, A and B. Date, time and the current shift update automatically from the device clock. Attendance is recorded per shift date + shift, so a new shift always starts clean.</p>
+              <div class="row2">
+                <div class="field"><label>MORNING SHIFT STARTS</label><input class="ctl" type="time" id="setMorning"></div>
+                <div class="field"><label>NIGHT SHIFT STARTS</label><input class="ctl" type="time" id="setNight"></div>
+              </div>
+              <div class="field"><label>THIS WEEK, MORNING SHIFT IS</label>
+                <div class="seg" id="setLetter"><span class="pill"></span><button data-v="A">SHIFT A</button><button data-v="B">SHIFT B</button></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">DISPLAY (TV) MODE</div>
+            <div class="mbody">
+              <p class="hint">Display mode hides editing and goes fullscreen. Auto-rotate cycles MECH → KANBAN → MANPOWER. Press <b>Esc</b> to exit.</p>
+              <div class="field"><label>AUTO-ROTATE EVERY (SECONDS)</label><input class="ctl" type="number" min="5" max="600" id="setCycle"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">DATA &amp; BACKUP</div>
+            <div class="mbody">
+              <p class="hint">Data is shared live between every device that unlocked the page with the team access code (status shows <b>LIVE SYNC</b>) and also cached on this device, so it keeps working offline. Import also accepts the old DAILY MANPOWER and KANBAN backup files.</p>
+              <div class="toolbar">
+                <button class="btn g" id="expBtn">⬇ EXPORT BACKUP</button>
+                <button class="btn g" id="impBtn">⬆ IMPORT DATA / BACKUP</button>
+                <input type="file" id="impFile" accept=".json,application/json" hidden>
+              </div>
+              <div class="toolbar">
+                <button class="btn a" id="resetAttBtn">RESET CURRENT SHIFT ATTENDANCE</button>
+                <button class="btn r" id="resetAllBtn">ERASE ALL DATA</button>
+                <button class="btn" id="codeBtn">CHANGE ACCESS CODE</button>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">ABOUT</div>
+            <div class="mbody">
+              <p class="hint">NVIDIA SWITCH · Operations Control Center. Single self-contained page — works offline and on any static host. Last change on this device: <b id="lastUpd">—</b></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="mback" id="mback"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+/* ------------------------------------------------------------------ state */
+const KEY="NVSW_OCC_v2";
+const LINES=["SA","TOP","SFG"];
+const STATUSES=["NOT MARKED","PRESENT","ABSENT","LATE","VACATION"];
+function emptyState(){return{
+  version:2,
+  settings:{morningStart:"07:00",nightStart:"19:00",morningLetter:"A",cycleSec:20},
+  mech:{stations:[{code:"1080",name:"MECH BUILD"},{code:"1493",name:"HSK CLOSING"}],rows:[]},
+  kanban:{rows:[],statusAt:null},
+  mp:{departments:["TEST OPERATORS","MECHANICS"],roles:["TEST OPERATOR","QC","MECHANIC"],employees:[],records:[],filters:{shift:"ALL",area:"ALL"}},
+  qms:{mechParts:[],mechStations:["1080","1943"],kanbanParts:[],kanbanStation:"1181",lastRaw:"",lastImport:null},
+  lastUpdated:null
+}}
+let S=load();
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.version===2)return deepMerge(emptyState(),x)}catch(e){}return emptyState()}
+function deepMerge(base,x){for(const k in x){if(x[k]&&typeof x[k]==="object"&&!Array.isArray(x[k])&&base[k]&&typeof base[k]==="object"&&!Array.isArray(base[k]))base[k]=deepMerge(base[k],x[k]);else base[k]=x[k]}return base}
+function save(msg){S.lastUpdated=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(msg)toast(readOnly?"VIEW-ONLY — CHANGES ARE NOT SHARED":msg);if(typeof schedulePush==="function")schedulePush()}
+let readOnly=false;
+window.addEventListener("storage",e=>{if(e.key===KEY){S=load();renderAll()}});
+
+/* ------------------------------------------------------------------ helpers */
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const bidi=s=>/[֐-׿]/.test(String(s??""))?`<span class="he">${esc(s)}</span>`:esc(s);
+const pad=n=>String(n).padStart(2,"0");
+const N=v=>{const x=Number(v);return Number.isFinite(x)?x:0};
+const fmtDate=d=>`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
+const fmtDT=iso=>{if(!iso)return"—";const d=new Date(iso);return `${fmtDate(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const dayKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),2200)}
+function countUp(el,to,suffix="",dec=0){if(!el)return;if(reduce){el.textContent=to.toFixed(dec)+suffix;return}const from=0,t0=performance.now(),D=1100;(function f(t){const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=(from+(to-from)*e).toFixed(dec)+suffix;if(k<1)requestAnimationFrame(f)})(t0)}
+function ring(pct,label,color){const r=34,c=2*Math.PI*r;return `<div class="ring" style="${color?`--accent:${color}`:""}"><svg viewBox="0 0 84 84"><circle class="bgc" cx="42" cy="42" r="${r}"/><circle class="fg" cx="42" cy="42" r="${r}" stroke-dasharray="${c}" stroke-dashoffset="${c}" data-off="${c*(1-Math.max(0,Math.min(1,pct)))}"/></svg><span data-count="${(pct*100).toFixed(1)}" data-suf="%" data-dec="${label==="dec"?1:0}">0%</span></div>`}
+function animate(root){requestAnimationFrame(()=>setTimeout(()=>{
+  root.querySelectorAll(".ring .fg").forEach(c=>c.style.strokeDashoffset=c.dataset.off);
+  root.querySelectorAll("[data-w]").forEach(b=>b.style.width=b.dataset.w+"%");
+  root.querySelectorAll("[data-count]").forEach(el=>countUp(el,Number(el.dataset.count),el.dataset.suf||"",Number(el.dataset.dec||0)));
+},60))}
+const ICON={
+  plan:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M9 10h6M9 14h6M9 18h4"/></svg>',
+  built:'<svg viewBox="0 0 24 24"><path d="M3 20h18M6 16v-4M10 16V8M14 16v-6M18 16V5"/></svg>',
+  remain:'<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>',
+  people:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 13.7c3 .1 5.5 2.2 5.5 5.8"/></svg>',
+  check:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>',
+  x:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
+  cal:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
+  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  shift:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
+  box:'<svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/></svg>'
+};
+
+/* ------------------------------------------------------------------ shifts (auto) */
+function tmin(s){const m=/^(\d{1,2}):(\d{2})$/.exec(s||"");return m?(+m[1])*60+(+m[2]):0}
+function shiftAt(d=new Date()){
+  const ms=tmin(S.settings.morningStart),ns=tmin(S.settings.nightStart),now=d.getHours()*60+d.getMinutes();
+  const other=S.settings.morningLetter==="A"?"B":"A";
+  const isMorning=ms<ns?(now>=ms&&now<ns):(now>=ms||now<ns);
+  const base=new Date(d);base.setSeconds(0,0);
+  let start=new Date(base),end=new Date(base);
+  if(isMorning){start.setHours(0,ms,0,0);if(start>d)start.setDate(start.getDate()-1);end=new Date(start);end.setMinutes(end.getMinutes()+((ns-ms+1440)%1440||1440))}
+  else{start.setHours(0,ns,0,0);if(start>d)start.setDate(start.getDate()-1);end=new Date(start);end.setMinutes(end.getMinutes()+((ms-ns+1440)%1440||1440))}
+  return {name:isMorning?"MORNING":"NIGHT",letter:isMorning?S.settings.morningLetter:other,start,end,date:dayKey(start),
+          hours:`${isMorning?S.settings.morningStart:S.settings.nightStart} – ${isMorning?S.settings.nightStart:S.settings.morningStart}`};
+}
+let curShiftKey="";
+function tick(){
+  const d=new Date(),sh=shiftAt(d);
+  $("clkDate").textContent=fmtDate(d)+" · "+d.toLocaleDateString("en-GB",{weekday:"long"}).toUpperCase();
+  $("clkTime").textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  $("clkSec").textContent=":"+pad(d.getSeconds());
+  $("shLetter").textContent=sh.letter;
+  $("shName").textContent=`SHIFT ${sh.letter} · ${sh.name}`;
+  const tot=sh.end-sh.start,el=d-sh.start,left=Math.max(0,sh.end-d);
+  $("shBar").style.width=Math.min(100,el/tot*100)+"%";
+  $("shLeft").textContent=`${sh.hours} · ends in ${Math.floor(left/3600000)}h ${pad(Math.floor(left/60000)%60)}m`;
+  $("railShift").textContent=`SHIFT ${sh.letter} · ${sh.name}`;
+  const k=sh.date+"|"+sh.letter;
+  if(curShiftKey&&k!==curShiftKey){toast(`NEW SHIFT STARTED — SHIFT ${sh.letter}`);if(typeof subscribeAtt==="function")subscribeAtt();renderAll()}
+  curShiftKey=k;
+  if(d.getSeconds()===0)liveRefresh();
+}
+function liveRefresh(){ // minute-level refresh of time-dependent texts without re-animating
+  const ago=$("kanAgo");if(ago)ago.innerHTML=agoText(S.kanban.statusAt);
+}
+function agoText(iso){if(!iso)return"never updated";const m=Math.round((Date.now()-new Date(iso))/60000);const s=m<1?"just now":m<60?`${m} min ago`:m<1440?`${Math.floor(m/60)}h ${m%60}m ago`:`${Math.floor(m/1440)} day(s) ago`;return m>=240?`<span class="stale">${s}</span>`:s}
+
+/* ------------------------------------------------------------------ rail art */
+(function buildRail(){
+  const paths=["M0 140 H60 L84 164 H150 L176 190 H236","M0 210 H40 L70 240 H236","M30 0 V90 L56 116 V170","M196 0 V70 L170 96 V150","M0 600 H70 L96 574 H180 L206 548 H236","M0 660 H110 L132 638 H236","M0 720 H50 L74 744 H160 L190 714 H236","M60 1000 V860 L86 834 V780","M180 1000 V900 L150 870 V800","M0 820 H90 L114 846 H236"];
+  let g="";paths.forEach((p,i)=>{g+=`<path class="trace" d="${p}"/><path class="pulse" d="${p}" style="--d:${4+i%4}s;--dl:${(i*0.7)%4}s"/>`});
+  const nodes=[[84,164],[176,190],[70,240],[56,116],[170,96],[96,574],[206,548],[132,638],[74,744],[190,714],[86,834],[150,870],[114,846]];
+  nodes.forEach((n,i)=>g+=`<circle class="node" cx="${n[0]}" cy="${n[1]}" r="3" style="--dl:${(i*.4)%3}s"/>`);
+  $("traces").innerHTML=g;
+  let p="";for(let row=0;row<2;row++)for(let i=0;i<10;i++){const x=62+i*13.5,y=46+row*22;
+    p+=`<rect x="${x}" y="${y}" width="11" height="15" rx="1" fill="#020403" stroke="#56625c" stroke-width=".7"/><rect x="${x+2}" y="${y+2.5}" width="7" height="5" fill="#0d1210" stroke="#36423c" stroke-width=".4"/>`;
+    const on=Math.random()>.18,c=Math.random()>.85?"#ffb020":"#76b900";
+    if(on)p+=`<rect class="led" x="${x+1.5}" y="${y+11}" width="3" height="2" fill="${c}" style="--d:${(0.4+Math.random()*1.6).toFixed(2)}s;--dl:${(Math.random()*2).toFixed(2)}s"/>`;
+    p+=`<rect x="${x+6.5}" y="${y+11}" width="3" height="2" fill="#26302b"/>`}
+  $("ports").innerHTML=p;
+})();
+
+/* ------------------------------------------------------------------ navigation + transitions */
+let view="mech",mpSub="dash";
+const views=["mech","kanban","manpower","qms","settings"];
+function moveInd(){const on=document.querySelector(".tab.on"),ind=$("tabInd");if(!on||!on.offsetWidth){ind.style.width="0";return}ind.style.left=on.offsetLeft+"px";ind.style.width=on.offsetWidth+"px"}
+function go(v,auto){
+  if(v===view){return}
+  const old=$("v-"+view),nu=$("v-"+v);
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.v===v));moveInd();
+  old.classList.remove("enter");old.classList.add("leave");
+  setTimeout(()=>{old.classList.remove("on","leave")},reduce?0:380);
+  view=v;render(v);
+  nu.classList.add("on");nu.classList.remove("enter");void nu.offsetWidth;nu.classList.add("enter");nu.scrollTop=0;
+  const sc=$("scan");sc.classList.remove("go");void sc.offsetWidth;sc.classList.add("go");
+  if(!auto)restartCycle();
+}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b)go(b.dataset.v)});
+window.addEventListener("resize",()=>{moveInd();document.querySelectorAll(".seg").forEach(segPill)});
+
+/* display mode + auto rotate */
+let cycleTimer=null,cycleStart=0;
+function restartCycle(){if(!cycleTimer)return;cycleStart=performance.now()}
+function cycleLoop(){if(!cycleTimer)return;const ms=Math.max(5,N(S.settings.cycleSec)||20)*1000,el=performance.now()-cycleStart;$("cycleBar").style.width=Math.min(100,el/ms*100)+"%";if(el>=ms){const order=["mech","kanban","manpower"];const i=order.indexOf(view);go(order[(i+1)%order.length],true);cycleStart=performance.now()}cycleTimer=requestAnimationFrame(cycleLoop)}
+function setCycle(on){if(on&&!cycleTimer){cycleStart=performance.now();cycleTimer=requestAnimationFrame(cycleLoop)}else if(!on&&cycleTimer){cancelAnimationFrame(cycleTimer);cycleTimer=null;$("cycleBar").style.width="0"}$("cycleBtn").classList.toggle("on",on)}
+$("cycleBtn").onclick=()=>setCycle(!cycleTimer);
+function setDisplay(on){document.body.classList.toggle("disp",on);$("dispBtn").classList.toggle("on",on);
+  if(on){if(view==="qms"||view==="settings")go("mech");mpSub="dash";try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}}
+  else{try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
+  setTimeout(moveInd,50);render(view)}
+$("dispBtn").onclick=()=>setDisplay(!document.body.classList.contains("disp"));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("mback").classList.contains("show"))closeModal();else if(document.body.classList.contains("disp")){setDisplay(false);setCycle(false)}}});
+
+/* segmented control pill */
+function segPill(seg){const on=seg.querySelector("button.on"),p=seg.querySelector(".pill");if(!on||!p)return;p.style.left=on.offsetLeft+"px";p.style.width=on.offsetWidth+"px"}
+
+/* ------------------------------------------------------------------ modal */
+function openModal(html,sm){const m=$("modal");m.className="modal"+(sm?" sm":"");m.innerHTML=html;$("mback").classList.add("show")}
+function closeModal(){$("mback").classList.remove("show")}
+$("mback").addEventListener("mousedown",e=>{if(e.target===$("mback"))closeModal()});
+function confirmBox(title,text,yes){openModal(`<div class="mhead"><h3>${esc(title)}</h3><button class="x" data-close>×</button></div><div class="mbody" style="color:#c3ccc7;line-height:1.6">${esc(text)}</div><div class="mfoot"><button class="btn" data-close>CANCEL</button><button class="btn r" id="cfYes">CONFIRM</button></div>`,true);$("cfYes").onclick=()=>{closeModal();yes()}}
+document.addEventListener("click",e=>{if(e.target.closest("[data-close]"))closeModal()});
+
+function emptyBanner(what){return `<div class="banner"><div style="font-size:26px">📥</div><div style="flex:1"><b>No ${what} data yet.</b><div class="hint" style="margin:3px 0 0">Import your data file once (Settings → Import), use QMS Import, or add rows with EDIT DATA.</div></div><button class="btn g editonly" data-goto="settings">IMPORT DATA</button></div>`}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-goto]");if(g)go(g.dataset.goto)});
+
+/* ================================================================== MECH */
+const stName=code=>(S.mech.stations.find(s=>s.code===String(code))||{name:"UNKNOWN"}).name;
+const prog=(p,b)=>p>0?Math.max(0,Math.min(100,Math.round(b/p*100))):(b>0?100:0);
+const stat=(p,b)=>b>=p&&p>0?"COMPLETE":(b>0?"IN PROGRESS":"PENDING");
+const chip=s=>`<span class="chip ${s==="COMPLETE"?"done":s==="IN PROGRESS"?"prog":"pend"}"><i></i>${s}</span>`;
+function mechTotals(){let tp=0,tb=0;S.mech.rows.forEach(r=>{tp+=N(r.plan);tb+=N(r.built)});return{tp,tb,rem:Math.max(0,tp-tb),pct:prog(tp,tb)}}
+function renderMech(){
+  const t=mechTotals(),rows=S.mech.rows;
+  const kp=(icon,title,val,unit,accent)=>`<div class="card kpi" ${accent?`style="--accent:${accent}"`:""}><div class="ico">${ICON[icon]}</div><div><div class="t">${title}</div><div class="v" data-count="${val}">0</div><div class="u">${unit}</div></div></div>`;
+  let h=rows.length?"":emptyBanner("MECH");
+  h+=`<div class="grid k4 stagger">${kp("plan","TOTAL PLAN",t.tp,"SYSTEMS")}${kp("built","TOTAL BUILT",t.tb,"SYSTEMS")}${kp("remain","REMAINING",t.rem,"SYSTEMS",t.rem?"#ffb020":"")}
+    <div class="card kpi">${ring(t.pct/100)}<div><div class="t">OVERALL PROGRESS</div><div class="u" style="margin-top:6px">${t.tb} / ${t.tp} BUILT</div><div style="margin-top:8px">${chip(stat(t.tp,t.tb))}</div></div></div></div>`;
+  h+=`<div class="card" style="margin-top:14px;overflow-x:auto"><table class="tbl"><thead><tr><th>PN</th><th>PROCESS / STATION</th><th class="c">PLAN</th><th class="c">BUILT</th><th class="c">REMAINING</th><th style="width:20%">PROGRESS</th><th>STATUS</th><th style="width:18%">REMARK</th></tr></thead><tbody>`;
+  rows.forEach((r,i)=>{const p=prog(N(r.plan),N(r.built)),rem=Math.max(0,N(r.plan)-N(r.built));
+    h+=`<tr class="rowin" style="animation-delay:${i*45}ms"><td class="num">${esc(r.pn)}</td><td><span class="badge">${esc(r.station)}</span> &nbsp;${esc(stName(r.station))}</td><td class="c num">${N(r.plan)}</td><td class="c num">${N(r.built)}</td><td class="c num ${rem?"ambert":"green"}">${rem}</td><td><div class="pcell"><div class="bar"><i data-w="${p}"></i></div><span class="pct">${p}%</span></div></td><td>${chip(stat(N(r.plan),N(r.built)))}</td><td><input class="remark" data-mremark="${i}" value="${esc(r.remark||"")}" placeholder="Add note…"></td></tr>`});
+  if(!rows.length)h+=`<tr><td colspan="8" class="empty">No production rows</td></tr>`;
+  h+=`</tbody><tfoot><tr><td colspan="2">TOTAL</td><td class="c">${t.tp}</td><td class="c">${t.tb}</td><td class="c">${t.rem}</td><td><div class="pcell"><div class="bar"><i data-w="${t.pct}"></i></div><span class="pct">${t.pct}%</span></div></td><td>${chip(stat(t.tp,t.tb))}</td><td></td></tr></tfoot></table></div>`;
+  // summary by PN
+  const map={};rows.forEach(r=>{const k=r.pn||"—";(map[k]=map[k]||{plan:0,built:0});map[k].plan+=N(r.plan);map[k].built+=N(r.built)});
+  const ents=Object.entries(map);
+  h+=`<div class="mech-bottom"><div class="card"><div class="ctitle">BUILD SUMMARY BY PN<span class="sub">ALL PROCESSES</span></div><table class="tbl"><thead><tr><th>PN</th><th class="c">PLAN</th><th class="c">BUILT</th><th class="c">REMAINING</th><th style="width:30%">PROGRESS</th></tr></thead><tbody>`;
+  ents.forEach(([pn,v])=>{const p=prog(v.plan,v.built);h+=`<tr><td class="num">${esc(pn)}</td><td class="c num">${v.plan}</td><td class="c num">${v.built}</td><td class="c num">${Math.max(0,v.plan-v.built)}</td><td><div class="pcell"><div class="bar"><i data-w="${p}"></i></div><span class="pct">${p}%</span></div></td></tr>`});
+  if(!ents.length)h+=`<tr><td colspan="5" class="empty">—</td></tr>`;
+  h+=`</tbody></table></div><div class="card"><div class="ctitle">PLAN vs BUILT BY PN</div><div class="legend"><span><i style="background:#76b900"></i>PLAN</span><span><i style="background:#d9dedb"></i>BUILT</span></div><div class="chart">${mechChart(ents)}</div></div></div>`;
+  h+=`<div class="card" style="margin-top:14px"><div class="ctitle">PROCESS / STATION KEY</div><div class="keylist">${S.mech.stations.map(s=>`<div class="keyitem"><span class="badge">${esc(s.code)}</span><div><b>${esc(s.name)}</b><small>${esc(s.name)} station</small></div></div>`).join("")}</div></div>`;
+  $("mechBody").innerHTML=h;animate($("mechBody"));
+  $("railMech").textContent=t.pct+"%";
+  $("mechBody").querySelectorAll("[data-mremark]").forEach(el=>el.addEventListener("change",()=>{S.mech.rows[+el.dataset.mremark].remark=el.value;save("REMARK SAVED")}));
+}
+function mechChart(ents){
+  const W=700,H=230,L=40,R=10,T=24,B=30,ph=H-T-B;if(!ents.length)return `<div class="empty">No data</div>`;
+  const max=Math.max(10,...ents.flatMap(e=>[e[1].plan,e[1].built]));const step=Math.ceil(max/4/5)*5||5,ymax=step*4;
+  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="gPlan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9be000"/><stop offset="1" stop-color="#4f8a00"/></linearGradient></defs>`;
+  for(let i=0;i<=4;i++){const y=H-B-(i*step/ymax)*ph;s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,${i?0.06:0.25})"/><text x="${L-8}" y="${y+4}" fill="#8f9a95" font-size="11" text-anchor="end">${i*step}</text>`}
+  const gw=(W-L-R)/ents.length,bw=Math.min(54,gw*.28);
+  ents.forEach(([pn,v],i)=>{const cx=L+gw*i+gw/2,hp=v.plan/ymax*ph,hb=v.built/ymax*ph;
+    s+=`<rect class="barp grow" x="${cx-bw-3}" y="${H-B-hp}" width="${bw}" height="${hp}" rx="3" style="animation-delay:${i*90}ms"/><rect class="barb grow" x="${cx+3}" y="${H-B-hb}" width="${bw}" height="${hb}" rx="3" style="animation-delay:${i*90+120}ms"/>`;
+    s+=`<text x="${cx-bw/2-3}" y="${H-B-hp-6}" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">${v.plan}</text><text x="${cx+bw/2+3}" y="${H-B-hb-6}" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">${v.built}</text><text x="${cx}" y="${H-10}" fill="#c9d1cd" font-size="11" text-anchor="middle">${esc(pn)}</text>`});
+  return s+"</svg>";
+}
+$("mechEdit").onclick=()=>mechEditor("rows");
+function mechEditor(tab){
+  const draft=JSON.parse(JSON.stringify(S.mech));
+  function body(){
+    if(tab==="rows")return `<table class="etbl" style="width:100%"><thead><tr><th>PN</th><th>STATION</th><th style="width:90px">PLAN</th><th style="width:90px">BUILT</th><th>REMARK</th><th style="width:44px"></th></tr></thead><tbody>${draft.rows.map((r,i)=>`<tr><td><input data-i="${i}" data-k="pn" value="${esc(r.pn)}"></td><td><select data-i="${i}" data-k="station">${draft.stations.map(s=>`<option value="${esc(s.code)}" ${s.code===String(r.station)?"selected":""}>${esc(s.code)} — ${esc(s.name)}</option>`).join("")}</select></td><td><input type="number" min="0" data-i="${i}" data-k="plan" value="${N(r.plan)}"></td><td><input type="number" min="0" data-i="${i}" data-k="built" value="${N(r.built)}"></td><td><input data-i="${i}" data-k="remark" value="${esc(r.remark||"")}"></td><td><button class="btn sm r" data-del="${i}">✕</button></td></tr>`).join("")||`<tr><td colspan="6" class="empty">No rows — add one</td></tr>`}</tbody></table>`;
+    return `<table class="etbl" style="width:100%"><thead><tr><th style="width:160px">CODE</th><th>NAME</th><th style="width:44px"></th></tr></thead><tbody>${draft.stations.map((s,i)=>`<tr><td><input data-si="${i}" data-k="code" value="${esc(s.code)}"></td><td><input data-si="${i}" data-k="name" value="${esc(s.name)}"></td><td><button class="btn sm r" data-sdel="${i}">✕</button></td></tr>`).join("")}</tbody></table><p class="hint" style="margin-top:10px">New stations become available in production rows and in the station key.</p>`;
+  }
+  function paint(){openModal(`<div class="mhead"><h3>MECH BUILD — EDIT DATA</h3><div class="subnav" style="margin-left:18px"><button class="${tab==="rows"?"on":""}" data-tab="rows">PRODUCTION DATA</button><button class="${tab==="st"?"on":""}" data-tab="st">STATIONS</button></div><button class="x" data-close>×</button></div><div class="mbody">${body()}</div><div class="mfoot"><button class="btn g" id="mAdd">+ ${tab==="rows"?"ADD ROW":"ADD STATION"}</button><span class="spacer"></span><button class="btn" data-close>CANCEL</button><button class="btn solid" id="mSave">SAVE</button></div>`);
+    const m=$("modal");
+    m.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;paint()});
+    m.querySelectorAll("[data-i]").forEach(el=>el.oninput=()=>{const r=draft.rows[+el.dataset.i],k=el.dataset.k;r[k]=(k==="plan"||k==="built")?Math.max(0,Math.floor(N(el.value))):(k==="pn"?el.value.toUpperCase():el.value)});
+    m.querySelectorAll("[data-si]").forEach(el=>el.oninput=()=>{draft.stations[+el.dataset.si][el.dataset.k]=el.value.toUpperCase().trim()});
+    m.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{draft.rows.splice(+b.dataset.del,1);paint()});
+    m.querySelectorAll("[data-sdel]").forEach(b=>b.onclick=()=>{const c=draft.stations[+b.dataset.sdel].code;if(draft.rows.some(r=>String(r.station)===c)){toast("STATION IN USE — CHANGE THOSE ROWS FIRST");return}draft.stations.splice(+b.dataset.sdel,1);paint()});
+    $("mAdd").onclick=()=>{if(tab==="rows")draft.rows.push({pn:"",station:draft.stations[0]?.code||"",plan:0,built:0,remark:""});else draft.stations.push({code:"",name:"NEW STATION"});paint();const ins=m.querySelectorAll(".mbody input");if(ins.length)ins[ins.length-(tab==="rows"?5:2)].focus()};
+    $("mSave").onclick=()=>{draft.stations=draft.stations.filter(s=>s.code);S.mech=draft;save("MECH DATA SAVED");closeModal();render("mech")};
+  }
+  paint();
+}
+
+/* ================================================================== KANBAN */
+function renderKanban(){
+  const rows=S.kanban.rows,total=rows.reduce((a,r)=>a+N(r.qty),0),at=S.kanban.statusAt?new Date(S.kanban.statusAt):null,sh=at?shiftAt(at):null;
+  let h=rows.length?"":emptyBanner("KANBAN");
+  h+=`<div class="kstatus stagger">
+    <div class="card kstat">${ICON.cal}<div><div class="t">STATUS DATE</div><div class="v">${at?fmtDate(at):"—"}</div></div></div>
+    <div class="card kstat">${ICON.clock}<div><div class="t">STATUS TIME</div><div class="v">${at?pad(at.getHours())+":"+pad(at.getMinutes()):"—"}</div><div class="s" id="kanAgo">${agoText(S.kanban.statusAt)}</div></div></div>
+    <div class="card kstat">${ICON.shift}<div><div class="t">SHIFT</div><div class="v">${sh?`SHIFT ${sh.letter}`:"—"}</div><div class="s">${sh?sh.name:""}</div></div></div>
+    <div class="card kstat">${ICON.box}<div><div class="t">LINES WITH QTY</div><div class="v">${rows.filter(r=>N(r.qty)>0).length} / ${rows.length}</div></div></div></div>`;
+  h+=`<div class="card total"><span class="wire l"></span><span class="wire r"></span><div class="t">TOTAL SOLD</div><div class="v" data-count="${total}">0</div></div>`;
+  h+=`<div class="card" style="overflow-x:auto"><table class="tbl"><thead><tr><th class="c" style="width:7%">#</th><th>SA (SYSTEM NUMBER)</th><th class="c" style="width:16%">QTY</th><th>REMARK</th></tr></thead><tbody>`;
+  rows.forEach((r,i)=>{h+=`<tr class="rowin" style="animation-delay:${i*40}ms"><td class="c num">${i+1}</td><td class="num">${r.sa?esc(r.sa):"—"}</td><td class="c num ${N(r.qty)>0?"qty-pos":""}" style="font-size:18px">${N(r.qty)}</td><td style="color:#c3ccc7">${r.remark?bidi(r.remark):"—"}</td></tr>`});
+  if(!rows.length)h+=`<tr><td colspan="4" class="empty">No rows</td></tr>`;
+  h+=`</tbody><tfoot><tr><td colspan="2" class="green">TOTAL SOLD</td><td class="c green" style="font-size:20px">${total}</td><td></td></tr></tfoot></table></div>`;
+  $("kanBody").innerHTML=h;animate($("kanBody"));
+}
+$("kanEdit").onclick=()=>{
+  const draft=S.kanban.rows.map(r=>({...r}));
+  function paint(){openModal(`<div class="mhead"><h3>KANBAN — EDIT DATA</h3><button class="x" data-close>×</button></div><div class="mbody"><table class="etbl" style="width:100%"><thead><tr><th style="width:40px">#</th><th>SA (SYSTEM NUMBER)</th><th style="width:110px">QTY</th><th>REMARK</th><th style="width:44px"></th></tr></thead><tbody>${draft.map((r,i)=>`<tr><td class="c">${i+1}</td><td><input data-i="${i}" data-k="sa" value="${esc(r.sa)}"></td><td><input type="number" min="0" step="1" data-i="${i}" data-k="qty" value="${N(r.qty)}"></td><td><input data-i="${i}" data-k="remark" value="${esc(r.remark||"")}"></td><td><button class="btn sm r" data-del="${i}">✕</button></td></tr>`).join("")||`<tr><td colspan="5" class="empty">No rows — add one</td></tr>`}</tbody></table><p class="hint" style="margin-top:10px">Saving stamps the current date, time and shift as the status time.</p></div><div class="mfoot"><button class="btn g" id="kAdd">+ ADD ROW</button><span class="spacer"></span><button class="btn" data-close>CANCEL</button><button class="btn solid" id="kSave">SAVE &amp; UPDATE STATUS</button></div>`);
+    const m=$("modal");
+    m.querySelectorAll("[data-i]").forEach(el=>el.oninput=()=>{const r=draft[+el.dataset.i],k=el.dataset.k;r[k]=k==="qty"?Math.max(0,Math.floor(N(el.value))):(k==="sa"?el.value.toUpperCase():el.value)});
+    m.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{draft.splice(+b.dataset.del,1);paint()});
+    $("kAdd").onclick=()=>{if(draft.length>=40)return toast("MAXIMUM 40 ROWS");draft.push({sa:"",qty:0,remark:""});paint()};
+    $("kSave").onclick=()=>{S.kanban.rows=draft.map(r=>({sa:String(r.sa||"").trim(),qty:Math.max(0,Math.floor(N(r.qty))),remark:String(r.remark||"").trim()}));S.kanban.statusAt=new Date().toISOString();save("STATUS SAVED");closeModal();render("kanban")};
+  }
+  paint();
+};
+
+/* ================================================================== MANPOWER */
+const empShift=e=>String(e?.shift||"").toUpperCase();
+function shiftMatch(e,sel){const es=empShift(e);if(sel==="ALL")return true;if(es===sel)return true;return es==="FIXED_MORNING"&&S.settings.morningLetter===sel}
+function recKey(id){const sh=shiftAt();return `${sh.date}|${sh.letter}|${id}`}
+function rec(id){const k=recKey(id);return S.mp.records.find(r=>r.key===k)}
+const statusOf=e=>rec(e.id)?.status||"NOT MARKED";
+const reasonOf=e=>rec(e.id)?.reason||"";
+function upsert(id,status,reason){const k=recKey(id),sh=shiftAt();let r=S.mp.records.find(x=>x.key===k);if(!r){r={key:k,date:sh.date,shift:sh.letter,employeeId:String(id),status:"NOT MARKED",reason:"",updatedAt:null};S.mp.records.push(r)}r.status=status;r.reason=reason;r.updatedAt=new Date().toISOString();
+  // keep ~90 days of history
+  const cut=dayKey(new Date(Date.now()-90*864e5));S.mp.records=S.mp.records.filter(x=>x.date>=cut);save()}
+const isPresent=s=>s==="PRESENT"||s==="LATE",isAbsent=s=>s==="ABSENT"||s==="VACATION";
+function filtered(){const f=S.mp.filters;return S.mp.employees.filter(e=>e.active!==false&&shiftMatch(e,f.shift)&&(f.area==="ALL"||e.area===f.area))}
+function stats(list){let p=0,a=0,l=0,nm=0;list.forEach(e=>{const s=statusOf(e);if(isPresent(s))p++;if(isAbsent(s))a++;if(s==="LATE")l++;if(s==="NOT MARKED")nm++});return{planned:list.length,present:p,absent:a,late:l,unmarked:nm,pct:list.length?p/list.length:0}}
+function renderManpower(){
+  document.querySelectorAll("#mpNav button").forEach(b=>b.classList.toggle("on",b.dataset.s===mpSub));
+  const disp=document.body.classList.contains("disp");
+  const sub=disp?"dash":mpSub;
+  if(sub==="dash")mpDash();else if(sub==="att")mpAtt();else mpMaster();
+  const all=stats(S.mp.employees.filter(e=>e.active!==false&&shiftMatch(e,shiftAt().letter)));
+  $("railAtt").textContent=all.planned?Math.round(all.pct*100)+"%":"—";
+}
+document.getElementById("mpNav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;mpSub=b.dataset.s;renderManpower();const bd=$("mpBody");bd.classList.remove("stagger");void bd.offsetWidth;bd.classList.add("stagger")});
+function segHtml(id,opts,val){return `<div class="seg" id="${id}"><span class="pill"></span>${opts.map(o=>`<button data-v="${o}" class="${o===val?"on":""}">${o}</button>`).join("")}</div>`}
+function mpDash(){
+  const f=S.mp.filters,list=filtered(),st=stats(list),sh=shiftAt();
+  let h=S.mp.employees.length?"":emptyBanner("MANPOWER");
+  h+=`<div class="filters"><div><label>SHIFT</label>${segHtml("fShift",["ALL","A","B"],f.shift)}</div><div><label>LINE</label>${segHtml("fArea",["ALL",...LINES],f.area)}</div><span class="recfor" style="margin-left:auto">ATTENDANCE FOR <b>${fmtDate(sh.start)} · SHIFT ${sh.letter} (${sh.name})</b></span></div>`;
+  const kp=(icon,title,val,accent)=>`<div class="card kpi" style="--accent:${accent}"><div class="ico" style="border-color:${accent}40;background:${accent}14">${ICON[icon]}</div><div><div class="t">${title}</div><div class="v" data-count="${val}">0</div></div></div>`;
+  h+=`<div class="grid k4 stagger">${kp("people","PLANNED",st.planned,"#76b900")}${kp("check","PRESENT",st.present,"#9be000")}${kp("x","ABSENT",st.absent,"#ff5c5c")}<div class="card kpi">${ring(st.pct,"dec")}<div><div class="t">ATTENDANCE</div><div class="u" style="margin-top:6px">${st.late} LATE · ${st.unmarked} NOT MARKED</div></div></div></div>`;
+  // three lines
+  const base=S.mp.employees.filter(e=>e.active!==false&&shiftMatch(e,f.shift));
+  h+=`<div class="lines">${LINES.map(L=>{const s=stats(base.filter(e=>e.area===L));return `<div class="card linecard ${f.area===L?"sel":""}" data-line="${L}">${ring(s.pct)}<div><div class="nm">${L}</div><div class="st"><b>${s.present}</b> present · <b class="${s.absent?"redt":""}">${s.absent}</b> absent · <b>${s.planned}</b> planned</div></div></div>`}).join("")}</div>`;
+  // summary + absent
+  const byRole=f.area!=="ALL",groups=byRole?[...new Set(list.map(e=>e.role))]:LINES;
+  let rows="",T={p:0,pr:0,a:0};
+  groups.forEach(g=>{const es=byRole?list.filter(e=>e.role===g):list.filter(e=>e.area===g);if(!es.length&&!byRole)return;const s=stats(es);T.p+=s.planned;T.pr+=s.present;T.a+=s.absent;rows+=`<tr><td><b>${esc(g)}</b></td><td class="c num">${s.planned}</td><td class="c num green">${s.present}</td><td class="c num redt">${s.absent}</td><td><div class="pcell"><div class="bar"><i data-w="${(s.pct*100).toFixed(1)}"></i></div><span class="pct">${(s.pct*100).toFixed(0)}%</span></div></td></tr>`});
+  if(!rows)rows=`<tr><td colspan="5" class="empty">No active employees</td></tr>`;
+  const absent=list.filter(e=>isAbsent(statusOf(e))),late=list.filter(e=>statusOf(e)==="LATE");
+  const counts={};absent.forEach(e=>{const r=reasonOf(e)||"NO REASON";counts[r]=(counts[r]||0)+1});
+  h+=`<div class="mp-grid"><div class="card"><div class="ctitle">WORKFORCE SUMMARY ${byRole?`— ${f.area} BY ROLE`:"BY LINE"}</div><table class="tbl"><thead><tr><th>${byRole?"ROLE":"LINE"}</th><th class="c">PLANNED</th><th class="c">PRESENT</th><th class="c">ABSENT</th><th style="width:34%">ATTENDANCE</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>TOTAL</td><td class="c">${T.p}</td><td class="c green">${T.pr}</td><td class="c redt">${T.a}</td><td><span class="pct">${T.p?(T.pr/T.p*100).toFixed(1):"0.0"}%</span></td></tr></tfoot></table></div>
+   <div class="card"><div class="ctitle red">ABSENT THIS SHIFT<span class="sub">${absent.length}</span></div><table class="tbl"><thead><tr><th>NAME</th><th>ROLE</th><th>LINE</th><th>REASON</th></tr></thead><tbody>${absent.map(e=>`<tr class="rowin"><td>${bidi(e.firstName+" "+e.lastName)}</td><td>${esc(e.role)}</td><td>${esc(e.area)}</td><td class="redt">${bidi(reasonOf(e)||"—")}</td></tr>`).join("")||`<tr><td colspan="4" class="empty">No absences marked ✓</td></tr>`}</tbody></table></div>
+   <div class="card"><div class="ctitle amber">ABSENCE REASONS</div><table class="tbl"><thead><tr><th>REASON</th><th class="c">COUNT</th><th style="width:40%">% OF ABSENT</th></tr></thead><tbody>${Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<tr><td>${bidi(r)}</td><td class="c num">${n}</td><td><div class="pcell"><div class="bar"><i data-w="${(n/absent.length*100).toFixed(0)}" style="background:linear-gradient(90deg,#c98300,#ffb020)"></i></div><span class="pct ambert">${(n/absent.length*100).toFixed(0)}%</span></div></td></tr>`).join("")||`<tr><td colspan="3" class="empty">—</td></tr>`}</tbody></table></div>
+   <div class="card"><div class="ctitle amber">LATE THIS SHIFT<span class="sub">${late.length}</span></div><table class="tbl"><thead><tr><th>NAME</th><th>ROLE</th><th>LINE</th><th>NOTE</th></tr></thead><tbody>${late.map(e=>`<tr class="rowin"><td>${bidi(e.firstName+" "+e.lastName)}</td><td>${esc(e.role)}</td><td>${esc(e.area)}</td><td class="ambert">${bidi(reasonOf(e)||"LATE")}</td></tr>`).join("")||`<tr><td colspan="4" class="empty">No late employees ✓</td></tr>`}</tbody></table></div></div>`;
+  $("mpBody").innerHTML=h;animate($("mpBody"));
+  ["fShift","fArea"].forEach(id=>{const sg=$(id);requestAnimationFrame(()=>requestAnimationFrame(()=>segPill(sg)));sg.onclick=e=>{const b=e.target.closest("button");if(!b)return;S.mp.filters[id==="fShift"?"shift":"area"]=b.dataset.v;save();mpDash()}});
+  $("mpBody").querySelectorAll("[data-line]").forEach(c=>c.onclick=()=>{S.mp.filters.area=S.mp.filters.area===c.dataset.line?"ALL":c.dataset.line;save();mpDash()});
+}
+let attF={shift:"CUR",dept:"ALL",area:"ALL",sort:"DEFAULT"};
+function sortRole(list,mode){if(mode==="DEFAULT")return list;const d=mode==="ROLE_DESC"?-1:1;return list.slice().sort((a,b)=>(String(a.role).localeCompare(String(b.role))*d)||(`${a.firstName} ${a.lastName}`).localeCompare(`${b.firstName} ${b.lastName}`,"he"))}
+function mpAtt(){
+  const sh=shiftAt(),sel=attF.shift==="CUR"?sh.letter:attF.shift;
+  const list=sortRole(S.mp.employees.filter(e=>e.active!==false&&shiftMatch(e,sel)&&(attF.dept==="ALL"||e.department===attF.dept)&&(attF.area==="ALL"||e.area===attF.area)),attF.sort);
+  let h=`<div class="toolbar"><select class="ctl" id="aShift"><option value="CUR">CURRENT SHIFT (${sh.letter})</option><option value="ALL">ALL SHIFTS</option><option value="A">SHIFT A</option><option value="B">SHIFT B</option></select>
+   <select class="ctl" id="aDept"><option value="ALL">ALL DEPARTMENTS</option>${S.mp.departments.map(d=>`<option>${esc(d)}</option>`).join("")}</select>
+   <select class="ctl" id="aArea"><option value="ALL">ALL LINES</option>${LINES.map(l=>`<option>${l}</option>`).join("")}</select>
+   <select class="ctl" id="aSort"><option value="DEFAULT">DEFAULT ORDER</option><option value="ROLE_ASC">ROLE A → Z</option><option value="ROLE_DESC">ROLE Z → A</option></select>
+   <button class="btn g" id="markAll">✓ MARK ALL PRESENT</button><button class="btn a" id="chkMiss">CHECK MISSING REASONS</button>
+   <span class="recfor" style="margin-left:auto">RECORDING FOR <b>${fmtDate(sh.start)} · SHIFT ${sh.letter} (${sh.name})</b></span></div><div id="attWarn"></div>`;
+  h+=`<div class="card" style="overflow-x:auto"><table class="tbl"><thead><tr><th>NAME</th><th>EMPLOYEE ID</th><th>ROLE</th><th>DEPARTMENT</th><th class="c">SHIFT</th><th class="c">LINE</th><th>ATTENDANCE</th><th style="width:22%">REASON / NOTE</th></tr></thead><tbody>`;
+  list.forEach((e,i)=>{const s=statusOf(e);h+=`<tr class="rowin" style="animation-delay:${Math.min(i,20)*25}ms"><td><b>${bidi(e.firstName+" "+e.lastName)}</b></td><td class="num">${esc(e.id)}</td><td>${esc(e.role)}</td><td>${esc(e.department)}</td><td class="c">${empShift(e)==="FIXED_MORNING"?"FIXED AM":esc(e.shift)}</td><td class="c"><span class="badge" style="min-width:44px;height:24px">${esc(e.area)}</span></td><td><select class="st ${s.replace(" ","_")}" data-att="${esc(e.id)}">${STATUSES.map(o=>`<option ${o===s?"selected":""}>${o}</option>`).join("")}</select></td><td><input class="remark" data-reason="${esc(e.id)}" value="${esc(reasonOf(e))}" placeholder="${isAbsent(s)?"Reason recommended":"Optional"}"></td></tr>`});
+  if(!list.length)h+=`<tr><td colspan="8" class="empty">No employees for this filter</td></tr>`;
+  h+=`</tbody></table></div>`;
+  $("mpBody").innerHTML=h;
+  $("aShift").value=attF.shift;$("aDept").value=attF.dept;$("aArea").value=attF.area;$("aSort").value=attF.sort;
+  [["aShift","shift"],["aDept","dept"],["aArea","area"],["aSort","sort"]].forEach(([id,k])=>$(id).onchange=()=>{attF[k]=$(id).value;mpAtt()});
+  $("mpBody").querySelectorAll("[data-att]").forEach(el=>el.onchange=()=>{const e=S.mp.employees.find(x=>x.id===el.dataset.att);upsert(e.id,el.value,reasonOf(e));el.className="st "+el.value.replace(" ","_");toast("SAVED");refreshRail()});
+  $("mpBody").querySelectorAll("[data-reason]").forEach(el=>el.onchange=()=>{const e=S.mp.employees.find(x=>x.id===el.dataset.reason);upsert(e.id,statusOf(e),el.value.trim());toast("SAVED")});
+  $("markAll").onclick=()=>{list.forEach(e=>{if(statusOf(e)==="NOT MARKED")upsert(e.id,"PRESENT","")});toast("UNMARKED EMPLOYEES MARKED PRESENT");mpAtt();refreshRail()};
+  $("chkMiss").onclick=()=>{const miss=list.filter(e=>isAbsent(statusOf(e))&&!reasonOf(e).trim());$("attWarn").innerHTML=miss.length?`<div class="warnbox">${miss.length} absent employee(s) are missing a reason: ${miss.map(e=>bidi(e.firstName+" "+e.lastName)).join(", ")}</div>`:"";if(!miss.length)toast("NO MISSING REASONS ✓")};
+}
+let mF={q:"",shift:"ALL",dept:"ALL",role:"ALL",act:"ALL",sort:"DEFAULT"};
+function mpMaster(){
+  let es=S.mp.employees.filter(e=>{const hay=`${e.firstName} ${e.lastName} ${e.id} ${e.role} ${e.department} ${e.shift} ${e.area}`.toLowerCase();return(!mF.q||hay.includes(mF.q.toLowerCase()))&&(mF.shift==="ALL"||e.shift===mF.shift)&&(mF.dept==="ALL"||e.department===mF.dept)&&(mF.role==="ALL"||e.role===mF.role)&&(mF.act==="ALL"||(mF.act==="ACTIVE"?e.active!==false:e.active===false))});
+  es=sortRole(es,mF.sort);
+  let h=`<div class="toolbar"><input class="ctl" id="mQ" placeholder="Search name, ID, role, line…" style="min-width:240px" value="${esc(mF.q)}">
+   <select class="ctl" id="mShift"><option value="ALL">ALL SHIFTS</option><option>A</option><option>B</option><option value="FIXED_MORNING">FIXED MORNING</option></select>
+   <select class="ctl" id="mDept"><option value="ALL">ALL DEPARTMENTS</option>${S.mp.departments.map(d=>`<option>${esc(d)}</option>`).join("")}</select>
+   <select class="ctl" id="mRole"><option value="ALL">ALL ROLES</option>${S.mp.roles.map(d=>`<option>${esc(d)}</option>`).join("")}</select>
+   <select class="ctl" id="mAct"><option value="ALL">ALL STATUS</option><option>ACTIVE</option><option>INACTIVE</option></select>
+   <select class="ctl" id="mSort"><option value="DEFAULT">DEFAULT ORDER</option><option value="ROLE_ASC">ROLE A → Z</option><option value="ROLE_DESC">ROLE Z → A</option></select>
+   <span class="spacer"></span><button class="btn solid" id="addEmp">+ ADD EMPLOYEE</button></div>`;
+  h+=`<div class="card" style="overflow-x:auto"><table class="tbl"><thead><tr><th>NAME</th><th>EMPLOYEE ID</th><th>DEPARTMENT</th><th>ROLE</th><th class="c">SHIFT</th><th class="c">LINE</th><th>STATUS</th><th style="width:150px"></th></tr></thead><tbody>${es.map(e=>`<tr><td><b>${bidi(e.firstName+" "+e.lastName)}</b></td><td class="num">${esc(e.id)}</td><td>${esc(e.department)}</td><td>${esc(e.role)}</td><td class="c">${e.shift==="FIXED_MORNING"?"FIXED AM":esc(e.shift)}</td><td class="c">${esc(e.area)}</td><td><span class="pillst ${e.active!==false?"green":""}" style="${e.active===false?"color:var(--muted)":""}"><i style="background:currentColor"></i>${e.active!==false?"ACTIVE":"INACTIVE"}</span></td><td><button class="btn sm" data-ed="${esc(e.id)}">EDIT</button> <button class="btn sm r" data-dl="${esc(e.id)}">DELETE</button></td></tr>`).join("")||`<tr><td colspan="8" class="empty">No employees</td></tr>`}</tbody></table></div>`;
+  h+=`<div class="mp-grid"><div class="card"><div class="ctitle">ROLES<span class="sub"><button class="btn sm g" id="addRole">+ ADD ROLE</button></span></div><div class="tags">${S.mp.roles.map(r=>`<span class="tag">${esc(r)}<button data-rr="${esc(r)}" title="Rename">✎</button><button data-rd="${esc(r)}" title="Delete">×</button></span>`).join("")}</div></div>
+   <div class="card"><div class="ctitle">DEPARTMENTS<span class="sub"><button class="btn sm g" id="addDept">+ ADD DEPARTMENT</button></span></div><div class="tags">${S.mp.departments.map(r=>`<span class="tag">${esc(r)}<button data-dr="${esc(r)}" title="Rename">✎</button><button data-dd="${esc(r)}" title="Delete">×</button></span>`).join("")}</div></div></div>`;
+  $("mpBody").innerHTML=h;
+  [["mShift","shift"],["mDept","dept"],["mRole","role"],["mAct","act"],["mSort","sort"]].forEach(([id,k])=>{$(id).value=mF[k];$(id).onchange=()=>{mF[k]=$(id).value;mpMaster()}});
+  $("mQ").oninput=()=>{mF.q=$("mQ").value;const pos=$("mQ").selectionStart;mpMaster();$("mQ").focus();$("mQ").setSelectionRange(pos,pos)};
+  $("addEmp").onclick=()=>empModal(null);
+  $("mpBody").querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>empModal(S.mp.employees.find(e=>e.id===b.dataset.ed)));
+  $("mpBody").querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>{const e=S.mp.employees.find(x=>x.id===b.dataset.dl);confirmBox("DELETE EMPLOYEE",`Delete ${e.firstName} ${e.lastName}? Attendance history is kept.`,()=>{S.mp.employees=S.mp.employees.filter(x=>x.id!==e.id);save("EMPLOYEE DELETED");mpMaster()})});
+  const prompt=(title,val,cb)=>{openModal(`<div class="mhead"><h3>${esc(title)}</h3><button class="x" data-close>×</button></div><div class="mbody"><input class="ctl" id="pv" style="width:100%" value="${esc(val||"")}"></div><div class="mfoot"><button class="btn" data-close>CANCEL</button><button class="btn solid" id="pOk">SAVE</button></div>`,true);$("pv").focus();$("pOk").onclick=()=>{const v=$("pv").value.trim().toUpperCase();if(!v)return;cb(v);closeModal();mpMaster()}};
+  $("addRole").onclick=()=>prompt("ADD ROLE","",v=>{if(!S.mp.roles.includes(v))S.mp.roles.push(v);save("ROLE ADDED")});
+  $("addDept").onclick=()=>prompt("ADD DEPARTMENT","",v=>{if(!S.mp.departments.includes(v))S.mp.departments.push(v);save("DEPARTMENT ADDED")});
+  $("mpBody").querySelectorAll("[data-rr]").forEach(b=>b.onclick=()=>{const o=b.dataset.rr;prompt("RENAME ROLE",o,v=>{S.mp.roles=S.mp.roles.map(x=>x===o?v:x);S.mp.employees.forEach(e=>{if(e.role===o)e.role=v});save("ROLE RENAMED")})});
+  $("mpBody").querySelectorAll("[data-dr]").forEach(b=>b.onclick=()=>{const o=b.dataset.dr;prompt("RENAME DEPARTMENT",o,v=>{S.mp.departments=S.mp.departments.map(x=>x===o?v:x);S.mp.employees.forEach(e=>{if(e.department===o)e.department=v});save("DEPARTMENT RENAMED")})});
+  $("mpBody").querySelectorAll("[data-rd]").forEach(b=>b.onclick=()=>{const r=b.dataset.rd,used=S.mp.employees.filter(e=>e.role===r).length;if(used)return toast(`ROLE IN USE BY ${used} EMPLOYEE(S)`);confirmBox("DELETE ROLE",`Delete role ${r}?`,()=>{S.mp.roles=S.mp.roles.filter(x=>x!==r);save("ROLE DELETED");mpMaster()})});
+  $("mpBody").querySelectorAll("[data-dd]").forEach(b=>b.onclick=()=>{const r=b.dataset.dd,used=S.mp.employees.filter(e=>e.department===r).length;if(used)return toast(`DEPARTMENT IN USE BY ${used} EMPLOYEE(S)`);confirmBox("DELETE DEPARTMENT",`Delete department ${r}?`,()=>{S.mp.departments=S.mp.departments.filter(x=>x!==r);save("DEPARTMENT DELETED");mpMaster()})});
+}
+function empModal(emp){
+  const ed=!!emp,o=(arr,v)=>arr.map(x=>`<option ${x===v?"selected":""}>${esc(x)}</option>`).join("");
+  openModal(`<div class="mhead"><h3>${ed?"EDIT EMPLOYEE":"ADD EMPLOYEE"}</h3><button class="x" data-close>×</button></div><div class="mbody"><div class="row2">
+   <div class="field"><label>FIRST NAME</label><input class="ctl" id="eF" value="${esc(emp?.firstName||"")}"></div>
+   <div class="field"><label>LAST NAME</label><input class="ctl" id="eL" value="${esc(emp?.lastName||"")}"></div>
+   <div class="field"><label>EMPLOYEE ID</label><input class="ctl" id="eI" value="${esc(emp?.id||"")}" ${ed?"readonly":""}></div>
+   <div class="field"><label>STATUS</label><select class="ctl" id="eA"><option value="1">ACTIVE</option><option value="0" ${emp?.active===false?"selected":""}>INACTIVE</option></select></div>
+   <div class="field"><label>DEPARTMENT</label><select class="ctl" id="eD">${o(S.mp.departments,emp?.department)}</select></div>
+   <div class="field"><label>ROLE</label><select class="ctl" id="eR">${o(S.mp.roles,emp?.role)}</select></div>
+   <div class="field"><label>SHIFT</label><select class="ctl" id="eS"><option value="A">A</option><option value="B" ${emp?.shift==="B"?"selected":""}>B</option><option value="FIXED_MORNING" ${emp?.shift==="FIXED_MORNING"?"selected":""}>FIXED MORNING</option></select></div>
+   <div class="field"><label>LINE</label><select class="ctl" id="eLn">${o(LINES,emp?.area||"SA")}</select></div></div><div id="eErr"></div></div>
+   <div class="mfoot"><button class="btn" data-close>CANCEL</button><button class="btn solid" id="eSave">SAVE</button></div>`,true);
+  $("eF").focus();
+  $("eSave").onclick=()=>{const id=$("eI").value.trim();const err=m=>$("eErr").innerHTML=`<div class="warnbox">${m}</div>`;if(!id)return err("EMPLOYEE ID IS REQUIRED");if(!ed&&S.mp.employees.some(e=>e.id===id))return err("EMPLOYEE ID ALREADY EXISTS");
+    const ob={id,firstName:$("eF").value.trim(),lastName:$("eL").value.trim(),department:$("eD").value,role:$("eR").value,shift:$("eS").value,area:$("eLn").value,active:$("eA").value==="1"};
+    if(ed)Object.assign(emp,ob);else S.mp.employees.push(ob);save(ed?"EMPLOYEE UPDATED":"EMPLOYEE ADDED");closeModal();mpMaster()};
+}
+function refreshRail(){const all=stats(S.mp.employees.filter(e=>e.active!==false&&shiftMatch(e,shiftAt().letter)));$("railAtt").textContent=all.planned?Math.round(all.pct*100)+"%":"—";$("railMech").textContent=mechTotals().pct+"%"}
+
+/* ================================================================== QMS */
+function renderQms(){
+  const q=S.qms;
+  $("qMechParts").innerHTML=q.mechParts.map((r,i)=>`<tr><td><input data-mpn="${i}" value="${esc(r.pn)}"></td><td><input type="number" min="0" data-mplan="${i}" value="${N(r.plan)}"></td><td><button class="btn sm r" data-mdel="${i}">✕</button></td></tr>`).join("")||`<tr><td colspan="3" class="hint">No parts configured</td></tr>`;
+  $("qKanParts").innerHTML=q.kanbanParts.map((pn,i)=>`<tr><td><input data-kpn="${i}" value="${esc(pn)}"></td><td><button class="btn sm r" data-kdel="${i}">✕</button></td></tr>`).join("")||`<tr><td colspan="2" class="hint">No parts configured</td></tr>`;
+  $("qMechSt").value=q.mechStations.join(", ");$("qKanSt").value=q.kanbanStation;
+  if(!$("qmsRaw").value&&q.lastRaw)$("qmsRaw").value=q.lastRaw;
+  $("qmsBadge").textContent=$("qmsRaw").value.trim()?(q.lastImport?"QMS DATA PROCESSED":"QMS DATA READY"):"QMS DATA EMPTY";
+  const li=q.lastImport;if(li){$("qRows").textContent=li.rows;$("qMech").textContent=li.mech;$("qKan").textContent=li.kanban;$("qIgn").textContent=li.ignored;$("qLast").textContent=li.timestamp}
+  const m=$("v-qms");
+  m.querySelectorAll("[data-mpn]").forEach(x=>x.oninput=()=>{q.mechParts[+x.dataset.mpn].pn=x.value.toUpperCase().trim();save()});
+  m.querySelectorAll("[data-mplan]").forEach(x=>x.oninput=()=>{q.mechParts[+x.dataset.mplan].plan=Math.max(0,Math.floor(N(x.value)));save()});
+  m.querySelectorAll("[data-mdel]").forEach(x=>x.onclick=()=>{q.mechParts.splice(+x.dataset.mdel,1);save();renderQms()});
+  m.querySelectorAll("[data-kpn]").forEach(x=>x.oninput=()=>{q.kanbanParts[+x.dataset.kpn]=x.value.toUpperCase().trim();save()});
+  m.querySelectorAll("[data-kdel]").forEach(x=>x.onclick=()=>{q.kanbanParts.splice(+x.dataset.kdel,1);save();renderQms()});
+}
+$("qAddMech").onclick=()=>{S.qms.mechParts.push({pn:"",plan:0});save();renderQms()};
+$("qAddKan").onclick=()=>{S.qms.kanbanParts.push("");save();renderQms()};
+$("qMechSt").onchange=()=>{S.qms.mechStations=$("qMechSt").value.split(/[;,\s]+/).map(x=>x.trim()).filter(Boolean);save();renderQms()};
+$("qKanSt").onchange=()=>{S.qms.kanbanStation=$("qKanSt").value.trim()||"1181";save();renderQms()};
+$("qmsRaw").addEventListener("input",()=>{$("qmsBadge").textContent=$("qmsRaw").value.trim()?"QMS DATA READY":"QMS DATA EMPTY"});
+$("qmsClear").onclick=()=>{$("qmsRaw").value="";S.qms.lastRaw="";save();$("qmsBadge").textContent="QMS DATA EMPTY"};
+function qmsParse(raw){
+  const lines=String(raw||"").replace(/\r/g,"\n").split(/\n+/).map(x=>x.replace(/ /g," ").trim()).filter(Boolean),entries=[],unparsed=[];
+  for(const original of lines){const line=original.replace(/[\t ]+/g," ").trim();
+    const pm=line.match(/\b([A-Z]{2,}[A-Z0-9_-]*\d[A-Z0-9_-]*)\b/i);let pn=pm?pm[1].toUpperCase():"";
+    const pref=line.match(/\b(MLSA[A-Z0-9_-]*\d[A-Z0-9_-]*)\b/i);if(pref)pn=pref[1].toUpperCase();
+    if(!pn){unparsed.push(original);continue}
+    const after=line.slice(line.toUpperCase().indexOf(pn)+pn.length);
+    const sm=after.match(/(?:^|\s)(\d{3,5})(?=\s|$)/);if(!sm){unparsed.push(original);continue}
+    const station=sm[1],afterSt=after.slice(sm.index+sm[0].length).trim();
+    const nums=[...afterSt.matchAll(/(?:^|\s)(-?\d+(?:\.\d+)?)(?=\s|$)/g)].map(m=>Number(m[1]));
+    if(!nums.length){unparsed.push(original);continue}
+    const qty=nums[nums.length-1],fp=afterSt.search(/(?:^|\s)-?\d+(?:\.\d+)?(?=\s|$)/),stationName=(fp>=0?afterSt.slice(0,fp):afterSt).trim();
+    entries.push({pn,station,qty,stationName,line:original})}
+  return{lines,entries,unparsed};
+}
+$("qmsProcess").onclick=()=>{
+  const q=S.qms;q.mechParts=q.mechParts.map(x=>({pn:String(x.pn||"").trim().toUpperCase(),plan:Math.max(0,Math.floor(N(x.plan)))})).filter(x=>x.pn);
+  q.mechStations=$("qMechSt").value.split(/[;,\s]+/).map(x=>x.trim()).filter(Boolean);q.kanbanParts=q.kanbanParts.map(x=>String(x||"").trim().toUpperCase()).filter(Boolean);q.kanbanStation=$("qKanSt").value.trim()||"1181";
+  const raw=$("qmsRaw").value;if(!raw.trim()){$("qmsResult").textContent="Paste QMS3 data before processing.";return}
+  const P=qmsParse(raw),idx=new Map();P.entries.forEach(e=>{const k=e.pn+"|"+e.station;if(!idx.has(k))idx.set(k,[]);idx.get(k).push(e)});
+  const warn=[],mechV={},kanV={},stNames={},mechM=new Set(),kanM=new Set();
+  for(const part of q.mechParts)for(const st of q.mechStations){const k=part.pn+"|"+st,l=idx.get(k)||[];if(l.length===1){mechV[k]=l[0].qty;stNames[st]=l[0].stationName||stNames[st];mechM.add(part.pn)}else if(l.length>1)warn.push(`${part.pn} — Station ${st}: duplicate QMS entry`);else warn.push(`${part.pn} — Station ${st} not found`)}
+  for(const pn of q.kanbanParts){const k=pn+"|"+q.kanbanStation,l=idx.get(k)||[];if(l.length===1){kanV[pn]=l[0].qty;kanM.add(pn)}else if(l.length>1)warn.push(`${pn} — Kanban station ${q.kanbanStation}: duplicate QMS entry`);else warn.push(`${pn} — Kanban station ${q.kanbanStation} not found`)}
+  const targeted=new Set([...Object.keys(mechV),...Object.keys(kanV).map(pn=>pn+"|"+q.kanbanStation)]),ignored=P.unparsed.length+P.entries.filter(e=>!targeted.has(e.pn+"|"+e.station)).length;
+  // apply MECH
+  const allowed=new Set(q.mechParts.map(x=>x.pn)),planMap={};q.mechParts.forEach(x=>planMap[x.pn]=x.plan);
+  Object.keys(mechV).forEach(k=>{const[pn,st]=k.split("|"),qty=mechV[k];if(!allowed.has(pn)||!q.mechStations.includes(st)||!Number.isFinite(Number(qty)))return;
+    if(!S.mech.stations.some(s=>s.code===st))S.mech.stations.push({code:st,name:(stNames[st]||"QMS STATION "+st).toUpperCase()});
+    const row=S.mech.rows.find(r=>String(r.pn).toUpperCase()===pn&&String(r.station)===st);
+    if(row){row.plan=planMap[pn];row.built=Math.max(0,Math.floor(qty))}else S.mech.rows.push({pn,station:st,plan:planMap[pn],built:Math.max(0,Math.floor(qty)),remark:""})});
+  S.mech.rows.forEach(r=>{const pn=String(r.pn).toUpperCase();if(allowed.has(pn)&&q.mechStations.includes(String(r.station))&&pn in planMap)r.plan=planMap[pn]});
+  // apply KANBAN
+  if(q.kanbanParts.length){const prev=new Map();S.kanban.rows.forEach(r=>{const pn=String(r.sa||"").toUpperCase();if(pn&&!prev.has(pn))prev.set(pn,r)});const next=[];
+    q.kanbanParts.forEach(pn=>{if(pn in kanV)next.push({sa:pn,qty:Math.max(0,Math.floor(N(kanV[pn]))),remark:prev.get(pn)?.remark||""});else if(prev.has(pn))next.push({...prev.get(pn)})});
+    S.kanban.rows=next;S.kanban.statusAt=new Date().toISOString()}
+  const d=new Date(),stamp=`${fmtDate(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  q.lastRaw=raw;q.lastImport={timestamp:stamp,rows:P.lines.length,mech:mechM.size,kanban:kanM.size,ignored,warnings:warn};save("QMS IMPORT SUCCESSFUL");
+  $("qmsResult").textContent="✓ QMS import successful";
+  $("qWarn").style.display=warn.length?"block":"none";$("qWarn").innerHTML=`<b>IMPORT WARNINGS</b><ul style="margin:6px 0 0;padding-left:18px">${warn.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`;
+  renderQms();refreshRail();
+};
+
+/* ================================================================== SETTINGS + DATA */
+function renderSettings(){
+  $("setMorning").value=S.settings.morningStart;$("setNight").value=S.settings.nightStart;$("setCycle").value=S.settings.cycleSec;
+  const sg=$("setLetter");sg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===S.settings.morningLetter));requestAnimationFrame(()=>segPill(sg));
+  $("lastUpd").textContent=fmtDT(S.lastUpdated);
+}
+$("setMorning").onchange=()=>{S.settings.morningStart=$("setMorning").value||"07:00";save("SHIFT TIMES SAVED");tick()};
+$("setNight").onchange=()=>{S.settings.nightStart=$("setNight").value||"19:00";save("SHIFT TIMES SAVED");tick()};
+$("setCycle").onchange=()=>{S.settings.cycleSec=Math.max(5,Math.min(600,Math.floor(N($("setCycle").value))||20));save("SAVED")};
+$("setLetter").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.settings.morningLetter=b.dataset.v;save("MORNING SHIFT = SHIFT "+b.dataset.v);renderSettings();tick()};
+$("expBtn").onclick=()=>{const js=JSON.stringify(S);openModal(`<div class="mhead"><h3>EXPORT BACKUP</h3><button class="x" data-close>×</button></div><div class="mbody"><p class="hint">Copy this text and keep it (e.g. send it to yourself). To restore, save it as a .json file and use IMPORT.</p><textarea class="raw" id="expTxt" style="min-height:220px" readonly></textarea></div><div class="mfoot"><button class="btn" id="expDl">DOWNLOAD FILE</button><button class="btn solid" id="expCopy">COPY</button></div>`);$("expTxt").value=js;
+  $("expCopy").onclick=async()=>{try{await navigator.clipboard.writeText(js);toast("BACKUP COPIED")}catch(e){$("expTxt").select();toast("SELECT ALL AND COPY")}};
+  $("expDl").onclick=()=>{try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([js],{type:"application/json"}));a.download=`NVSW_BACKUP_${dayKey(new Date())}.json`;document.body.appendChild(a);a.click();a.remove()}catch(e){toast("DOWNLOAD NOT AVAILABLE HERE — USE COPY")}}};
+$("impBtn").onclick=()=>$("impFile").click();
+$("impFile").onchange=()=>{const f=$("impFile").files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{importData(JSON.parse(rd.result))}catch(e){toast("INVALID FILE")}};rd.readAsText(f);$("impFile").value=""};
+function importData(x){
+  if(x&&x.version===2&&x.mp){confirmBox("IMPORT DATA","Replace all data on this device with the selected file?",()=>{S=deepMerge(emptyState(),x);save("DATA IMPORTED");renderAll()});return}
+  if(x&&Array.isArray(x.employees)&&Array.isArray(x.attendanceRecords)){ // old DAILY MANPOWER backup
+    confirmBox("IMPORT MANPOWER BACKUP","Replace employees, roles and departments with the old DAILY MANPOWER backup?",()=>{S.mp.employees=x.employees.map(e=>({...e,id:String(e.id)}));S.mp.roles=x.roles||S.mp.roles;S.mp.departments=x.departments||S.mp.departments;if(x.settings?.currentMorningShift)S.settings.morningLetter=x.settings.currentMorningShift;save("MANPOWER IMPORTED");renderAll()});return}
+  const ks=x?.state||x;if(ks&&Array.isArray(ks.rows)&&ks.rows.every(r=>"sa" in r)){ // old KANBAN backup
+    confirmBox("IMPORT KANBAN BACKUP","Replace KANBAN rows with the old backup?",()=>{S.kanban.rows=ks.rows.map(r=>({sa:String(r.sa||""),qty:Math.max(0,Math.floor(N(r.qty))),remark:String(r.remark||"")}));S.kanban.statusAt=new Date().toISOString();save("KANBAN IMPORTED");renderAll()});return}
+  toast("UNRECOGNISED FILE FORMAT");
+}
+$("resetAttBtn").onclick=()=>confirmBox("RESET ATTENDANCE","Clear attendance for the current shift only? Employees and history are kept.",()=>{const sh=shiftAt();S.mp.records=S.mp.records.filter(r=>!(r.date===sh.date&&r.shift===sh.letter));save("CURRENT SHIFT ATTENDANCE RESET");renderAll()});
+$("codeBtn").onclick=()=>lockScreen("Enter the team access code.");
+$("resetAllBtn").onclick=()=>confirmBox("ERASE ALL DATA","Delete ALL data on this device (MECH, KANBAN, employees, attendance, QMS settings)? Export a backup first if you need it.",()=>{S=emptyState();save("ALL DATA ERASED");renderAll()});
+
+
+/* ================================================================== LIVE SYNC (Firebase Firestore) */
+const FB_CONFIG={apiKey:"AIzaSyDkohqmm2aFHWkqB5aVqTSCgKlsfidlF_Y",authDomain:"nvidia-sw-status.firebaseapp.com",projectId:"nvidia-sw-status",storageBucket:"nvidia-sw-status.firebasestorage.app",messagingSenderId:"351890612558",appId:"1:351890612558:web:ffeebe89bede8641663e1f"};
+const SEED={"s": "0AQRDOW+zTFPZWsHelpE0Q==", "i": "noUFs2RXV5amKBUA", "c": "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"}; // initial data, encrypted with the access code
+const CODE_KEY="NVSW_ACCESS_CODE";
+let db=null,unsubCore=null,unsubAtt=null,attId="",lastCore="",lastAtt="",pushing=false,again=false,pushT=null,pendingRender=false,loadT=null;
+function setSync(s){const map={local:["OFFLINE MODE","THIS DEVICE"],connecting:["CONNECTING…","CONNECTING…"],live:["● LIVE SYNC","LIVE SYNC"],denied:["WRONG CODE","WRONG CODE"],offline:["NO CONNECTION","OFFLINE"],err:["SYNC ERROR","SYNC ERROR"]}[s];$("syncChip").textContent=map[0];$("syncState").textContent=map[1];$("syncChip").style.color=s==="live"?"":s==="local"?"var(--muted)":"var(--amber)"}
+function coreBody(){return{settings:S.settings,mech:S.mech,kanban:S.kanban,mp:{departments:S.mp.departments,roles:S.mp.roles,employees:S.mp.employees,filters:S.mp.filters},qms:{...S.qms,lastRaw:String(S.qms.lastRaw||"").slice(0,60000)},lastUpdated:S.lastUpdated}}
+function curAttId(){const sh=shiftAt();return `${sh.date}_${sh.letter}`}
+function attBody(){const sh=shiftAt();return{records:S.mp.records.filter(r=>r.date===sh.date&&r.shift===sh.letter)}}
+function schedulePush(){if(!db)return;clearTimeout(pushT);pushT=setTimeout(flush,450)}
+async function flush(){if(!db)return;if(pushing){again=true;return}pushing=true;
+  try{const cb=JSON.stringify(coreBody());if(cb!==lastCore){await db.doc("app/core").set(JSON.parse(cb));lastCore=cb}
+      const ab=JSON.stringify(attBody()),id=curAttId();if(ab!==lastAtt){await db.doc("att/"+id).set(JSON.parse(ab));lastAtt=ab}
+      setSync("live")}
+  catch(e){const c=e&&e.code;if(c==="permission-denied"){setSync("denied");toast("ACCESS CODE NOT ACCEPTED — CHANGES NOT SHARED")}else if(c==="unavailable"){setSync("offline");setTimeout(schedulePush,3000)}else setSync("err")}
+  pushing=false;if(again){again=false;flush()}}
+function requestRender(){const a=document.activeElement;if(a&&a.closest&&a.closest(".view,.modal")&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pendingRender=true;return}renderAll()}
+document.addEventListener("focusout",()=>setTimeout(()=>{if(pendingRender){const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){pendingRender=false;renderAll()}}},120));
+function applyCore(d){const keepRec=S.mp.records;const n=deepMerge(emptyState(),{version:2,settings:d.settings||{},mech:d.mech||{},kanban:d.kanban||{},mp:d.mp||{},qms:d.qms||{},lastUpdated:d.lastUpdated||null});n.mp.records=keepRec;S=n;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}lastCore=JSON.stringify(coreBody())}
+function subscribeAtt(){if(!db)return;const id=curAttId();if(id===attId&&unsubAtt)return;if(unsubAtt)unsubAtt();attId=id;lastAtt="";
+  unsubAtt=db.doc("att/"+id).onSnapshot(snap=>{if(snap.metadata.hasPendingWrites)return;const sh=shiftAt();
+    if(!snap.exists){if(attBody().records.length)schedulePush();return}
+    const recs=snap.data().records||[],js=JSON.stringify({records:recs});if(js===lastAtt)return;
+    S.mp.records=S.mp.records.filter(r=>!(r.date===sh.date&&r.shift===sh.letter)).concat(recs.map(r=>({...r})));lastAtt=JSON.stringify(attBody());try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}requestRender()},
+  e=>{if(e.code==="permission-denied")setSync("denied")})}
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function decryptSeed(code){try{const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(code),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(SEED.s),iterations:150000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(SEED.i)},key,b64(SEED.c));return JSON.parse(new TextDecoder().decode(pt))}catch(e){return null}}
+async function loadFirestore(){for(const v of ["12.6.0","11.10.0","10.14.1"]){try{const app=await import(`https://www.gstatic.com/firebasejs/${v}/firebase-app.js`);const fs=await import(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore.js`);return{app,fs}}catch(e){}}return null}
+function getCode(){try{const m=/[#&]k=([\w-]+)/.exec(location.hash);if(m){localStorage.setItem(CODE_KEY,m[1]);history.replaceState(null,"",location.pathname+location.search)}return localStorage.getItem(CODE_KEY)||""}catch(e){return ""}}
+function lockScreen(msg){openModal(`<div class="mhead"><h3>ACCESS CODE</h3></div><div class="mbody"><p class="hint">${esc(msg||"Enter the team access code once on this device to load and share live data.")}</p><input class="ctl" id="codeIn" style="width:100%;font-size:16px" placeholder="nv-…" autocomplete="off"></div><div class="mfoot"><button class="btn" id="codeSkip">USE WITHOUT SYNC</button><button class="btn solid" id="codeOk">UNLOCK</button></div>`,true);
+  $("codeIn").focus();$("codeOk").onclick=()=>{const v=$("codeIn").value.trim();if(!v)return;try{localStorage.setItem(CODE_KEY,v)}catch(e){}closeModal();startSync(v)};$("codeSkip").onclick=()=>{closeModal();setSync("local")};
+  $("codeIn").onkeydown=e=>{if(e.key==="Enter")$("codeOk").click()}}
+async function startSync(code){
+  setSync("connecting");
+  const lib=await loadFirestore();if(!lib){setSync("offline");toast("COULD NOT LOAD SYNC — WORKING OFFLINE");return}
+  const {initializeApp,getApps}=lib.app,F=lib.fs;
+  const app=getApps().length?getApps()[0]:initializeApp(FB_CONFIG);
+  let store;try{store=F.initializeFirestore(app,{localCache:F.persistentLocalCache()})}catch(e){store=F.getFirestore(app)}
+  const wrap=p=>{const ref=F.doc(store,"boards",code,...p.split("/"));return{
+    set:d=>F.setDoc(ref,d),
+    onSnapshot:(n,e)=>F.onSnapshot(ref,{includeMetadataChanges:true},s=>n({exists:s.exists(),data:()=>s.data(),metadata:s.metadata}),err=>e&&e({code:err.code}))}};
+  db={doc:wrap};
+  if(unsubCore)unsubCore();if(unsubAtt){unsubAtt();unsubAtt=null;attId=""}
+  clearTimeout(loadT);loadT=setTimeout(()=>setSync("offline"),12000);
+  unsubCore=db.doc("app/core").onSnapshot(async snap=>{
+    if(!snap.metadata.fromCache){clearTimeout(loadT);setSync("live")}
+    if(snap.metadata.hasPendingWrites)return;
+    if(!snap.exists){if(snap.metadata.fromCache)return;
+      if(!(S.mech.rows.length||S.kanban.rows.length||S.mp.employees.length)){const seed=await decryptSeed(code);if(seed){applyCore(seed);lastCore="";requestRender();toast("INITIAL DATA LOADED")}}
+      schedulePush();return}
+    const d=snap.data(),inc=JSON.stringify(d);if(inc===applyCore.last)return;applyCore.last=inc;applyCore(d);requestRender()},
+  e=>{clearTimeout(loadT);if(e.code==="permission-denied"){setSync("denied");try{localStorage.removeItem(CODE_KEY)}catch(x){}db=null;lockScreen("That access code was not accepted. Check the code and try again.")}else setSync("offline")});
+  subscribeAtt();
+}
+(function initSync(){const code=getCode();if(code)startSync(code);else setTimeout(()=>lockScreen(),400)})();
+
+/* ================================================================== render */
+function render(v){if(v==="mech")renderMech();else if(v==="kanban")renderKanban();else if(v==="manpower")renderManpower();else if(v==="qms")renderQms();else if(v==="settings")renderSettings()}
+function renderAll(){render(view);refreshRail();tick()}
+
+tick();setInterval(tick,1000);
+render("mech");refreshRail();
+requestAnimationFrame(()=>{moveInd();$("v-mech").classList.add("enter")});
+})();
+</script>
+</body>
+</html>
