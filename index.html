@@ -335,6 +335,24 @@ textarea.raw:focus{border-color:var(--nv)}
 @media (max-width:1100px){.dt-grid,.hcharts{grid-template-columns:1fr}.pace{grid-template-columns:1fr}}
 @media (max-width:820px){.vs{grid-template-columns:1fr}.main{display:flex;flex-direction:column}.ticker{position:sticky;bottom:0}}
 
+
+/* ===== v4 ===== */
+.caret{font-size:10px;margin-left:4px;opacity:.8;display:inline-block;transition:transform .3s}
+#moreBtn.open .caret{transform:rotate(180deg)}
+@media (max-width:1750px){#moreBtn:not(.on) .lbl2{display:none}}
+.moremenu{position:fixed;z-index:40;min-width:230px;padding:6px;border:1px solid var(--nv-line);border-radius:12px;background:linear-gradient(180deg,#0f1713,#090d0b);box-shadow:0 22px 50px rgba(0,0,0,.7),0 0 24px rgba(118,185,0,.1);opacity:0;visibility:hidden;transform:translateY(-8px) scale(.97);transform-origin:top;transition:all .25s var(--ease)}
+.moremenu.show{opacity:1;visibility:visible;transform:none}
+.moremenu button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:#dfe7e2;padding:12px 14px;border-radius:9px;font-weight:800;font-size:13px;letter-spacing:.8px;cursor:pointer;text-align:start;transition:background .2s,color .2s}
+.moremenu button:hover{background:rgba(118,185,0,.1);color:#fff}
+.moremenu button.on{background:var(--nv-dim);color:#eaffc9;box-shadow:inset 0 0 0 1px var(--nv-line)}
+.moremenu svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;flex:0 0 17px}
+.moremenu small{margin-inline-start:auto;font-size:11px;color:var(--red);font-weight:900}
+.disp .moremenu .editonly{display:none}
+.removed{border:1px solid #6d3c3c;background:#170b0b;color:#ffc2c2;border-radius:10px;padding:10px 14px;margin-top:12px;font-size:13px}
+.pack-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.pack-date{font-size:13px;font-weight:900;letter-spacing:2px;color:#081300;background:linear-gradient(180deg,var(--nv2),var(--nv));padding:8px 14px;border-radius:9px;box-shadow:0 0 14px rgba(118,185,0,.3)}
+.boxanim{display:inline-block;animation:boxbob 2.4s ease-in-out infinite}
+@keyframes boxbob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-4deg)}}
 /* responsive */
 @media (max-width:1280px){.k4{grid-template-columns:repeat(2,1fr)}.kstatus{grid-template-columns:repeat(2,1fr)}.qstats{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:1100px){:root{--rail:0px}.rail{display:none}.mech-bottom,.mp-grid,.qgrid,.sgrid{grid-template-columns:1fr}.clock .date{display:none}}
@@ -402,12 +420,11 @@ textarea.raw:focus{border-color:var(--nv)}
       <nav class="tabs" id="tabs" aria-label="Dashboards">
         <span class="tab-ind" id="tabInd"></span>
         <button class="tab on" data-v="mech"><svg class="ic" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg><span class="lbl2">MECH PLAN</span></button>
+        <button class="tab" data-v="pack"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10M7.5 5l9 4"/></svg><span class="lbl2">PACK PLAN</span></button>
         <button class="tab" data-v="kanban"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg><span class="lbl2">STATUS KANBAN</span></button>
         <button class="tab" data-v="manpower"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 13.7c3 .1 5.5 2.2 5.5 5.8"/></svg><span class="lbl2">DAILY MANPOWER</span></button>
-        <button class="tab" data-v="downtime"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2 2 20h20z"/><path d="M12 9v5M12 17h.01"/></svg><span class="lbl2">DOWNTIME</span></button>
-        <button class="tab" data-v="history"><svg class="ic" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg><span class="lbl2">HISTORY</span></button>
         <button class="tab editonly" data-v="qms"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg><span class="lbl2">QMS IMPORT</span></button>
-        <button class="tab editonly" data-v="settings"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl2">SETTINGS</span></button>
+        <button class="tab" id="moreBtn" data-group="downtime,history,settings"><svg class="ic" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span class="lbl2" id="moreLbl">MORE</span> <span class="caret">▾</span></button>
       </nav>
       <div class="spacer"></div>
       <div class="clock" title="Updates automatically">
@@ -440,6 +457,16 @@ textarea.raw:focus{border-color:var(--nv)}
           <button class="btn g editonly" id="mechEdit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>EDIT DATA</button>
         </div>
         <div id="mechBody"></div>
+      </section>
+
+      <!-- ================= PACK ================= -->
+      <section class="view" id="v-pack">
+        <div class="phead">
+          <div><h1>PACK PLAN</h1><h2>PACKING CONTROL DASHBOARD</h2></div>
+          <div class="line"></div>
+          <button class="btn g editonly" id="packEdit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>EDIT DATA</button>
+        </div>
+        <div id="packBody"></div>
       </section>
 
       <!-- ================= KANBAN ================= -->
@@ -496,7 +523,7 @@ textarea.raw:focus{border-color:var(--nv)}
         </div>
         <div class="qgrid">
           <div class="card">
-            <div class="ctitle">PASTE QMS3 DATA<span class="sub">Updates MECH (built qty) and KANBAN (qty)</span></div>
+            <div class="ctitle">PASTE QMS3 DATA<span class="sub">Updates MECH (built), PACK (packed) and KANBAN (qty)</span></div>
             <div class="mbody">
               <textarea class="raw" id="qmsRaw" placeholder="Paste QMS3 raw text or copied table here..."></textarea>
               <div class="toolbar" style="margin-top:12px;margin-bottom:0">
@@ -511,6 +538,7 @@ textarea.raw:focus{border-color:var(--nv)}
                 <div class="qstat"><span>IGNORED ROWS</span><b id="qIgn">0</b></div>
                 <div class="qstat"><span>LAST IMPORT</span><b id="qLast" style="font-size:12px">—</b></div>
               </div>
+              <div class="removed" id="qRemoved" style="display:none"></div>
               <div class="warnbox" id="qWarn" style="display:none;margin-top:12px"></div>
             </div>
           </div>
@@ -522,6 +550,22 @@ textarea.raw:focus{border-color:var(--nv)}
                 <table class="etbl" style="width:100%"><thead><tr><th>PART NUMBER</th><th style="width:110px">PLAN</th><th style="width:44px"></th></tr></thead><tbody id="qMechParts"></tbody></table>
                 <div class="toolbar" style="margin:10px 0"><button class="btn sm g" id="qAddMech">+ ADD PART</button></div>
                 <div class="field"><label>MECH SOURCE STATIONS</label><input class="ctl" id="qMechSt" placeholder="1080, 1943"></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="ctitle">PACK SETTINGS</div>
+              <div class="mbody">
+                <p class="hint">PLAN is manual. PACKED quantity is taken from QMS at the pack station.</p>
+                <table class="etbl" style="width:100%"><thead><tr><th>PART NUMBER</th><th style="width:110px">PLAN</th><th style="width:44px"></th></tr></thead><tbody id="qPackParts"></tbody></table>
+                <div class="toolbar" style="margin:10px 0"><button class="btn sm g" id="qAddPack">+ ADD PART</button></div>
+                <div class="field"><label>PACK SOURCE STATIONS</label><input class="ctl" id="qPackSt" placeholder="e.g. 1500"></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="ctitle">AUTO-CLEAN</div>
+              <div class="mbody">
+                <p class="hint">When a part number is missing from the pasted QMS data, remove it from MECH, PACK and KANBAN automatically.</p>
+                <div class="seg" id="qClean"><span class="pill"></span><button data-v="1">ON</button><button data-v="0">OFF</button></div>
               </div>
             </div>
             <div class="card">
@@ -605,6 +649,11 @@ textarea.raw:focus{border-color:var(--nv)}
   </div>
 </div>
 
+<div class="moremenu" id="moreMenu">
+  <button data-v="downtime"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2 2 20h20z"/><path d="M12 9v5M12 17h.01"/></svg><span>DOWNTIME</span><small id="mmDt"></small></button>
+  <button data-v="history"><svg class="ic" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg><span>HISTORY</span></button>
+  <button data-v="settings" class="editonly"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>SETTINGS</span></button>
+</div>
 <div class="mback" id="mback"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -620,9 +669,10 @@ function emptyState(){return{
   settings:{morningStart:"07:00",nightStart:"19:00",morningLetter:"A",cycleSec:20,planScope:"shift"},
   dt:[],hist:{},ticker:{on:true,items:[]},
   mech:{stations:[{code:"1080",name:"MECH BUILD"},{code:"1493",name:"HSK CLOSING"}],rows:[]},
+  pack:{rows:[],planDate:""},
   kanban:{rows:[],statusAt:null},
   mp:{departments:["TEST OPERATORS","MECHANICS"],roles:["TEST OPERATOR","QC","MECHANIC"],employees:[],records:[],filters:{shift:"ALL",area:"ALL"}},
-  qms:{mechParts:[],mechStations:["1080","1943"],kanbanParts:[],kanbanStation:"1181",lastRaw:"",lastImport:null},
+  qms:{mechParts:[],mechStations:["1080","1943"],packParts:[],packStations:[],autoClean:true,kanbanParts:[],kanbanStation:"1181",lastRaw:"",lastImport:null},
   lastUpdated:null
 }}
 let S=load();
@@ -711,12 +761,12 @@ function agoText(iso){if(!iso)return"never updated";const m=Math.round((Date.now
 
 /* ------------------------------------------------------------------ navigation + transitions */
 let view="mech",mpSub="dash";
-const views=["mech","kanban","manpower","downtime","history","qms","settings"];
+const views=["mech","pack","kanban","manpower","downtime","history","qms","settings"];
 function moveInd(){const on=document.querySelector(".tab.on"),ind=$("tabInd");if(!on||!on.offsetWidth){ind.style.width="0";return}ind.style.left=on.offsetLeft+"px";ind.style.width=on.offsetWidth+"px"}
 function go(v,auto){
   if(v===view){return}
   const old=$("v-"+view),nu=$("v-"+v);
-  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.v===v));moveInd();
+  document.querySelectorAll(".tab[data-v]").forEach(t=>t.classList.toggle("on",t.dataset.v===v));syncMore(v);moveInd();
   old.classList.remove("enter");old.classList.add("leave");
   setTimeout(()=>{old.classList.remove("on","leave")},reduce?0:380);
   view=v;render(v);
@@ -724,13 +774,13 @@ function go(v,auto){
   const sc=$("scan");sc.classList.remove("go");void sc.offsetWidth;sc.classList.add("go");
   if(!auto)restartCycle();
 }
-$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b)go(b.dataset.v)});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;if(b.id==="moreBtn"){toggleMore();return}go(b.dataset.v)});
 window.addEventListener("resize",()=>{moveInd();document.querySelectorAll(".seg").forEach(segPill)});
 
 /* display mode + auto rotate */
 let cycleTimer=null,cycleStart=0;
 function restartCycle(){if(!cycleTimer)return;cycleStart=performance.now()}
-function cycleLoop(){if(!cycleTimer)return;const ms=Math.max(5,N(S.settings.cycleSec)||20)*1000,el=performance.now()-cycleStart;$("cycleBar").style.width=Math.min(100,el/ms*100)+"%";if(el>=ms){const order=["mech","kanban","manpower","downtime"];const i=order.indexOf(view);go(order[(i+1)%order.length],true);cycleStart=performance.now()}cycleTimer=requestAnimationFrame(cycleLoop)}
+function cycleLoop(){if(!cycleTimer)return;const ms=Math.max(5,N(S.settings.cycleSec)||20)*1000,el=performance.now()-cycleStart;$("cycleBar").style.width=Math.min(100,el/ms*100)+"%";if(el>=ms){const order=["mech","pack","kanban","manpower","downtime"];const i=order.indexOf(view);go(order[(i+1)%order.length],true);cycleStart=performance.now()}cycleTimer=requestAnimationFrame(cycleLoop)}
 function setCycle(on){if(on&&!cycleTimer){cycleStart=performance.now();cycleTimer=requestAnimationFrame(cycleLoop)}else if(!on&&cycleTimer){cancelAnimationFrame(cycleTimer);cycleTimer=null;$("cycleBar").style.width="0"}$("cycleBtn").classList.toggle("on",on)}
 $("cycleBtn").onclick=()=>setCycle(!cycleTimer);
 function setDisplay(on){document.body.classList.toggle("disp",on);$("dispBtn").classList.toggle("on",on);
@@ -964,6 +1014,10 @@ function renderQms(){
   const q=S.qms;
   $("qMechParts").innerHTML=q.mechParts.map((r,i)=>`<tr><td><input data-mpn="${i}" value="${esc(r.pn)}"></td><td><input type="number" min="0" data-mplan="${i}" value="${N(r.plan)}"></td><td><button class="btn sm r" data-mdel="${i}">✕</button></td></tr>`).join("")||`<tr><td colspan="3" class="hint">No parts configured</td></tr>`;
   $("qKanParts").innerHTML=q.kanbanParts.map((pn,i)=>`<tr><td><input data-kpn="${i}" value="${esc(pn)}"></td><td><button class="btn sm r" data-kdel="${i}">✕</button></td></tr>`).join("")||`<tr><td colspan="2" class="hint">No parts configured</td></tr>`;
+  q.packParts=q.packParts||[];q.packStations=q.packStations||[];
+  $("qPackParts").innerHTML=q.packParts.map((r,i)=>`<tr><td><input data-ppn="${i}" value="${esc(r.pn)}"></td><td><input type="number" min="0" data-pplan="${i}" value="${N(r.plan)}"></td><td><button class="btn sm r" data-pdel="${i}">✕</button></td></tr>`).join("")||`<tr><td colspan="3" class="hint">No parts configured</td></tr>`;
+  $("qPackSt").value=q.packStations.join(", ");
+  {const sg=$("qClean");sg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",(b.dataset.v==="1")===(q.autoClean!==false)));requestAnimationFrame(()=>segPill(sg))}
   $("qMechSt").value=q.mechStations.join(", ");$("qKanSt").value=q.kanbanStation;
   if(!$("qmsRaw").value&&q.lastRaw)$("qmsRaw").value=q.lastRaw;
   $("qmsBadge").textContent=$("qmsRaw").value.trim()?(q.lastImport?"QMS DATA PROCESSED":"QMS DATA READY"):"QMS DATA EMPTY";
@@ -972,10 +1026,16 @@ function renderQms(){
   m.querySelectorAll("[data-mpn]").forEach(x=>x.oninput=()=>{q.mechParts[+x.dataset.mpn].pn=x.value.toUpperCase().trim();save()});
   m.querySelectorAll("[data-mplan]").forEach(x=>x.oninput=()=>{q.mechParts[+x.dataset.mplan].plan=Math.max(0,Math.floor(N(x.value)));save()});
   m.querySelectorAll("[data-mdel]").forEach(x=>x.onclick=()=>{q.mechParts.splice(+x.dataset.mdel,1);save();renderQms()});
+  m.querySelectorAll("[data-ppn]").forEach(x=>x.oninput=()=>{q.packParts[+x.dataset.ppn].pn=x.value.toUpperCase().trim();save()});
+  m.querySelectorAll("[data-pplan]").forEach(x=>x.oninput=()=>{q.packParts[+x.dataset.pplan].plan=Math.max(0,Math.floor(N(x.value)));save()});
+  m.querySelectorAll("[data-pdel]").forEach(x=>x.onclick=()=>{q.packParts.splice(+x.dataset.pdel,1);save();renderQms()});
   m.querySelectorAll("[data-kpn]").forEach(x=>x.oninput=()=>{q.kanbanParts[+x.dataset.kpn]=x.value.toUpperCase().trim();save()});
   m.querySelectorAll("[data-kdel]").forEach(x=>x.onclick=()=>{q.kanbanParts.splice(+x.dataset.kdel,1);save();renderQms()});
 }
 $("qAddMech").onclick=()=>{S.qms.mechParts.push({pn:"",plan:0});save();renderQms()};
+$("qAddPack").onclick=()=>{S.qms.packParts=S.qms.packParts||[];S.qms.packParts.push({pn:"",plan:0});save();renderQms()};
+$("qPackSt").onchange=()=>{S.qms.packStations=$("qPackSt").value.split(/[;,\s]+/).map(x=>x.trim()).filter(Boolean);save();renderQms()};
+$("qClean").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.qms.autoClean=b.dataset.v==="1";save(S.qms.autoClean?"AUTO-CLEAN ON":"AUTO-CLEAN OFF");renderQms()};
 $("qAddKan").onclick=()=>{S.qms.kanbanParts.push("");save();renderQms()};
 $("qMechSt").onchange=()=>{S.qms.mechStations=$("qMechSt").value.split(/[;,\s]+/).map(x=>x.trim()).filter(Boolean);save();renderQms()};
 $("qKanSt").onchange=()=>{S.qms.kanbanStation=$("qKanSt").value.trim()||"1181";save();renderQms()};
@@ -998,13 +1058,22 @@ function qmsParse(raw){
 }
 $("qmsProcess").onclick=()=>{
   const q=S.qms;q.mechParts=q.mechParts.map(x=>({pn:String(x.pn||"").trim().toUpperCase(),plan:Math.max(0,Math.floor(N(x.plan)))})).filter(x=>x.pn);
-  q.mechStations=$("qMechSt").value.split(/[;,\s]+/).map(x=>x.trim()).filter(Boolean);q.kanbanParts=q.kanbanParts.map(x=>String(x||"").trim().toUpperCase()).filter(Boolean);q.kanbanStation=$("qKanSt").value.trim()||"1181";
+  q.mechStations=$("qMechSt").value.split(/[;,\s]+/).map(x=>x.trim()).filter(Boolean);
+  q.packParts=(q.packParts||[]).map(x=>({pn:String(x.pn||"").trim().toUpperCase(),plan:Math.max(0,Math.floor(N(x.plan)))})).filter(x=>x.pn);q.packStations=$("qPackSt").value.split(/[;,\s]+/).map(x=>x.trim()).filter(Boolean);
+  q.kanbanParts=q.kanbanParts.map(x=>String(x||"").trim().toUpperCase()).filter(Boolean);q.kanbanStation=$("qKanSt").value.trim()||"1181";
   const raw=$("qmsRaw").value;if(!raw.trim()){$("qmsResult").textContent="Paste QMS3 data before processing.";return}
   const P=qmsParse(raw),idx=new Map();P.entries.forEach(e=>{const k=e.pn+"|"+e.station;if(!idx.has(k))idx.set(k,[]);idx.get(k).push(e)});
   const warn=[],mechV={},kanV={},stNames={},mechM=new Set(),kanM=new Set();
   for(const part of q.mechParts)for(const st of q.mechStations){const k=part.pn+"|"+st,l=idx.get(k)||[];if(l.length===1){mechV[k]=l[0].qty;stNames[st]=l[0].stationName||stNames[st];mechM.add(part.pn)}else if(l.length>1)warn.push(`${part.pn} — Station ${st}: duplicate QMS entry`);else warn.push(`${part.pn} — Station ${st} not found`)}
   for(const pn of q.kanbanParts){const k=pn+"|"+q.kanbanStation,l=idx.get(k)||[];if(l.length===1){kanV[pn]=l[0].qty;kanM.add(pn)}else if(l.length>1)warn.push(`${pn} — Kanban station ${q.kanbanStation}: duplicate QMS entry`);else warn.push(`${pn} — Kanban station ${q.kanbanStation} not found`)}
-  const targeted=new Set([...Object.keys(mechV),...Object.keys(kanV).map(pn=>pn+"|"+q.kanbanStation)]),ignored=P.unparsed.length+P.entries.filter(e=>!targeted.has(e.pn+"|"+e.station)).length;
+  const packV={},packM=new Set();
+  for(const part of q.packParts)for(const st of q.packStations){const k=part.pn+"|"+st,l=idx.get(k)||[];if(l.length===1){packV[k]=l[0].qty;stNames[st]=stNames[st]||l[0].stationName;packM.add(part.pn)}else if(l.length>1)warn.push(`${part.pn} — Pack station ${st}: duplicate QMS entry`);else warn.push(`${part.pn} — Pack station ${st} not found`)}
+  const targeted=new Set([...Object.keys(mechV),...Object.keys(packV),...Object.keys(kanV).map(pn=>pn+"|"+q.kanbanStation)]),ignored=P.unparsed.length+P.entries.filter(e=>!targeted.has(e.pn+"|"+e.station)).length;
+  // apply PACK
+  const removed=[];
+  const packPlan={};q.packParts.forEach(x=>packPlan[x.pn]=x.plan);
+  Object.keys(packV).forEach(k=>{const[pn,st]=k.split("|"),qty=Math.max(0,Math.floor(N(packV[k])));const row=S.pack.rows.find(r=>String(r.pn).toUpperCase()===pn&&String(r.station||"")===st)||S.pack.rows.find(r=>String(r.pn).toUpperCase()===pn&&!r.station);
+    if(row){row.station=st;row.plan=packPlan[pn];row.packed=qty}else S.pack.rows.push({pn,station:st,desc:"",plan:packPlan[pn],packed:qty,remark:""})});
   // apply MECH
   const allowed=new Set(q.mechParts.map(x=>x.pn)),planMap={};q.mechParts.forEach(x=>planMap[x.pn]=x.plan);
   Object.keys(mechV).forEach(k=>{const[pn,st]=k.split("|"),qty=mechV[k];if(!allowed.has(pn)||!q.mechStations.includes(st)||!Number.isFinite(Number(qty)))return;
@@ -1012,13 +1081,20 @@ $("qmsProcess").onclick=()=>{
     const row=S.mech.rows.find(r=>String(r.pn).toUpperCase()===pn&&String(r.station)===st);
     if(row){row.plan=planMap[pn];row.built=Math.max(0,Math.floor(qty))}else S.mech.rows.push({pn,station:st,plan:planMap[pn],built:Math.max(0,Math.floor(qty)),remark:""})});
   S.mech.rows.forEach(r=>{const pn=String(r.pn).toUpperCase();if(allowed.has(pn)&&q.mechStations.includes(String(r.station))&&pn in planMap)r.plan=planMap[pn]});
+  // AUTO-CLEAN: drop rows whose part number is missing from the pasted QMS data
+  if(q.autoClean!==false&&P.entries.length){const seen=new Set(P.entries.map(e=>e.pn)),found=new Set(P.entries.map(e=>e.pn+"|"+e.station));
+    S.mech.rows=S.mech.rows.filter(r=>{const pn=String(r.pn||"").toUpperCase(),st=String(r.station);const keep=!pn||(seen.has(pn)&&(!q.mechStations.includes(st)||found.has(pn+"|"+st)));if(!keep)removed.push(`MECH ${pn} (${st})`);return keep});
+    S.pack.rows=S.pack.rows.filter(r=>{const pn=String(r.pn||"").toUpperCase(),st=String(r.station||"");const keep=!pn||(seen.has(pn)&&(!st||!q.packStations.includes(st)||found.has(pn+"|"+st)));if(!keep)removed.push(`PACK ${pn}`);return keep})}
   // apply KANBAN
   if(q.kanbanParts.length){const prev=new Map();S.kanban.rows.forEach(r=>{const pn=String(r.sa||"").toUpperCase();if(pn&&!prev.has(pn))prev.set(pn,r)});const next=[];
     q.kanbanParts.forEach(pn=>{if(pn in kanV)next.push({sa:pn,qty:Math.max(0,Math.floor(N(kanV[pn]))),remark:prev.get(pn)?.remark||""});else if(prev.has(pn))next.push({...prev.get(pn)})});
+    next.push(...S.kanban.rows.filter(r=>{const pn=String(r.sa||"").toUpperCase();return pn&&!q.kanbanParts.includes(pn)}).map(r=>({...r})));
     S.kanban.rows=next;S.kanban.statusAt=new Date().toISOString()}
+  if(q.autoClean!==false&&P.entries.length){const seen=new Set(P.entries.map(e=>e.pn));const before=S.kanban.rows.length;S.kanban.rows=S.kanban.rows.filter(r=>{const pn=String(r.sa||"").toUpperCase();const keep=!pn||seen.has(pn);if(!keep)removed.push(`KANBAN ${pn}`);return keep});if(S.kanban.rows.length!==before)S.kanban.statusAt=new Date().toISOString()}
   const d=new Date(),stamp=`${fmtDate(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  q.lastRaw=raw;q.lastImport={timestamp:stamp,rows:P.lines.length,mech:mechM.size,kanban:kanM.size,ignored,warnings:warn};save("QMS IMPORT SUCCESSFUL");
+  q.lastRaw=raw;q.lastImport={timestamp:stamp,rows:P.lines.length,mech:mechM.size,pack:packM.size,kanban:kanM.size,ignored,warnings:warn,removed};save("QMS IMPORT SUCCESSFUL");
   $("qmsResult").textContent="✓ QMS import successful";
+  $("qRemoved").style.display=removed.length?"block":"none";$("qRemoved").innerHTML=`<b>AUTO-CLEAN — REMOVED ${removed.length}</b><div style="margin-top:4px">${removed.map(esc).join(" · ")}</div>`;
   $("qWarn").style.display=warn.length?"block":"none";$("qWarn").innerHTML=`<b>IMPORT WARNINGS</b><ul style="margin:6px 0 0;padding-left:18px">${warn.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`;
   renderQms();refreshRail();
 };
@@ -1057,7 +1133,7 @@ const SEED={"s": "0AQRDOW+zTFPZWsHelpE0Q==", "i": "noUFs2RXV5amKBUA", "c": "3dxu
 const CODE_KEY="NVSW_ACCESS_CODE";
 let lastHist="",fsLib=null,fsStore=null,boardCode="";let db=null,unsubCore=null,unsubAtt=null,attId="",lastCore="",lastAtt="",pushing=false,again=false,pushT=null,pendingRender=false,loadT=null;
 function setSync(s){const map={local:["OFFLINE MODE","THIS DEVICE"],connecting:["CONNECTING…","CONNECTING…"],live:["● LIVE SYNC","LIVE SYNC"],denied:["WRONG CODE","WRONG CODE"],offline:["NO CONNECTION","OFFLINE"],err:["SYNC ERROR","SYNC ERROR"]}[s];$("syncChip").textContent=map[0];$("syncState").textContent=map[1];$("syncChip").style.color=s==="live"?"":s==="local"?"var(--muted)":"var(--amber)"}
-function coreBody(){return{settings:S.settings,ticker:S.ticker,mech:S.mech,kanban:S.kanban,mp:{departments:S.mp.departments,roles:S.mp.roles,employees:S.mp.employees,filters:S.mp.filters},qms:{...S.qms,lastRaw:String(S.qms.lastRaw||"").slice(0,60000)},lastUpdated:S.lastUpdated}}
+function coreBody(){return{settings:S.settings,ticker:S.ticker,mech:S.mech,pack:S.pack,kanban:S.kanban,mp:{departments:S.mp.departments,roles:S.mp.roles,employees:S.mp.employees,filters:S.mp.filters},qms:{...S.qms,lastRaw:String(S.qms.lastRaw||"").slice(0,60000)},lastUpdated:S.lastUpdated}}
 function curAttId(){const sh=shiftAt();return `${sh.date}_${sh.letter}`}
 function attBody(){const sh=shiftAt();return{records:S.mp.records.filter(r=>r.date===sh.date&&r.shift===sh.letter),downtime:S.dt.filter(e=>e.date===sh.date&&e.shift===sh.letter)}}
 function schedulePush(){if(!db)return;clearTimeout(pushT);pushT=setTimeout(flush,450)}
@@ -1070,7 +1146,7 @@ async function flush(){if(!db)return;if(pushing){again=true;return}pushing=true;
   pushing=false;if(again){again=false;flush()}}
 function requestRender(){const a=document.activeElement;if(a&&a.closest&&a.closest(".view,.modal")&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pendingRender=true;return}renderAll()}
 document.addEventListener("focusout",()=>setTimeout(()=>{if(pendingRender){const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){pendingRender=false;renderAll()}}},120));
-function applyCore(d){const keepRec=S.mp.records,keepDt=S.dt,keepHist=S.hist;const n=deepMerge(emptyState(),{version:2,ticker:d.ticker||{on:true,items:[]},settings:d.settings||{},mech:d.mech||{},kanban:d.kanban||{},mp:d.mp||{},qms:d.qms||{},lastUpdated:d.lastUpdated||null});n.mp.records=keepRec;n.dt=keepDt;n.hist=keepHist;S=n;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}lastCore=JSON.stringify(coreBody())}
+function applyCore(d){const keepRec=S.mp.records,keepDt=S.dt,keepHist=S.hist;const n=deepMerge(emptyState(),{version:2,ticker:d.ticker||{on:true,items:[]},settings:d.settings||{},mech:d.mech||{},pack:d.pack||{},kanban:d.kanban||{},mp:d.mp||{},qms:d.qms||{},lastUpdated:d.lastUpdated||null});n.mp.records=keepRec;n.dt=keepDt;n.hist=keepHist;S=n;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}lastCore=JSON.stringify(coreBody())}
 function subscribeAtt(){if(!db)return;const id=curAttId();if(id===attId&&unsubAtt)return;if(unsubAtt)unsubAtt();attId=id;lastAtt="";
   unsubAtt=db.doc("att/"+id).onSnapshot(snap=>{if(snap.metadata.hasPendingWrites)return;const sh=shiftAt();
     if(!snap.exists){if(attBody().records.length)schedulePush();return}
@@ -1176,11 +1252,12 @@ $("dtAdd").onclick=()=>dtModal(null,false);
 function tickLive(d){
   document.querySelectorAll("[data-since]").forEach(el=>{const m=Math.max(0,Math.floor((d-new Date(el.dataset.since))/1000));el.textContent=`${Math.floor(m/3600)?Math.floor(m/3600)+":":""}${pad(Math.floor(m/60)%60)}:${pad(m%60)}`});
   if(d.getSeconds()%20===0&&view==="mech")paintPace();
+  if(d.getSeconds()%5===0)syncMore(view);
 }
 
 /* ================================================================== v3: HISTORY */
 function summaryNow(){const sh=shiftAt(),t=mechTotals(),emps=S.mp.employees.filter(e=>e.active!==false&&shiftMatch(e,sh.letter)),s=stats(emps),d=dtStats(curDt());
-  return{id:`${sh.date}_${sh.letter}`,date:sh.date,shift:sh.letter,name:sh.name,plan:t.tp,built:t.tb,kanban:S.kanban.rows.reduce((a,r)=>a+N(r.qty),0),planned:s.planned,present:s.present,absent:s.absent,late:s.late,dtMin:d.total,dtEvents:d.count,dtTop:d.top==="—"?"":d.top}}
+  const pk=packTotals();return{id:`${sh.date}_${sh.letter}`,date:sh.date,shift:sh.letter,name:sh.name,plan:t.tp,built:t.tb,packPlan:pk.tp,packed:pk.tb,kanban:S.kanban.rows.reduce((a,r)=>a+N(r.qty),0),planned:s.planned,present:s.present,absent:s.absent,late:s.late,dtMin:d.total,dtEvents:d.count,dtTop:d.top==="—"?"":d.top}}
 let histRange=14,histFetched=0;
 async function fetchHist(){if(!fsLib||!fsStore||Date.now()-histFetched<20000)return;histFetched=Date.now();
   try{const F=fsLib,q=F.query(F.collection(fsStore,"boards",boardCode,"hist"),F.orderBy(F.documentId(),"desc"),F.limit(90));const snap=await F.getDocs(q);let ch=false;
@@ -1237,9 +1314,9 @@ $("setScope").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.sett
 async function makeSummaryImage(){
   const he=LANG==="he",sh=shiftAt(),t=mechTotals(),p=paceData(),emps=S.mp.employees.filter(e=>e.active!==false&&shiftMatch(e,sh.letter)),s=stats(emps),d=dtStats(curDt());
   const absent=emps.filter(e=>isAbsent(statusOf(e))).map(e=>`${e.firstName} ${e.lastName}${reasonOf(e)?" ("+reasonOf(e)+")":""}`);
-  const mrows=S.mech.rows,krows=S.kanban.rows.filter(r=>r.sa||N(r.qty)),kan=S.kanban.rows.reduce((a,r)=>a+N(r.qty),0);
+  const prows=S.pack.rows,pkt=packTotals(),mrows=S.mech.rows,krows=S.kanban.rows.filter(r=>r.sa||N(r.qty)),kan=S.kanban.rows.reduce((a,r)=>a+N(r.qty),0);
   const RH=46,absRows=Math.max(1,Math.ceil(Math.min(absent.length,12)/(absent.length>6?2:1)));
-  const W=1080,H=Math.max(1350,700+2*114+(Math.max(1,mrows.length)+1+Math.max(1,krows.length)+1)*RH+182+44+absRows*44+120);
+  const W=1080,H=Math.max(1350,700+3*114+(Math.max(1,mrows.length)+1+Math.max(1,prows.length)+1+Math.max(1,krows.length)+1)*RH+182+44+absRows*44+120);
   const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
   const font=(w,sz)=>`${w} ${sz}px "Segoe UI",Roboto,Arial,sans-serif`;
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0b120e");g.addColorStop(1,"#030504");x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -1274,6 +1351,12 @@ async function makeSummaryImage(){
     [{x:90,w:800},{x:390},{x:780,a:"right",w:900},{x:880,a:"right"},{x:990,a:"right"}],
     mrows.map(r=>{const rem=Math.max(0,N(r.plan)-N(r.built));return[r.pn||"—",`${r.station} ${stName(r.station)}`.slice(0,22),{t:String(N(r.built)),c:N(r.built)>=N(r.plan)?"#9be000":"#ffb020"},String(N(r.plan)),{t:String(rem),c:rem?"#ffb020":"#9be000"}]}),
     [he?"סה\"כ":"TOTAL","",{t:String(t.tb),c:"#9be000"},String(t.tp),String(t.rem)]);
+  // PACK detail
+  table(he?"PACK — מה נארז":"PACK — WHAT WAS PACKED","#ffb020",
+    ["PN",he?"לקוח / פרויקט":"CUSTOMER / PROJECT",he?"נארזו":"PACKED",he?"תוכנית":"PLAN",he?"נותרו":"LEFT"],
+    [{x:90,w:800},{x:390},{x:780,a:"right",w:900},{x:880,a:"right"},{x:990,a:"right"}],
+    prows.map(r=>{const rem=Math.max(0,N(r.plan)-N(r.packed));return[r.pn||"—",String(r.desc||"—").slice(0,22),{t:String(N(r.packed)),c:N(r.packed)>=N(r.plan)?"#9be000":"#ffb020"},String(N(r.plan)),{t:String(rem),c:rem?"#ffb020":"#9be000"}]}),
+    [he?"סה\"כ":"TOTAL","",{t:String(pkt.tb),c:"#9be000"},String(pkt.tp),String(pkt.rem)]);
   // KANBAN detail
   table(he?"KANBAN — מה נמכר":"KANBAN — WHAT WAS SOLD","#3fb6ff",
     ["#","SA",he?"כמות":"QTY",he?"הערה":"REMARK"],
@@ -1323,7 +1406,7 @@ const HE={"MECH PLAN":"תוכנית MECH","STATUS KANBAN":"סטטוס KANBAN","D
 "DATA & BACKUP":"נתונים וגיבוי","⬇ EXPORT BACKUP":"⬇ ייצוא גיבוי","⬆ IMPORT DATA / BACKUP":"⬆ ייבוא נתונים / גיבוי","RESET CURRENT SHIFT ATTENDANCE":"איפוס נוכחות המשמרת","ERASE ALL DATA":"מחיקת כל הנתונים","CHANGE ACCESS CODE":"החלפת קוד גישה","ABOUT":"אודות",
 "NEWS TICKER":"פס הודעות","SAVE MESSAGES":"שמירת הודעות","SHOW":"הצג","HIDE":"הסתר","MECH PACE":"קצב MECH","PLAN = ONE SHIFT":"תוכנית = משמרת אחת","PLAN = FULL DAY":"תוכנית = יום שלם","NEWS":"הודעות",
 "LIVE STATUS":"סטטוס חי","ATTENDANCE":"נוכחות","DATA":"נתונים","LIVE SYNC":"סנכרון חי","● LIVE SYNC":"● סנכרון חי","MORNING":"בוקר","NIGHT":"לילה","PRODUCTION":"ייצור","NETWORKING":"תקשורת","CONTROL":"בקרה",
-"ACCESS CODE":"קוד גישה","UNLOCK":"כניסה","USE WITHOUT SYNC":"המשך בלי סנכרון","IMPORT DATA":"ייבוא נתונים","SHIFT SUMMARY IMAGE":"תמונת סיכום משמרת","DOWNLOAD":"הורדה","PRODUCTION DATA":"נתוני ייצור","STATIONS":"תחנות","+ ADD ROW":"+ הוספת שורה","+ ADD STATION":"+ הוספת תחנה","SAVE & UPDATE STATUS":"שמירה ועדכון סטטוס","ATTENDANCE FOR":"נוכחות עבור","RECORDING FOR":"רישום עבור","present ·":"נוכחים ·","absent ·":"חסרים ·","planned":"מתוכננים","min lost ·":"דק' אבדו ·","events":"אירועים","events ·":"אירועים ·","OFFLINE MODE":"ללא סנכרון","THIS DEVICE":"מכשיר זה","CONNECTING…":"מתחבר…","NO CONNECTION":"אין חיבור","OFFLINE":"לא מחובר","WRONG CODE":"קוד שגוי","SYNC ERROR":"שגיאת סנכרון","LIVE STATUS":"סטטוס חי"};
+"ACCESS CODE":"קוד גישה","UNLOCK":"כניסה","USE WITHOUT SYNC":"המשך בלי סנכרון","IMPORT DATA":"ייבוא נתונים","SHIFT SUMMARY IMAGE":"תמונת סיכום משמרת","DOWNLOAD":"הורדה","PRODUCTION DATA":"נתוני ייצור","STATIONS":"תחנות","+ ADD ROW":"+ הוספת שורה","+ ADD STATION":"+ הוספת תחנה","SAVE & UPDATE STATUS":"שמירה ועדכון סטטוס","ATTENDANCE FOR":"נוכחות עבור","RECORDING FOR":"רישום עבור","present ·":"נוכחים ·","absent ·":"חסרים ·","planned":"מתוכננים","min lost ·":"דק' אבדו ·","events":"אירועים","events ·":"אירועים ·","OFFLINE MODE":"ללא סנכרון","THIS DEVICE":"מכשיר זה","CONNECTING…":"מתחבר…","NO CONNECTION":"אין חיבור","OFFLINE":"לא מחובר","WRONG CODE":"קוד שגוי","SYNC ERROR":"שגיאת סנכרון","LIVE STATUS":"סטטוס חי","PACK PLAN":"תוכנית אריזה","PACKING CONTROL DASHBOARD":"לוח בקרת אריזה","TOTAL PACKED":"סה\"כ נארזו","UNITS":"יחידות","PACKED":"נארזו","CUSTOMER / PROJECT":"לקוח / פרויקט","PACK SUMMARY BY CUSTOMER":"סיכום אריזה לפי לקוח","PLAN vs PACKED BY PN":"תוכנית מול אריזה לפי PN","PACK DATE":"תאריך אריזה","PACK SETTINGS":"הגדרות PACK","PACK SOURCE STATIONS":"תחנות מקור PACK","AUTO-CLEAN":"ניקוי אוטומטי","ON":"פעיל","OFF":"כבוי","MORE":"עוד","PACK PLAN — EDIT DATA":"תוכנית אריזה — עריכה","MECH SOURCE STATIONS":"תחנות מקור MECH","KANBAN SOURCE STATION":"תחנת מקור KANBAN","ROWS DETECTED":"שורות שזוהו","MECH MATCHED":"MECH תואמו","KANBAN MATCHED":"KANBAN תואמו","IGNORED ROWS":"שורות שהתעלמו","LAST IMPORT":"ייבוא אחרון"};
 const HE_RX=[[/^SHIFT ([AB]) · (MORNING|NIGHT)$/,(m,a,b)=>`משמרת ${a} · ${b==="MORNING"?"בוקר":"לילה"}`],[/^SHIFT ([AB])$/,(m,a)=>`משמרת ${a}`],
 [/^(.+) · ends in (\d+)h (\d+)m$/,(m,a,h,mm)=>`${a} · נגמרת בעוד ${h}:${mm}`],[/^(\d+) \/ (\d+) BUILT$/,(m,a,b)=>`${a} / ${b} נבנו`],[/^(\d+) LATE · (\d+) NOT MARKED$/,(m,a,b)=>`${a} איחורים · ${b} לא סומנו`],
 [/^EXPECTED BY NOW: (\d+) · BUILT: (\d+) · (.+) LEFT$/,(m,a,b,c)=>`צפוי עד עכשיו: ${a} · נבנו: ${b} · נותרו ${c}`],[/^(\d+) min$/,(m,a)=>`${a} דק'`],[/^(\d+)h (\d+)m$/,(m,a,b)=>`${a}ש' ${b}ד'`],
@@ -1342,12 +1425,71 @@ if(LANG==="he"){document.documentElement.lang="he";$("app").setAttribute("dir","
 }
 
 
+/* ================================================================== v4: MORE menu */
+const MORE_GROUP=["downtime","history","settings"];
+function placeMore(){const b=$("moreBtn"),m=$("moreMenu"),r=b.getBoundingClientRect(),rtl=document.getElementById("app").getAttribute("dir")==="rtl";m.style.top=(r.bottom+8)+"px";
+  if(rtl){m.style.left=Math.max(8,r.left)+"px";m.style.right="auto"}else{m.style.left=Math.max(8,Math.min(window.innerWidth-m.offsetWidth-8,r.right-m.offsetWidth))+"px";m.style.right="auto"}}
+function toggleMore(force){const m=$("moreMenu"),open=force!==undefined?force:!m.classList.contains("show");if(open){placeMore();requestAnimationFrame(placeMore)}m.classList.toggle("show",open);$("moreBtn").classList.toggle("open",open)}
+$("moreMenu").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;toggleMore(false);go(b.dataset.v)});
+document.addEventListener("click",e=>{if(!e.target.closest("#moreMenu,#moreBtn"))toggleMore(false)});
+window.addEventListener("resize",()=>{if($("moreMenu").classList.contains("show"))placeMore()});
+function syncMore(v){const inG=MORE_GROUP.includes(v),b=$("moreBtn");b.classList.toggle("on",inG);
+  $("moreLbl").textContent=inG?{downtime:"DOWNTIME",history:"HISTORY",settings:"SETTINGS"}[v]:"MORE";
+  $("moreMenu").querySelectorAll("button[data-v]").forEach(x=>x.classList.toggle("on",x.dataset.v===v));
+  const open=curDt().filter(e=>!e.end).length;$("mmDt").textContent=open?`● ${open} OPEN`:""}
+
+/* ================================================================== v4: PACK PLAN */
+const packStat=(p,b)=>b>=p&&p>0?"COMPLETE":(b>0?"IN PROGRESS":"PENDING");
+function packTotals(){let tp=0,tb=0;S.pack.rows.forEach(r=>{tp+=N(r.plan);tb+=N(r.packed)});return{tp,tb,rem:Math.max(0,tp-tb),pct:prog(tp,tb)}}
+function renderPack(){
+  const rows=S.pack.rows,t=packTotals(),f=paceFrac(),exp=Math.round(t.tp*f),diff=t.tb-exp,sh=shiftAt();
+  const dateTxt=S.pack.planDate?S.pack.planDate.split("-").reverse().slice(0,2).join("/"):`${pad(sh.start.getDate())}/${pad(sh.start.getMonth()+1)}`;
+  const kp=(icon,title,val,unit,accent)=>`<div class="card kpi" ${accent?`style="--accent:${accent}"`:""}><div class="ico">${ICON[icon]}</div><div><div class="t">${title}</div><div class="v" data-count="${val}">0</div><div class="u">${unit}</div></div></div>`;
+  let h=rows.length?"":emptyBanner("PACK");
+  h+=`<div class="pack-head"><span class="pack-date"><span class="boxanim">📦</span> PACK ${esc(dateTxt)}</span><span class="hint" style="margin:0">${rows.length} PN · SHIFT ${sh.letter}</span></div>`;
+  h+=`<div class="grid k4 stagger">${kp("plan","TOTAL PLAN",t.tp,"UNITS")}${kp("box","TOTAL PACKED",t.tb,"UNITS")}${kp("remain","REMAINING",t.rem,"UNITS",t.rem?"#ffb020":"")}
+    <div class="card kpi">${ring(t.pct/100)}<div><div class="t">OVERALL PROGRESS</div><div class="u" style="margin-top:6px">${t.tb} / ${t.tp} PACKED</div><div style="margin-top:8px">${chip(packStat(t.tp,t.tb))}</div></div></div></div>`;
+  if(t.tp){const hrs=Math.max(.01,(sh.end-Date.now())/36e5),need=t.rem?Math.ceil(t.rem/hrs):0;
+    h+=`<div class="card pace ${diff<0?"behind-box":""}"><div><div class="lbl">PACE</div><div class="big ${diff>=0?"ahead":"behind"}">${diff>=0?"+":""}${diff}</div><div class="sub">${diff>=0?"AHEAD OF PLAN":"BEHIND PLAN"}</div></div>
+    <div><div class="ptrack"><div class="fill" data-w="${Math.min(100,t.tb/t.tp*100)}" style="width:0"></div><div class="exp" data-l="NOW" style="inset-inline-start:${(f*100).toFixed(1)}%"></div></div><div class="sub" style="margin-top:10px">EXPECTED BY NOW: ${exp} · PACKED: ${t.tb}</div></div>
+    <div style="text-align:end"><div class="lbl">NEEDED RATE</div><div class="big">${need}</div><div class="sub">PER HOUR</div></div></div>`}
+  h+=`<div class="card" style="margin-top:14px;overflow-x:auto"><table class="tbl"><thead><tr><th>PN</th><th>CUSTOMER / PROJECT</th><th class="c">PLAN</th><th class="c">PACKED</th><th class="c">REMAINING</th><th style="width:20%">PROGRESS</th><th>STATUS</th><th style="width:16%">REMARK</th></tr></thead><tbody>`;
+  rows.forEach((r,i)=>{const p=prog(N(r.plan),N(r.packed)),rem=Math.max(0,N(r.plan)-N(r.packed));
+    h+=`<tr class="rowin" style="animation-delay:${i*45}ms"><td class="num">${esc(r.pn)}</td><td><b>${bidi(r.desc||"—")}</b>${r.station?` <span class="badge" style="min-width:44px;height:22px;font-size:11px;margin-inline-start:6px">${esc(r.station)}</span>`:""}</td><td class="c num">${N(r.plan)}</td><td class="c num" style="font-size:17px;color:var(--nv2)">${N(r.packed)}</td><td class="c num ${rem?"ambert":"green"}">${rem}</td><td><div class="pcell"><div class="bar"><span class="mk" style="inset-inline-start:${(f*100).toFixed(1)}%"></span><i data-w="${p}"></i></div><span class="pct">${p}%</span></div></td><td>${chip(packStat(N(r.plan),N(r.packed)))}</td><td><input class="remark" data-premark="${i}" value="${esc(r.remark||"")}" placeholder="Add note…"></td></tr>`});
+  if(!rows.length)h+=`<tr><td colspan="8" class="empty">No pack rows</td></tr>`;
+  h+=`</tbody><tfoot><tr><td colspan="2">TOTAL</td><td class="c">${t.tp}</td><td class="c">${t.tb}</td><td class="c">${t.rem}</td><td><div class="pcell"><div class="bar"><i data-w="${t.pct}"></i></div><span class="pct">${t.pct}%</span></div></td><td>${chip(packStat(t.tp,t.tb))}</td><td></td></tr></tfoot></table></div>`;
+  const map={};rows.forEach(r=>{const k=r.pn||"—";(map[k]=map[k]||{plan:0,built:0});map[k].plan+=N(r.plan);map[k].built+=N(r.packed)});const ents=Object.entries(map);
+  h+=`<div class="mech-bottom"><div class="card"><div class="ctitle">PACK SUMMARY BY CUSTOMER</div><table class="tbl"><thead><tr><th>CUSTOMER / PROJECT</th><th class="c">PN</th><th class="c">PLAN</th><th class="c">PACKED</th><th style="width:30%">PROGRESS</th></tr></thead><tbody>`;
+  const byC={};rows.forEach(r=>{const k=r.desc||"—";(byC[k]=byC[k]||{n:0,plan:0,packed:0});byC[k].n++;byC[k].plan+=N(r.plan);byC[k].packed+=N(r.packed)});
+  Object.entries(byC).forEach(([c,v])=>{const p=prog(v.plan,v.packed);h+=`<tr><td><b>${bidi(c)}</b></td><td class="c num">${v.n}</td><td class="c num">${v.plan}</td><td class="c num">${v.packed}</td><td><div class="pcell"><div class="bar"><i data-w="${p}"></i></div><span class="pct">${p}%</span></div></td></tr>`});
+  if(!rows.length)h+=`<tr><td colspan="5" class="empty">—</td></tr>`;
+  h+=`</tbody></table></div><div class="card"><div class="ctitle">PLAN vs PACKED BY PN</div><div class="legend"><span><i style="background:#76b900"></i>PLAN</span><span><i style="background:#d9dedb"></i>PACKED</span></div><div class="chart">${mechChart(ents)}</div></div></div>`;
+  $("packBody").innerHTML=h;animate($("packBody"));
+  $("packBody").querySelectorAll("[data-premark]").forEach(el=>el.addEventListener("change",()=>{S.pack.rows[+el.dataset.premark].remark=el.value;save("REMARK SAVED")}));
+}
+$("packEdit").onclick=()=>{
+  const draft=JSON.parse(JSON.stringify(S.pack));
+  function paint(){openModal(`<div class="mhead"><h3>PACK PLAN — EDIT DATA</h3><button class="x" data-close>×</button></div><div class="mbody">
+    <div class="field" style="max-width:240px"><label>PACK DATE</label><input class="ctl" type="date" id="pkDate" value="${esc(draft.planDate||"")}"></div>
+    <table class="etbl" style="width:100%"><thead><tr><th>PN</th><th>CUSTOMER / PROJECT</th><th style="width:90px">PLAN</th><th style="width:90px">PACKED</th><th style="width:100px">STATION</th><th>REMARK</th><th style="width:44px"></th></tr></thead><tbody>${draft.rows.map((r,i)=>`<tr><td><input data-i="${i}" data-k="pn" value="${esc(r.pn)}"></td><td><input data-i="${i}" data-k="desc" value="${esc(r.desc||"")}" placeholder="e.g. GAUR ALBATROSS"></td><td><input type="number" min="0" data-i="${i}" data-k="plan" value="${N(r.plan)}"></td><td><input type="number" min="0" data-i="${i}" data-k="packed" value="${N(r.packed)}"></td><td><input data-i="${i}" data-k="station" value="${esc(r.station||"")}" placeholder="QMS"></td><td><input data-i="${i}" data-k="remark" value="${esc(r.remark||"")}"></td><td><button class="btn sm r" data-del="${i}">✕</button></td></tr>`).join("")||`<tr><td colspan="7" class="empty">No rows — add one</td></tr>`}</tbody></table>
+    <p class="hint" style="margin-top:10px">STATION is optional — fill it only for rows updated by QMS import.</p></div>
+    <div class="mfoot"><button class="btn g" id="pkAdd">+ ADD ROW</button><span class="spacer"></span><button class="btn" data-close>CANCEL</button><button class="btn solid" id="pkSave">SAVE</button></div>`);
+    const m=$("modal");
+    $("pkDate").onchange=()=>{draft.planDate=$("pkDate").value};
+    m.querySelectorAll("[data-i]").forEach(el=>el.oninput=()=>{const r=draft.rows[+el.dataset.i],k=el.dataset.k;r[k]=(k==="plan"||k==="packed")?Math.max(0,Math.floor(N(el.value))):(k==="pn"||k==="desc"||k==="station"?el.value.toUpperCase():el.value)});
+    m.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{draft.rows.splice(+b.dataset.del,1);paint()});
+    $("pkAdd").onclick=()=>{draft.rows.push({pn:"",desc:"",plan:0,packed:0,station:"",remark:""});paint();const ins=m.querySelectorAll(".etbl input");if(ins.length)ins[ins.length-6].focus()};
+    $("pkSave").onclick=()=>{S.pack={planDate:draft.planDate||"",rows:draft.rows.map(r=>({pn:String(r.pn||"").trim(),desc:String(r.desc||"").trim(),plan:N(r.plan),packed:N(r.packed),station:String(r.station||"").trim(),remark:String(r.remark||"")}))};save("PACK DATA SAVED");closeModal();render("pack")};
+  }
+  paint();
+};
+
 /* ================================================================== render */
-function render(v){if(v==="downtime")renderDowntime();else if(v==="history")renderHistory();else if(v==="mech")renderMech();else if(v==="kanban")renderKanban();else if(v==="manpower")renderManpower();else if(v==="qms")renderQms();else if(v==="settings")renderSettings()}
+function render(v){if(v==="pack")renderPack();else if(v==="downtime")renderDowntime();else if(v==="history")renderHistory();else if(v==="mech")renderMech();else if(v==="kanban")renderKanban();else if(v==="manpower")renderManpower();else if(v==="qms")renderQms();else if(v==="settings")renderSettings()}
 function renderAll(){render(view);refreshRail();renderTicker();tick()}
 
 tick();setInterval(tick,1000);
-render("mech");refreshRail();renderTicker();
+render("mech");refreshRail();renderTicker();syncMore("mech");
 requestAnimationFrame(()=>{moveInd();$("v-mech").classList.add("enter")});
 })();
 </script>
