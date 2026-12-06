@@ -147,6 +147,33 @@ pre.ocr{white-space:pre-wrap;background:#030504;border:1px solid var(--line2);bo
 [dir=rtl] .rail{border-right:0;border-left:1px solid var(--nv-line)}
 [dir=rtl] .ctitle .sub{margin-left:0;margin-right:auto}
 @media (min-width:1001px) and (max-height:900px){.stage.fit{padding:12px 18px 14px}.stage.fit .phead{margin-bottom:8px}.stage.fit .phead h1{font-size:24px}.stage.fit .phead h2{font-size:11.5px;margin-top:4px}#liveBody,.lv-top,.lv-bot{gap:10px}.verdict{padding:10px 14px;gap:8px}.vhead{padding:8px 12px}.tile{padding:6px 12px}.hero2{padding:10px 14px 8px}.chartc .ctitle{padding:7px 14px}}
+/* ---- live run ---- */
+.stage.fit #v-run.on{flex:1;min-height:0;display:flex;flex-direction:column}
+#runBody{display:grid;gap:14px}.stage.fit #runBody{flex:1;min-height:0;grid-template-rows:minmax(0,1fr) minmax(0,.42fr)}
+.rn-top{display:grid;gap:14px;min-height:0;grid-template-rows:minmax(0,1fr)}.rn-bot{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;min-height:0;grid-template-rows:minmax(0,1fr)}
+.rn-bot .card{display:flex;flex-direction:column;min-height:0}
+.stc{display:flex;flex-direction:column;gap:10px;padding:14px 16px;min-height:0;transition:box-shadow .4s}
+.stc.bad{border-color:rgba(255,92,92,.45)}.stc.alarm{animation:alarmG 1s ease-in-out infinite}
+@keyframes alarmG{0%,100%{box-shadow:0 0 0 0 rgba(255,92,92,0)}50%{box-shadow:0 0 0 4px rgba(255,92,92,.7),0 0 40px rgba(255,92,92,.45)}}
+.sth{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.stno{font-size:clamp(26px,4.2vh,44px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}.stnm{color:var(--nv);font-weight:800;letter-spacing:1.5px;font-size:clamp(12px,1.7vh,16px);margin-top:4px}
+.pill{border-radius:20px;padding:6px 11px;font-size:12.5px;font-weight:900;white-space:nowrap;border:1px solid}.pill.g{color:var(--nv2);border-color:rgba(155,224,0,.45);background:rgba(118,185,0,.1)}.pill.r{color:#ff8a8a;border-color:rgba(255,92,92,.55);background:rgba(255,92,92,.1)}.pill.a{color:var(--amber);border-color:rgba(255,176,32,.5);background:rgba(255,176,32,.08)}
+.stmid{flex:1;min-height:0;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;container-type:size}
+.ring{position:relative;width:min(46cqw,94cqh);aspect-ratio:1}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.rc b{font-size:clamp(22px,4.6vh,52px);font-weight:900;line-height:1}.rc span{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:2px}
+.cnts{display:grid;gap:8px}
+.cn{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:10px;padding:6px 12px;background:#0a100d}
+.cn .v{font-size:clamp(24px,5.2vh,56px);font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}.cn .t{font-size:clamp(11.5px,1.5vh,14px);font-weight:800;color:#c9d1cd}
+.cn.g .v{color:#9be000}.cn.r .v{color:#6b4a4a}.cn.r.on{border-color:rgba(255,92,92,.6);background:rgba(255,92,92,.1)}.cn.r.on .v{color:#ff6a6a}.cn.a .v{color:#6b5d3e}.cn.a.on{border-color:rgba(255,176,32,.5);background:rgba(255,176,32,.08)}.cn.a.on .v{color:var(--amber)}
+.sbar{display:flex;height:10px;border-radius:10px;overflow:hidden;background:#1b251f}.sbar i{display:block;height:100%;transition:width 1.2s var(--ease)}
+.stf{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}.stf b{color:var(--text)}
+.pnl{font-size:12.5px;display:grid;gap:4px}.pnl div{display:flex;justify-content:space-between;border-top:1px solid #1a231e;padding-top:4px}.tg{color:#9be000}.tr{color:#ff6a6a}.ta{color:var(--amber)}
+.evl{flex:1;min-height:0;overflow:auto;padding:6px 14px}
+.ev{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;padding:7px 4px;border-bottom:1px solid #1a231e;font-size:13.5px}.ev.fail span:last-child{color:#ff7a7a;font-weight:800}.ev.nff span:last-child{color:var(--amber);font-weight:800}
+.leg{display:grid;gap:8px;font-size:13px;color:#d5ddd8;overflow:auto}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:7px;vertical-align:-1px}
+.rgrid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.rgrid2 video{width:100%;border-radius:10px;border:1px solid var(--line);background:#000;display:block;aspect-ratio:16/9;object-fit:contain;margin-bottom:12px}
+@media (max-width:1250px){.rgrid2{grid-template-columns:1fr}}
+@media (max-width:1000px),(max-height:619px){.stage.fit #v-run.on{display:block}.stage.fit #runBody{grid-template-rows:none}.stmid{container-type:normal}.ring{width:140px}.rc b{font-size:28px}.rn-top{grid-template-columns:1fr!important;grid-template-rows:none}.rn-bot{grid-template-columns:1fr;grid-template-rows:none}.evl{max-height:260px}}
 @media (max-width:1250px){.rgrid{grid-template-columns:1fr}}
 @media (max-width:1000px){#app{grid-template-columns:1fr}.rail{display:none}}
 @media (max-width:1000px),(max-height:619px){body{overflow:auto}#app{position:static;display:block}.main{display:block}
@@ -177,15 +204,15 @@ pre.ocr{white-space:pre-wrap;background:#030504;border:1px solid var(--line2);bo
 </svg></div>
     <div class="rail-status">
       <div class="k" data-he="חיבור ל-QMS" data-en="QMS LIVE FEED">QMS LIVE FEED</div>
-      <div class="row"><span class="v" id="rFeed">—</span><span class="live-dot dead" id="rDot"></span></div>
-      <div class="row"><span class="k" data-he="תחנה" data-en="STATION">STATION</span><span class="v">1675</span></div>
-      <div class="row"><span class="k" data-he="קריאה אחרונה" data-en="LAST READ">LAST READ</span><span class="v" id="rAgo">—</span></div>
+      <div class="row"><span class="k" data-he="בנייה · 1675" data-en="BUILD · 1675">BUILD</span><span class="v" style="display:flex;gap:8px;align-items:center"><span id="rAgo">—</span><span class="live-dot dead" id="rDot"></span></span></div>
+      <div class="row"><span class="k" data-he="הרצות" data-en="RUN">RUN</span><span class="v" style="display:flex;gap:8px;align-items:center"><span id="rAgo2">—</span><span class="live-dot dead" id="rDot2"></span></span></div>
     </div>
   </aside>
   <div class="main">
     <header class="top">
       <nav class="tabs">
         <button class="tab on" data-v="live" data-he="◉ בנייה חיה" data-en="◉ LIVE BUILD">◉ LIVE BUILD</button>
+        <button class="tab" data-v="run" data-he="🧪 הרצות חיות" data-en="🧪 LIVE RUN">🧪 LIVE RUN</button>
         <button class="tab editonly" data-v="reader" data-he="📷 קורא מסך" data-en="📷 SCREEN READER">📷 SCREEN READER</button>
         <button class="tab" onclick="location.href='./'" data-he="↩ דשבורד ראשי" data-en="↩ MAIN DASHBOARD">↩ MAIN DASHBOARD</button>
       </nav>
@@ -200,24 +227,40 @@ pre.ocr{white-space:pre-wrap;background:#030504;border:1px solid var(--line2);bo
         <div class="phead"><div><h1 data-he="כמה בנינו היום" data-en="LIVE BUILD">LIVE BUILD</h1><h2 data-he="תחנה אחרונה בבנייה · 1675" data-en="LAST BUILD STATION · 1675">LAST BUILD STATION · 1675</h2></div><div class="line"></div><span class="badge" id="sinceBadge">—</span></div>
         <div id="liveBody"></div>
       </section>
+      <section class="view" id="v-run">
+        <div class="phead"><div><h1 data-he="הרצות חיות" data-en="LIVE RUN">LIVE RUN</h1><h2 data-he="בדיקות · QUICK DASHBOARD" data-en="TEST STATIONS · QUICK DASHBOARD">TEST STATIONS · QUICK DASHBOARD</h2></div><div class="line"></div><span class="badge" id="runSince">—</span></div>
+        <div id="runBody"></div>
+      </section>
       <section class="view" id="v-reader">
-        <div class="phead"><div><h1 data-he="קורא מסך" data-en="SCREEN READER">SCREEN READER</h1><h2 data-he="קורא את מסך WB PERFORMANCE ב-QMS ומעדכן את כל המסכים" data-en="READS THE QMS WB PERFORMANCE SCREEN AND UPDATES EVERY SCREEN">READS THE QMS WB PERFORMANCE SCREEN</h2></div><div class="line"></div></div>
-        <div class="rgrid">
-          <div class="card"><div class="ctitle"><span data-he="צילום" data-en="CAPTURE">CAPTURE</span><span class="sub" id="capState">■</span></div><div class="mbody">
-            <ol class="steps" id="stepsList"></ol>
+        <div class="phead"><div><h1 data-he="קורא מסך" data-en="SCREEN READER">SCREEN READER</h1><h2 data-he="קורא את דפי QMS ומעדכן את כל המסכים" data-en="READS THE QMS PAGES AND UPDATES EVERY SCREEN">READS THE QMS PAGES</h2></div><div class="line"></div>
+          <label class="hint" style="margin:0;display:flex;gap:8px;align-items:center"><span data-he="לקרוא כל" data-en="READ EVERY">EVERY</span> <select class="ctl" id="every"><option>5</option><option selected>10</option><option>15</option><option>30</option><option>60</option></select> <span data-he="שניות" data-en="SEC">SEC</span></label></div>
+        <ol class="steps" id="stepsList"></ol>
+        <div class="rgrid2">
+          <div class="card"><div class="ctitle"><span data-he="מקור 1 · WB PERFORMANCE ← בנייה חיה" data-en="SOURCE 1 · WB PERFORMANCE → LIVE BUILD">SOURCE 1 · WB PERFORMANCE → LIVE BUILD</span><span class="sub" id="b-state">■</span></div><div class="mbody">
+            <p class="hint" data-he="לוחצים START ובוחרים את הלשונית של דף WB Performance." data-en="Press START and pick the WB Performance tab."></p>
             <div class="toolbar" style="margin-bottom:12px">
-              <button class="btn solid" id="startBtn">▶ START</button><button class="btn r" id="stopBtn">■ STOP</button>
-              <label class="hint" style="margin:0;display:flex;gap:8px;align-items:center"><span data-he="כל" data-en="EVERY">EVERY</span> <select class="ctl" id="every"><option>5</option><option selected>10</option><option>15</option><option>30</option><option>60</option></select> <span data-he="שניות" data-en="SEC">SEC</span></label>
-              <label class="btn" style="cursor:pointer"><span data-he="🖼 בדיקה עם צילום מסך" data-en="🖼 TEST WITH SCREENSHOT">🖼 TEST</span><input type="file" id="testImg" accept="image/*" hidden></label>
+              <button class="btn solid" id="b-start">▶ START</button><button class="btn r" id="b-stop">■ STOP</button>
+              <label class="btn" style="cursor:pointer"><span data-he="🖼 בדיקה עם צילום מסך" data-en="🖼 TEST WITH SCREENSHOT">🖼 TEST</span><input type="file" id="b-test" accept="image/*" hidden></label>
             </div>
-            <video id="preview" muted playsinline></video>
+            <video id="b-prev" muted playsinline></video>
+            <div class="ctitle" style="padding:0 0 8px;border:0"><span data-he="קריאה אחרונה" data-en="LAST READING">LAST READING</span><span class="sub" id="b-at">—</span></div>
+            <div class="kv" id="b-kv"><span>STATUS</span><b>—</b></div>
+            <details style="margin-top:10px"><summary class="hint" style="cursor:pointer" data-he="הטקסט הגולמי שנקרא מהמסך" data-en="RAW TEXT READ FROM THE SCREEN">RAW TEXT</summary><pre class="ocr" id="b-raw">—</pre></details>
           </div></div>
-          <div class="card"><div class="ctitle"><span data-he="קריאה אחרונה" data-en="LAST READING">LAST READING</span><span class="sub" id="readAt">—</span></div><div class="mbody">
-            <div class="kv" id="readKv"><span>STATUS</span><b>—</b></div>
-            <p class="hint" style="margin-top:14px" data-he="מספר חדש נכנס למסך רק אחרי שנקרא אותו דבר פעמיים ברצף — ככה טעות קריאה אחת לא מגיעה למסכים." data-en="A change is accepted only after it is read the same way twice in a row, so a single misread never reaches the screen."></p>
-            <details><summary class="hint" style="cursor:pointer" data-he="הטקסט הגולמי שנקרא מהמסך" data-en="RAW TEXT READ FROM THE SCREEN">RAW TEXT</summary><pre class="ocr" id="ocrTxt">—</pre></details>
+          <div class="card"><div class="ctitle"><span data-he="מקור 2 · QUICK DASHBOARD ← הרצות חיות" data-en="SOURCE 2 · QUICK DASHBOARD → LIVE RUN">SOURCE 2 · QUICK DASHBOARD → LIVE RUN</span><span class="sub" id="r-state">■</span></div><div class="mbody">
+            <p class="hint" data-he="לוחצים START ובוחרים את הלשונית של ה-Quick dashboard (תחנות 1075 · 1146 · 1459)." data-en="Press START and pick the Quick dashboard tab (stations 1075 · 1146 · 1459)."></p>
+            <div class="toolbar" style="margin-bottom:12px">
+              <button class="btn solid" id="r-start">▶ START</button><button class="btn r" id="r-stop">■ STOP</button>
+              <label class="btn" style="cursor:pointer"><span data-he="🖼 בדיקה עם צילום מסך" data-en="🖼 TEST WITH SCREENSHOT">🖼 TEST</span><input type="file" id="r-test" accept="image/*" hidden></label>
+            </div>
+            <label class="hint" style="display:flex;gap:8px;align-items:center;margin:0 0 12px"><span data-he="מק&quot;טים ידועים:" data-en="KNOWN PNs:">KNOWN PNs:</span><input class="ctl" id="r-pns" style="flex:1" placeholder="MLSA004350, …"></label>
+            <video id="r-prev" muted playsinline></video>
+            <div class="ctitle" style="padding:0 0 8px;border:0"><span data-he="קריאה אחרונה" data-en="LAST READING">LAST READING</span><span class="sub" id="r-at">—</span></div>
+            <div class="kv" id="r-kv"><span>STATUS</span><b>—</b></div>
+            <details style="margin-top:10px"><summary class="hint" style="cursor:pointer" data-he="הטקסט הגולמי שנקרא מהמסך" data-en="RAW TEXT READ FROM THE SCREEN">RAW TEXT</summary><pre class="ocr" id="r-raw">—</pre></details>
           </div></div>
         </div>
+        <p class="hint" style="margin-top:14px" data-he="מספר חדש נכנס למסך רק אחרי שנקרא אותו דבר פעמיים ברצף — ככה טעות קריאה אחת לא מגיעה למסכים." data-en="A change is accepted only after it is read the same way twice in a row, so a single misread never reaches the screen."></p>
       </section>
     </div>
   </div>
@@ -242,9 +285,9 @@ function applyLang(){document.documentElement.lang=LANG;document.documentElement
   document.querySelectorAll("[data-he]").forEach(el=>el.textContent=LANG==="he"?el.dataset.he:el.dataset.en);
   $("langBtn").textContent=LANG==="he"?"EN":"עב";
   $("stepsList").innerHTML=tr(
-    "<li>במחשב שבו פתוח QMS — להשאיר פתוח את דף <b>WB Performance</b>.</li><li>לפתוח את הדף הזה <b>בחלון נפרד</b> של Chrome.</li><li>ללחוץ <b>▶ START</b> ולבחור בחלון שנפתח את הלשונית של QMS.</li><li>להשאיר את שניהם פתוחים — הקריאה רצה לבד.</li>",
-    "<li>On the QMS computer keep the <b>WB Performance</b> page open.</li><li>Open this page in a <b>separate</b> Chrome window.</li><li>Press <b>▶ START</b> and pick the QMS tab.</li><li>Leave both open — it reads by itself.</li>");
-  if(typeof render==="function"){render(false,L);freshness()}}
+    "<li>ב-Chrome לפתוח בשתי לשוניות את דף <b>WB Performance</b> ואת ה-<b>Quick dashboard</b>.</li><li>לפתוח את הדף הזה <b>בחלון נפרד</b>.</li><li>בכל מקור ללחוץ <b>▶ START</b> ולבחור את הלשונית המתאימה.</li><li>להשאיר הכל פתוח — הקריאה רצה לבד.</li>",
+    "<li>In Chrome open the <b>WB Performance</b> page and the <b>Quick dashboard</b> in two tabs.</li><li>Open this page in a <b>separate</b> window.</li><li>In each source press <b>▶ START</b> and pick its tab.</li><li>Leave everything open — it reads by itself.</li>");
+  if(typeof render==="function"){render(false,L);renderRun();freshness()}}
 $("langBtn").onclick=()=>{LANG=LANG==="he"?"en":"he";try{localStorage.setItem("NVSW_LANG",LANG)}catch(e){}applyLang()};
 
 /* rail art */
@@ -257,15 +300,15 @@ setInterval(tick,1000);
 
 /* views */
 let view="live";
-document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest(".tab[data-v]");if(!b)return;view=b.dataset.v;document.querySelectorAll(".tab[data-v]").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+view));$("stage").classList.toggle("fit",view==="live");if(view==="live")render(true)});
-$("dispBtn").onclick=()=>{const on=!document.body.classList.contains("disp");document.body.classList.toggle("disp",on);if(on){document.querySelector('.tab[data-v=live]').click();try{document.documentElement.requestFullscreen()}catch(e){}}else{try{document.exitFullscreen()}catch(e){}}};
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest(".tab[data-v]");if(!b)return;view=b.dataset.v;document.querySelectorAll(".tab[data-v]").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+view));$("stage").classList.toggle("fit",view==="live"||view==="run");if(view==="live")render(true);if(view==="run")renderRun()});
+$("dispBtn").onclick=()=>{const on=!document.body.classList.contains("disp");document.body.classList.toggle("disp",on);if(on){if(view==="reader")document.querySelector('.tab[data-v=live]').click();try{document.documentElement.requestFullscreen()}catch(e){}}else{try{document.exitFullscreen()}catch(e){}}};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("disp"))$("dispBtn").click()});
 
 /* ================================================================== DATA (Firebase, same project and access code as the main dashboard) */
 const FB_CONFIG={apiKey:"AIzaSyDkohqmm2aFHWkqB5aVqTSCgKlsfidlF_Y",authDomain:"nvidia-sw-status.firebaseapp.com",projectId:"nvidia-sw-status",storageBucket:"nvidia-sw-status.firebasestorage.app",messagingSenderId:"351890612558",appId:"1:351890612558:web:ffeebe89bede8641663e1f"};
-const CODE_KEY="NVSW_ACCESS_CODE",LOCAL_KEY="NVSW_LIVE_LOCAL";
+const CODE_KEY="NVSW_ACCESS_CODE",LOCAL_KEY="NVSW_LIVE_LOCAL",RUN_KEY="NVSW_RUN_LOCAL";
 function localMode(){const c=$("syncChip");c.dataset.he="● מצב מקומי";c.dataset.en="● LOCAL MODE";c.textContent=tr("● מצב מקומי","● LOCAL MODE");c.title=tr("אין חיבור לאינטרנט — המסך מתעדכן ישירות מהקורא במחשב הזה","No internet — this screen updates straight from the reader on this computer")}
-let L=null,docRef=null,F=null;
+let L=null,docRef=null,F=null,RN=null,runRef=null;
 function getCode(){try{const m=/[#&]k=([\w-]+)/.exec(location.hash);if(m){localStorage.setItem(CODE_KEY,m[1]);history.replaceState(null,"",location.pathname+location.search)}return localStorage.getItem(CODE_KEY)||""}catch(e){return""}}
 const withTO=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),ms))]);
 async function loadFs(){for(const v of ["12.6.0","11.10.0","10.14.1"]){try{const a=await withTO(import(`https://www.gstatic.com/firebasejs/${v}/firebase-app.js`),6000),f=await withTO(import(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore.js`),6000);return{a,f}}catch(e){}}return null}
@@ -273,10 +316,12 @@ function codeModal(msg){$("modal").innerHTML=`<h3 style="margin:0 0 10px;color:v
   $("codeOk").onclick=()=>{const v=$("codeIn").value.trim();if(!v)return;try{localStorage.setItem(CODE_KEY,v)}catch(e){}$("mback").classList.remove("show");start(v)}}
 async function start(code){$("syncChip").textContent=tr("מתחבר…","CONNECTING…");const lib=await loadFs();if(!lib){localMode();return}
   F=lib.f;const app=lib.a.getApps().length?lib.a.getApps()[0]:lib.a.initializeApp(FB_CONFIG);let store;try{store=F.initializeFirestore(app,{localCache:F.persistentLocalCache()})}catch(e){store=F.getFirestore(app)}
-  docRef=F.doc(store,"boards",code,"live","wb");
+  docRef=F.doc(store,"boards",code,"live","wb");runRef=F.doc(store,"boards",code,"live","run");
+  F.onSnapshot(runRef,s=>{if(!s.exists())return;const d=s.data();if(RN&&RN.readAt&&d.readAt&&d.readAt<RN.readAt)return;const prev=RN;RN=d;
+    if(prev&&prev.since===d.since){const nev=(d.events||[]).filter(e=>!(prev.events||[]).some(p=>p.t===e.t&&p.st===e.st&&p.kind===e.kind));if(nev.length)alarm(nev)}if(view==="run")renderRun(prev);freshness()},()=>{});
   F.onSnapshot(docRef,s=>{$("syncChip").dataset.he="● מסונכרן";$("syncChip").dataset.en="● LIVE SYNC";$("syncChip").textContent=tr("● מסונכרן","● LIVE SYNC");if(!s.exists()){if(!L)render();return}const d=s.data();if(L&&L.readAt&&d.readAt&&d.readAt<L.readAt)return;const prev=L;L=d;render(!prev,prev)},
     err=>{if(err.code==="permission-denied"){try{localStorage.removeItem(CODE_KEY)}catch(e){}codeModal(tr("קוד הגישה לא התקבל.","That access code was not accepted."))}else localMode()})}
-(function(){try{const j=localStorage.getItem(LOCAL_KEY);if(j)L=JSON.parse(j)}catch(e){}const c=getCode();if(c)start(c);else localMode()})();
+(function(){try{const j=localStorage.getItem(LOCAL_KEY);if(j)L=JSON.parse(j);const k=localStorage.getItem(RUN_KEY);if(k)RN=JSON.parse(k)}catch(e){}const c=getCode();if(c)start(c);else localMode()})();
 
 /* ================================================================== LIVE VIEW */
 function shiftEnd(since){const h=since.getHours(),len=h===7?9:h===16?8:12;return new Date(since.getTime()+len*36e5)}
@@ -343,12 +388,14 @@ function hourChart(D,since,W,H){const Lm=28,Rm=8,T=18,B=24,ph=H-T-B;if(!since)re
   let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;for(let i=0;i<=4;i++){const y=T+ph-ph*i/4;s+=`<line x1="${Lm}" x2="${W-Rm}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,${i?0.06:.25})"/><text x="${Lm-6}" y="${y+4}" fill="#8f9a95" font-size="11" text-anchor="end">${Math.round(max*i/4)}</text>`}
   show.forEach((v,i)=>{const idx=bars.length-show.length+i,cx=Lm+gw*i+gw/2,hh=v/max*ph,cur=idx===bars.length-1;s+=`<rect class="grow" x="${cx-bw/2}" y="${T+ph-hh}" width="${bw}" height="${hh}" rx="4" fill="${cur?"#c6ff3d":"#6aa600"}" style="animation-delay:${i*60}ms"/><text x="${cx}" y="${T+ph-hh-6}" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">${v}</text><text x="${cx}" y="${H-8}" fill="${cur?"#9be000":"#8f9a95"}" font-size="10.5" text-anchor="middle">${fmtT(new Date(since.getTime()+idx*36e5))}</text>`});
   return s+"</svg>"}
-function freshness(){const at=L&&L.readAt?new Date(L.readAt):null,dot=$("rDot");if(!at){$("rFeed").textContent=tr("מחכה","WAITING");$("rAgo").textContent="—";dot.className="live-dot dead";return}
-  const s=Math.round((Date.now()-at)/1000);$("rAgo").textContent=s<60?tr(`לפני ${s} שנ'`,`${s}s ago`):s<3600?tr(`לפני ${Math.floor(s/60)} דק'`,`${Math.floor(s/60)}m ago`):tr(`לפני ${Math.floor(s/3600)} שע'`,`${Math.floor(s/3600)}h ago`);
-  if(s<120){$("rFeed").textContent=tr("● חי","● LIVE");dot.className="live-dot"}else if(s<900){$("rFeed").textContent=tr("מתעכב","DELAYED");dot.className="live-dot stale"}else{$("rFeed").textContent=tr("הקורא כבוי","READER OFF");dot.className="live-dot dead"}}
+function feed(at,ago,dot){if(!at){$(ago).textContent=tr("מחכה","waiting");$(dot).className="live-dot dead";return 1e9}const s=Math.round((Date.now()-new Date(at))/1000);
+  $(ago).textContent=s<60?tr(`לפני ${s} שנ'`,`${s}s ago`):s<3600?tr(`לפני ${Math.floor(s/60)} דק'`,`${Math.floor(s/60)}m ago`):tr(`לפני ${Math.floor(s/3600)} שע'`,`${Math.floor(s/3600)}h ago`);
+  $(dot).className=s<120?"live-dot":s<900?"live-dot stale":"live-dot dead";return s}
+function freshness(){feed(L&&L.readAt,"rAgo","rDot");feed(RN&&RN.readAt,"rAgo2","rDot2")}
 function confetti(){if(reduce)return;const c=$("confetti"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const P=Array.from({length:160},()=>({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*16,vy:-Math.random()*16-4,s:Math.random()*7+4,c:["#76b900","#9be000","#c6ff3d","#fff"][Math.floor(Math.random()*4)],r:Math.random()*6}));let n=0;
   (function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.45;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});if(++n<160)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})();toast(tr("🎉 הגענו ליעד היומי!","🎉 DAILY TARGET REACHED!"))}
 setInterval(()=>{if(view==="live"&&L)render(false,L)},60000);
+let tvT=0;setInterval(()=>{if(!document.body.classList.contains("disp")||!L||!RN)return;if(++tvT<3)return;tvT=0;document.querySelector(`.tab[data-v=${view==="live"?"run":"live"}]`).click()},10000);
 
 /* ================================================================== SCREEN READER (runs on the QMS computer) */
 const MON={JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11};
@@ -369,44 +416,190 @@ function parseQms(txt){
   const ok=out.length&&out.every(r=>r.daily>0&&r.qty>=0&&r.exp>=0&&Math.abs(Math.round(r.qty/Math.max(1,r.exp)*100)-r.pct)<=2);
   return{since,rows:out,ok}
 }
-let worker=null,stream=null,cap=null,timerW=null,busy=false,cand=null,candN=0,lastCommit="",wake=null;
+/* ---------- OCR (shared; one job at a time) ---------- */
+let worker=null,ocrQ=Promise.resolve(),wake=null;
 async function ocrWorker(){if(worker)return worker;if(!window.Tesseract){await new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
-  worker=await Tesseract.createWorker("eng");await worker.setParameters({tessedit_pageseg_mode:"11",preserve_interword_spaces:"1"});return worker}
+  worker=await Tesseract.createWorker("eng");return worker}
+function flatWords(d){const out=[],add=w=>out.push({t:w.text,x0:w.bbox.x0,y0:w.bbox.y0,x1:w.bbox.x1,y1:w.bbox.y1});
+  if(d.words&&d.words.length){d.words.forEach(add);return out}
+  (d.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>(l.words||[]).forEach(add))));return out}
+function ocr(canvas,psm,wl){const job=ocrQ.then(async()=>{const wk=await ocrWorker();await wk.setParameters({tessedit_pageseg_mode:String(psm||11),tessedit_char_whitelist:wl||"",preserve_interword_spaces:"1"});
+    const {data}=await wk.recognize(canvas,{},{text:true,blocks:true});return{text:data.text||"",words:flatWords(data)}});ocrQ=job.catch(()=>{});return job}
 function prep(src,w,h){const sc=Math.min(2.2,2600/w),c=document.createElement("canvas");c.width=Math.round(w*sc);c.height=Math.round(h*sc);const x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(src,0,0,c.width,c.height);
-  const im=x.getImageData(0,0,c.width,c.height),d=im.data;for(let i=0;i<d.length;i+=4){const g=.299*d[i]+.587*d[i+1]+.114*d[i+2],v=g<150?0:255;d[i]=d[i+1]=d[i+2]=v}x.putImageData(im,0,0);return c}
-async function readImage(src,w,h){if(busy)return;busy=true;try{const wk=await ocrWorker(),{data}=await wk.recognize(prep(src,w,h)),txt=data.text||"";$("ocrTxt").textContent=txt;const P=parseQms(txt);show(P);if(P.ok)consider(P)}catch(e){setKv([["STATUS","OCR ERROR — "+(e&&e.message||e)]])}finally{busy=false}}
-function setKv(pairs){$("readKv").innerHTML=pairs.map(([k,v])=>`<span>${esc(k)}</span><b>${esc(v)}</b>`).join("");$("readAt").textContent=fmtT(new Date())+":"+pad(new Date().getSeconds())}
-function show(P){if(!P.rows.length){setKv([["STATUS",tr("לא נמצאו מספרים — האם דף WB Performance גלוי?","NUMBERS NOT FOUND — is the WB Performance page visible?")]]);return}
-  const kv=[["STATUS",P.ok?tr("✓ נקרא תקין","✓ READ OK"):tr("⚠ לא בטוח — לא נשלח","⚠ UNSURE — ignored")]];P.rows.forEach(r=>kv.push([`${r.station} @ ${r.pn}`,`${r.qty} / ${r.exp} (${r.pct}%) · daily ${r.daily}`]));kv.push([tr("משמרת מ-","SHIFT SINCE"),P.since?fmtT(new Date(P.since)):"—"]);setKv(kv)}
+  const im=x.getImageData(0,0,c.width,c.height),d=im.data;for(let i=0;i<d.length;i+=4){const g=.299*d[i]+.587*d[i+1]+.114*d[i+2],v=g<150?0:255;d[i]=d[i+1]=d[i+2]=v}x.putImageData(im,0,0);c.sc=sc;return c}
+/* crop part of a canvas, enlarge, optional rotation, black/white */
+function cropBW(src,x,y,w,h,scale,thr,deg){const k=scale,c=document.createElement("canvas"),pad=30,r=(deg||0)*Math.PI/180,cw=w*k,ch=h*k;
+  const bw=Math.ceil(Math.abs(cw*Math.cos(r))+Math.abs(ch*Math.sin(r)))+pad*2,bh=Math.ceil(Math.abs(cw*Math.sin(r))+Math.abs(ch*Math.cos(r)))+pad*2;
+  c.width=bw;c.height=bh;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,bw,bh);g.imageSmoothingQuality="high";g.translate(bw/2,bh/2);g.rotate(r);g.drawImage(src,x,y,w,h,-cw/2,-ch/2,cw,ch);
+  const im=g.getImageData(0,0,bw,bh),d=im.data;let hs=0;for(let i=0;i<d.length;i+=4){const v=(.299*d[i]+.587*d[i+1]+.114*d[i+2])<thr?0:255;d[i]=d[i+1]=d[i+2]=v;if(!v)hs=(hs*31+i)|0}g.putImageData(im,0,0);c.hash=hs+":"+bw+"x"+bh;return c}
+const ocrCache=new Map();
+async function ocrCached(c,psm,wl){const k=c.hash+"|"+psm+"|"+(wl||"");if(ocrCache.has(k))return ocrCache.get(k);const r=await ocr(c,psm,wl);if(ocrCache.size>200)ocrCache.clear();ocrCache.set(k,r);return r}
+
+/* ---------- capture sources (one per QMS page) ---------- */
+const SRC={};
+function makeSource(k,read){const S={k,stream:null,cap:null,timer:null,busy:false,cand:null,candN:0,lastCommit:""},el=id=>$(k+"-"+id);
+  S.kv=pairs=>{el("kv").innerHTML=pairs.map(([a,b])=>`<span>${esc(a)}</span><b>${esc(b)}</b>`).join("");el("at").textContent=fmtT(new Date())+":"+pad(new Date().getSeconds())};
+  S.stop=()=>{if(S.timer){S.timer.terminate();S.timer=null}if(S.stream){S.stream.getTracks().forEach(t=>t.stop());S.stream=null}S.cap=null;el("state").textContent=tr("■ עצור","■ STOPPED");el("state").style.color="";
+    if(!Object.values(SRC).some(x=>x.stream)){try{wake&&wake.release()}catch(e){}wake=null}};
+  S.grab=async()=>{if(!S.stream||S.busy)return;S.busy=true;try{const bmp=S.cap?await S.cap.grabFrame():await createImageBitmap(el("prev"));await read(S,bmp,bmp.width,bmp.height,false)}catch(e){}finally{S.busy=false}};
+  S.start=async()=>{if(S.stream)S.stop();try{S.stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:1},audio:false,preferCurrentTab:false,selfBrowserSurface:"exclude"})}catch(e){toast(tr("שיתוף המסך לא אושר","SCREEN SHARE WAS NOT ALLOWED"));return}
+    const v=el("prev");v.srcObject=S.stream;await v.play().catch(()=>{});const track=S.stream.getVideoTracks()[0];S.cap=("ImageCapture" in window)?new ImageCapture(track):null;track.addEventListener("ended",S.stop);
+    el("state").textContent=tr("● רץ","● RUNNING");el("state").style.color="var(--nv2)";
+    try{if(!wake)wake=await navigator.wakeLock.request("screen")}catch(e){}
+    ocrWorker().catch(()=>toast(tr("לא הצלחתי לטעון זיהוי טקסט","COULD NOT LOAD TEXT RECOGNITION")));
+    const sec=+$("every").value||10,blob=new Blob([`setInterval(()=>postMessage(1),${sec*1000})`],{type:"text/javascript"});S.timer=new Worker(URL.createObjectURL(blob));S.timer.onmessage=S.grab;setTimeout(S.grab,1500)};
+  el("start").onclick=S.start;el("stop").onclick=S.stop;
+  el("test").onchange=async()=>{const f=el("test").files[0];if(!f)return;const bmp=await createImageBitmap(f);S.kv([["STATUS",tr("קורא תמונת בדיקה…","READING TEST IMAGE…")]]);
+    while(S.busy)await new Promise(r=>setTimeout(r,200));S.busy=true;try{await read(S,bmp,bmp.width,bmp.height,true)}finally{S.busy=false}el("test").value=""};
+  SRC[k]=S;return S}
+$("every").onchange=()=>{if(Object.values(SRC).some(s=>s.stream)){Object.values(SRC).forEach(s=>s.stop());toast(tr("לחץ START שוב כדי להחיל","PRESS START AGAIN TO APPLY"))}};
+
+/* ---------- source 1: WB Performance → LIVE BUILD ---------- */
+async function readBuild(S,src,w,h,test){try{const r=await ocr(prep(src,w,h),11),txt=r.text;$("b-raw").textContent=txt;const P=parseQms(txt);showBuild(S,P);if(P.ok&&!test)await considerBuild(S,P)}catch(e){S.kv([["STATUS","OCR ERROR — "+(e&&e.message||e)]])}}
+function showBuild(S,P){if(!P.rows.length){S.kv([["STATUS",tr("לא נמצאו מספרים — האם דף WB Performance גלוי?","NUMBERS NOT FOUND — is the WB Performance page visible?")]]);return}
+  const kv=[["STATUS",P.ok?tr("✓ נקרא תקין","✓ READ OK"):tr("⚠ לא בטוח — לא נשלח","⚠ UNSURE — ignored")]];P.rows.forEach(r=>kv.push([`${r.station} @ ${r.pn}`,`${r.qty} / ${r.exp} (${r.pct}%) · daily ${r.daily}`]));kv.push([tr("משמרת מ-","SHIFT SINCE"),P.since?fmtT(new Date(P.since)):"—"]);S.kv(kv)}
 function near(a,b){a=String(a);b=String(b);if(a===b)return true;if(Math.abs(a.length-b.length)>1)return false;let d=0;for(let i=0,j=0;i<a.length||j<b.length;){if(a[i]===b[j]){i++;j++;continue}if(++d>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return true}
-async function consider(P){const key=JSON.stringify([P.since,P.rows.map(r=>[r.qty,r.exp,r.daily])]);
-  // keep a stable part-number label when OCR flips one character (8/S, 0/O …)
+async function considerBuild(S,P){const key=JSON.stringify([P.since,P.rows.map(r=>[r.qty,r.exp,r.daily])]);
   ((L&&L.rows)||[]).forEach((o,i)=>{const r=P.rows[i];if(r&&o.pn&&near(o.pn,r.pn))r.pn=o.pn});
-  if(key===cand)candN++;else{cand=key;candN=1}
-  if(candN<2)return; // accept only after two identical readings
-    const nowMs=Date.now(),cur=L||{},sameShift=cur.since===P.since,hist=sameShift?(cur.hist||[]).slice():[],qty=P.rows.reduce((a,r)=>a+r.qty,0),prevQ=sameShift?(cur.rows||[]).reduce((a,r)=>a+r.qty,0):-1;
-  if(sameShift&&qty<prevQ&&candN<4)return; // a drop inside the same shift needs extra confirmation
+  if(key===S.cand)S.candN++;else{S.cand=key;S.candN=1}
+  if(S.candN<2)return; // accept only after two identical readings
+  const nowMs=Date.now(),cur=L||{},sameShift=cur.since===P.since,hist=sameShift?(cur.hist||[]).slice():[],qty=P.rows.reduce((a,r)=>a+r.qty,0),prevQ=sameShift?(cur.rows||[]).reduce((a,r)=>a+r.qty,0):-1;
+  if(sameShift&&qty<prevQ&&S.candN<4)return;
   if(qty!==prevQ||!hist.length||nowMs-hist[hist.length-1].t>6e5)hist.push({t:nowMs,q:qty});
-  const changed=key!==lastCommit;
-  if(!changed&&cur.readAt&&nowMs-new Date(cur.readAt)<45000)return; // heartbeat every ~45s when nothing changed
+  if(key===S.lastCommit&&cur.readAt&&nowMs-new Date(cur.readAt)<45000)return;
   const nd={since:P.since,rows:P.rows,hist:hist.slice(-400),readAt:new Date(nowMs).toISOString()};
-  const prevL=L;L=nd;lastCommit=key;try{localStorage.setItem(LOCAL_KEY,JSON.stringify(nd))}catch(e){}
+  const prevL=L;L=nd;S.lastCommit=key;try{localStorage.setItem(LOCAL_KEY,JSON.stringify(nd))}catch(e){}
   if(view==="live")render(false,prevL);freshness();
   if(docRef&&F){try{await F.setDoc(docRef,nd)}catch(e){}}}
-async function startCap(){try{stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:1},audio:false,preferCurrentTab:false,selfBrowserSurface:"exclude"})}catch(e){toast("SCREEN SHARE WAS NOT ALLOWED");return}
-  const v=$("preview");v.srcObject=stream;await v.play().catch(()=>{});const track=stream.getVideoTracks()[0];cap=("ImageCapture" in window)?new ImageCapture(track):null;
-  track.addEventListener("ended",stopCap);$("capState").textContent=tr("● רץ","● RUNNING");$("capState").style.color="var(--nv2)";
-  try{wake=await navigator.wakeLock.request("screen")}catch(e){}
-  ocrWorker().catch(()=>toast("COULD NOT LOAD TEXT RECOGNITION"));
-  // timer in a worker so Chrome does not slow it down when this tab is in the background
-  const sec=+$("every").value||10,blob=new Blob([`setInterval(()=>postMessage(1),${sec*1000})`],{type:"text/javascript"});timerW=new Worker(URL.createObjectURL(blob));timerW.onmessage=grab;setTimeout(grab,1500)}
-async function grab(){if(!stream)return;try{let bmp;if(cap){bmp=await cap.grabFrame()}else{const v=$("preview");bmp=await createImageBitmap(v)}await readImage(bmp,bmp.width,bmp.height)}catch(e){}}
-function stopCap(){if(timerW){timerW.terminate();timerW=null}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}cap=null;$("capState").textContent=tr("■ עצור","■ STOPPED");$("capState").style.color="";try{wake&&wake.release()}catch(e){}}
-$("startBtn").onclick=startCap;$("stopBtn").onclick=stopCap;
-$("every").onchange=()=>{if(stream){stopCap();toast("PRESS START AGAIN TO APPLY")}};
-$("testImg").onchange=async()=>{const f=$("testImg").files[0];if(!f)return;const bmp=await createImageBitmap(f);cand=null;candN=0;setKv([["STATUS","READING TEST IMAGE…"]]);await readImage(bmp,bmp.width,bmp.height);$("testImg").value=""};
+
+/* ---------- source 2: Quick Dashboard → LIVE RUN ---------- */
+function hsv(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,mx?d/mx:0,mx/255]}
+function bucket(r,g,b){const[h,s,v]=hsv(r,g,b);if(s<.55||v<.45)return 0;if(h>=60&&h<=110)return 1;if(h>=34&&h<58)return 3;if(h>=6&&h<34)return 2;return 0} // 1 pass · 2 failed not NFF · 3 NFF
+function lev(a,b){a=String(a);b=String(b);const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function knownPNs(){try{return(localStorage.getItem("NVSW_RUN_PNS")||"MLSA004350").split(/[\s,;]+/).map(s=>s.trim().toUpperCase()).filter(Boolean)}catch(e){return["MLSA004350"]}}
+function cleanPN(raw){const lines=String(raw).split(/\n/).map(s=>s.trim()).filter(Boolean);if(!lines.length)return{pn:"",desc:""};
+  const first=lines[0].toUpperCase().replace(/[^A-Z0-9 ]/g,""),joined=first.replace(/\s+/g,"");
+  let pn=joined.length>=6?joined.slice(0,4)+joined.slice(4).replace(/[OQDGU]/g,"0").replace(/[IL|]/g,"1").replace(/S/g,"5").replace(/B/g,"8").replace(/Z/g,"2"):"";
+  let best=null,bd=99;knownPNs().forEach(k=>{const d=lev(k,pn.slice(0,k.length+1));if(d<bd){bd=d;best=k}});if(best&&bd<=4)pn=best;else if(!/^[A-Z]{2,5}\d{4,8}$/.test(pn))pn="";
+  const desc=(lines.slice(1).join(" ")||"").toUpperCase().replace(/[^A-Z0-9 \-]/g,"").replace(/\s+/g," ").trim();return{pn,desc}}
+function defaultSince(){const d=new Date(),h=d.getHours(),s=new Date(d);s.setMinutes(0,0,0);if(h>=7&&h<19)s.setHours(7);else{if(h<7)s.setDate(s.getDate()-1);s.setHours(19)}return s.toISOString()}
+async function parseRun(full,W,H,words,text){
+  const px=full.getContext("2d").getImageData(0,0,W,H).data,M=new Uint8Array(W*H);for(let i=0,j=0;i<M.length;i++,j+=4)M[i]=bucket(px[j],px[j+1],px[j+2]);
+  const lum=(x,y)=>{const j=(y*W+x)*4;return .299*px[j]+.587*px[j+1]+.114*px[j+2]};
+  const notes=[];
+  // since (header): "Quick dashboard from 2026-12-06 19:00"
+  let since=null;const hm=/from\s+(\d{4})-(\d{2})-(\d{2})\s+(\d{1,2})[:.](\d{2})/i.exec(text);if(hm)since=new Date(+hm[1],+hm[2]-1,+hm[3],+hm[4],+hm[5]).toISOString();
+  if(!since){const q=words.find(w=>/^quick$/i.test(w.t));if(q){const c=cropBW(full,Math.max(0,Math.round(q.x0-4)),Math.max(0,Math.round(q.y0-5)),Math.min(W-Math.round(q.x0-4),Math.round((q.y1-q.y0)*40)),Math.round(q.y1-q.y0+10),3,140);const r=await ocrCached(c,7);const m=/from\s+(\d{4})-(\d{2})-(\d{2})\s+(\d{1,2})[:.](\d{2})/i.exec(r.text);if(m)since=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]).toISOString()}}
+  // station titles
+  const T=[];words.forEach(w=>{if(!/^stat/i.test(w.t))return;const cy=(w.y0+w.y1)/2,hh=w.y1-w.y0;
+    const row=words.filter(q=>q!==w&&q.x0>w.x1-2&&q.x0-w.x1<hh*26&&Math.abs((q.y0+q.y1)/2-cy)<hh*.6).sort((a,b)=>a.x0-b.x0);if(!row.length)return;const m=/(\d{3,5})/.exec(row[0].t);if(!m)return;
+    const name=row.slice(1).map(q=>q.t).filter(t=>!/^[-–—_.:]+$/.test(t)).join(" ").replace(/^[}\]|)!1lI]-/,"J-").replace(/[^A-Za-z0-9 \-]/g,"").trim().toUpperCase();
+    T.push({st:m[1],name,x:w.x0,y0:Math.min(w.y0,row[0].y0),y1:Math.max(w.y1,row[0].y1)})});
+  const best={};T.forEach(t=>{if(!best[t.st]||t.x<best[t.st].x)best[t.st]=t});const TT=Object.values(best).sort((a,b)=>a.y0-b.y0);
+  if(!TT.length)return{ok:false,stations:[],since,notes:[tr("לא נמצאו כותרות תחנה","no station titles found")]};
+  const stations=[];let ok=true;
+  for(let i=0;i<TT.length;i++){const t=TT[i],y0=Math.round(t.y1+3),y1=Math.round(i+1<TT.length?TT[i+1].y0-3:H-1),st={st:t.st,name:t.name,rows:[]};stations.push(st);
+    const cnt=new Uint16Array(W);for(let y=y0;y<=y1;y++){const o=y*W;for(let x=0;x<W;x++)if(M[o+x])cnt[x]++}
+    const bars=[];for(let x=0;x<W;){if(cnt[x]>=6){let e=x;while(e+1<W&&cnt[e+1]>=6)e++;if(e-x+1>=14)bars.push({x0:x,x1:e});x=e+1}else x++}
+    const med=a=>{const s=a.slice().sort((p,q)=>p-q);return(s[1]+s[2])/2};
+    const good=[];for(const b of bars){const bw=b.x1-b.x0+1,xs=[.1,.18,.82,.9].map(f=>Math.round(b.x0+f*bw));
+      const ms=xs.map(x=>{const h=[0,0,0,0],top=[1e9,1e9,1e9,1e9],bot=[-1,-1,-1,-1];for(let y=y0;y<=y1;y++){const c=M[y*W+x];if(c){h[c]++;if(y<top[c])top[c]=y;if(y>bot[c])bot[c]=y}}return{h,top,bot}});
+      b.G=med(ms.map(m=>m.h[1]));b.F=med(ms.map(m=>m.h[2]));b.N=med(ms.map(m=>m.h[3]));if(b.G+b.F+b.N<8)continue;
+      b.gTop=b.G?med(ms.map(m=>m.top[1])):null;b.bottom=med(ms.map(m=>Math.max(m.bot[1],m.bot[2],m.bot[3])));good.push(b)}
+    if(!good.length)continue;
+    // y axis: find where the plot starts (the gridline at the bar bottom), then read the axis numbers left of it
+    const b0=good[0];let plotLeft=-1,bestRun=0;
+    for(let yy=Math.round(b0.bottom)-2;yy<=Math.round(b0.bottom)+3;yy++){if(yy<0||yy>=H)continue;let x=b0.x0-3,run=0;while(x>0){const l=lum(x,yy);if(l<120||l>249)break;run++;x--}if(run>bestRun){bestRun=run;plotLeft=x+1}}
+    if(bestRun<40){ok=false;notes.push(t.st+": "+tr("לא נמצא ציר","axis not found"));continue}
+    const yA=y0,yB=Math.min(H-1,Math.round(b0.bottom)+14);let xr=-1,xl=-1,gap=0;
+    for(let x=plotLeft-3;x>=Math.max(0,plotLeft-90);x--){let dark=false;for(let y=yA;y<=yB;y++)if(lum(x,y)<170){dark=true;break}
+      if(dark){if(xr<0)xr=x;xl=x;gap=0}else if(xr>=0&&++gap>=3)break}
+    if(xr<0){ok=false;notes.push(t.st+": "+tr("לא נמצאו מספרי ציר","no axis numbers"));continue}
+    const cl=[];let rs=-1;for(let y=yA;y<=yB+1;y++){let dark=false;if(y<=yB)for(let x=xl;x<=xr;x++)if(lum(x,y)<170){dark=true;break}
+      if(dark&&rs<0)rs=y;if(!dark&&rs>=0){if(y-rs>=4)cl.push((rs+y-1)/2);rs=-1}}
+    const ax=await ocrCached(cropBW(full,Math.max(0,xl-2),yA,xr-xl+5,yB-yA+1,5,170),6,"0123456789.");
+    const nums=(ax.text.match(/\d+(?:\.\d+)?/g)||[]).map(Number);
+    if(nums.length<2||cl.length<2){ok=false;notes.push(t.st+": "+tr("ציר לא נקרא","axis unreadable"));continue}
+    const vF=nums[0],vL=nums[nums.length-1],cF=cl[0],cL=cl[cl.length-1],ppu=(cL-cF)/(vF-vL);
+    if(!(ppu>0)||!isFinite(ppu)){ok=false;notes.push(t.st+": "+tr("ציר לא תקין","bad axis"));continue}
+    const val=y=>vF-(y-.5-cF)/ppu;
+    for(const b of good){
+      const pass=b.G?Math.max(0,Math.round(val(b.gTop))):0,fail=Math.round(b.F/ppu),nff=Math.round(b.N/ppu);
+      const off=[b.F/ppu-fail,b.N/ppu-nff].map(Math.abs);if(off.some(v=>v>.42)){ok=false;notes.push(t.st+": "+tr("גובה פס לא חד","unclear bar height"))}
+      const pc=words.filter(w=>{const cx=(w.x0+w.x1)/2,cy=(w.y0+w.y1)/2;return cx>=b.x0-10&&cx<=b.x1+10&&cy>=y0&&cy<=b.bottom+4&&/\d{1,3}[.,]\d{1,2}\s*%?$/.test(w.t)&&/%/.test(w.t)}).map(w=>parseFloat(w.t.replace(",",".")));
+      let fpy=pc.length?Math.min(...pc):null,fpyN=pc.length?Math.max(...pc):null;
+      if(fpy==null&&pass+fail>0){fpy=Math.round(pass/(pass+fail)*1000)/10;fpyN=Math.min(100,Math.round((pass+nff)/(pass+fail)*1000)/10)}
+      const cx=Math.round((b.x0+b.x1)/2),lw=Math.round(Math.min(140,Math.max(100,(b.x1-b.x0)*.45))),ly=Math.min(H-2,Math.round(b.bottom)+3),lh=Math.min(Math.round(lw*.6),76,H-ly-1);
+      let pn="",desc="";if(lh>20){const r=await ocrCached(cropBW(full,Math.max(0,cx-lw/2),ly,lw,lh,4,200,55),6);({pn,desc}=cleanPN(r.text))}
+      st.rows.push({pn,desc,pass,fail,nff,fpy,fpyN})}
+  }
+  return{ok:ok&&stations.length>0,stations,since,notes}}
+async function readRun(S,src,w,h,test){try{
+    const full=document.createElement("canvas");full.width=w;full.height=h;full.getContext("2d").drawImage(src,0,0);
+    const pc=prep(src,w,h),r=await ocr(pc,11),sc=pc.sc,words=r.words.map(q=>({t:q.t,x0:q.x0/sc,y0:q.y0/sc,x1:q.x1/sc,y1:q.y1/sc}));
+    $("r-raw").textContent=r.text;const P=await parseRun(full,w,h,words,r.text);showRun(S,P);if(P.ok&&!test)await considerRun(S,P)}
+  catch(e){S.kv([["STATUS","ERROR — "+(e&&e.message||e)]])}}
+function showRun(S,P){if(!P.stations.length){S.kv([["STATUS",tr("לא נמצאו תחנות — האם דף Quick dashboard גלוי?","NO STATIONS FOUND — is the Quick dashboard visible?")]]);return}
+  const kv=[["STATUS",P.ok?tr("✓ נקרא תקין","✓ READ OK"):tr("⚠ לא בטוח — לא נשלח","⚠ UNSURE — ignored")+(P.notes.length?" · "+P.notes.join(" · "):"")]];
+  P.stations.forEach(s=>{if(!s.rows.length)kv.push([`${s.st} ${s.name}`,tr("אין נתונים","no data")]);s.rows.forEach(r=>kv.push([`${s.st} ${s.name}${r.pn?" · "+r.pn:""}`,tr(`עברו ${r.pass} · נפלו ${r.fail} · NFF ${r.nff} · FPY ${r.fpy??"—"}%`,`pass ${r.pass} · fail ${r.fail} · NFF ${r.nff} · FPY ${r.fpy??"—"}%`)]))});
+  kv.push([tr("משמרת מ-","SHIFT SINCE"),P.since?fmtT(new Date(P.since)):"—"]);S.kv(kv)}
+async function considerRun(S,P){const since=P.since||(RN&&RN.since&&Date.now()-new Date(RN.since)<13*36e5?RN.since:defaultSince());
+  // keep stable labels when OCR wobbles on the slanted part-number text
+  const prevSt={};((RN&&RN.stations)||[]).forEach(s=>prevSt[s.st]=s);
+  P.stations.forEach(s=>{const o=prevSt[s.st];if(!s.name&&o)s.name=o.name;s.rows.forEach((r,i)=>{const q=o&&o.rows[i];if(!q)return;if(!r.pn||(q.pn&&lev(q.pn,r.pn)<=3))r.pn=q.pn||r.pn;if(!r.desc||(q.desc&&lev(q.desc,r.desc)<=3))r.desc=q.desc||r.desc})});
+  const key=JSON.stringify([since,P.stations.map(s=>[s.st,s.rows.map(r=>[r.pass,r.fail,r.nff,r.fpy,r.fpyN])])]);
+  if(key===S.cand)S.candN++;else{S.cand=key;S.candN=1}
+  if(S.candN<2)return;
+  const nowMs=Date.now(),cur=RN||{},same=cur.since===since;
+  if(key===S.lastCommit&&cur.readAt&&nowMs-new Date(cur.readAt)<45000)return;
+  const ev=[];if(same)P.stations.forEach(s=>{const o=(cur.stations||[]).find(x=>x.st===s.st);const sum=(st,k)=>st?st.rows.reduce((a,r)=>a+r[k],0):0;
+    const df=sum(s,"fail")-sum(o,"fail"),dn=sum(s,"nff")-sum(o,"nff");if(df>0)ev.push({t:nowMs,st:s.st,name:s.name,kind:"fail",n:df});if(dn>0)ev.push({t:nowMs,st:s.st,name:s.name,kind:"nff",n:dn})});
+  const nd={since,stations:P.stations,events:(same?(cur.events||[]):[]).concat(ev).slice(-40),readAt:new Date(nowMs).toISOString()};
+  const prev=RN;RN=nd;S.lastCommit=key;try{localStorage.setItem(RUN_KEY,JSON.stringify(nd))}catch(e){}
+  if(view==="run")renderRun(prev);freshness();if(ev.length)alarm(ev);
+  if(runRef&&F){try{await F.setDoc(runRef,nd)}catch(e){}}}
+
+makeSource("b",readBuild);makeSource("r",readRun);
+$("r-pns").value=knownPNs().join(", ");$("r-pns").onchange=()=>{try{localStorage.setItem("NVSW_RUN_PNS",$("r-pns").value)}catch(e){}};
+
+/* ================================================================== LIVE RUN VIEW */
+function stTot(s){const r=s.rows||[],o=r.reduce((a,x)=>({pass:a.pass+x.pass,fail:a.fail+x.fail,nff:a.nff+x.nff}),{pass:0,fail:0,nff:0});
+  if(r.length===1){o.fpy=r[0].fpy;o.fpyN=r[0].fpyN}else{const den=o.pass+o.fail;o.fpy=den?Math.round(o.pass/den*1000)/10:null;o.fpyN=den?Math.min(100,Math.round((o.pass+o.nff)/den*1000)/10):null}return o}
+const fpyCol=v=>v==null?"#9aa49f":v>=95?"#9be000":v>=90?"#ffb020":"#ff5c5c";
+let alarmSt={};
+function renderRun(prev){const D=RN,box=$("runBody");
+  if(!D||!(D.stations||[]).length){box.innerHTML=`<div class="card" style="grid-row:1/-1"><div class="empty"><div style="font-size:44px">🧪</div><b style="color:var(--nv);font-size:18px">${tr("מחכה לקריאה הראשונה מה-Quick dashboard","Waiting for the first Quick dashboard reading")}</b><br>${tr("במחשב של QMS: לשונית <b>📷 קורא מסך</b> ← מקור 2 ← <b>START</b> ← לבחור את דף ה-Quick dashboard.","On the QMS computer open <b>SCREEN READER</b> → source 2 → <b>START</b> and pick the Quick dashboard tab.")}</div></div>`;$("runSince").textContent="—";return}
+  const since=D.since?new Date(D.since):null;$("runSince").textContent=since?tr(`מ-${fmtT(since)}`,`SINCE ${fmtT(since)}`):"—";
+  const R=54,C=2*Math.PI*R,now=Date.now();
+  const cards=D.stations.map(s=>{const o=stTot(s),tested=o.pass+o.fail,p=o.fpy==null?0:Math.min(1,o.fpy/100),col=fpyCol(o.fpy),bad=o.fail>0,hot=alarmSt[s.st]&&now-alarmSt[s.st]<20000;
+    const tot=Math.max(1,o.pass+o.fail+o.nff);
+    return `<div class="card stc${bad?" bad":""}${hot?" alarm":""}">
+      <div class="sth"><div><div class="stno">${esc(s.st)}</div><div class="stnm">${esc(s.name||"")}</div></div>
+        <span class="pill ${bad?"r":o.nff?"a":"g"}">${bad?tr("⚠️ יש נפילות","⚠️ FAILURES"):o.nff?tr("🔁 יש NFF","🔁 NFF"):tested?tr("✅ הכל עבר","✅ ALL PASS"):tr("אין בדיקות","NO TESTS")}</span></div>
+      <div class="stmid"><div class="ring"><svg viewBox="0 0 130 130"><circle cx="65" cy="65" r="${R}" stroke="#1a241f" stroke-width="12" fill="none"/><circle cx="65" cy="65" r="${R}" stroke="${col}" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C*(1-p)}" style="transition:stroke-dashoffset 1.4s var(--ease);filter:drop-shadow(0 0 6px ${col}88)"/></svg>
+          <div class="rc"><b style="color:${col}">${o.fpy==null?"—":Math.round(o.fpy)+"%"}</b><span>FPY</span></div></div>
+        <div class="cnts"><div class="cn g"><div class="v">${o.pass}</div><div class="t">${tr("עברו","PASSED")}</div></div><div class="cn r${o.fail?" on":""}"><div class="v">${o.fail}</div><div class="t">${tr("נפלו","FAILED")}</div></div><div class="cn a${o.nff?" on":""}"><div class="v">${o.nff}</div><div class="t">NFF</div></div></div></div>
+      <div class="sbar"><i style="width:${o.pass/tot*100}%;background:#8fd400"></i><i style="width:${o.fail/tot*100}%;background:#ff6a2a"></i><i style="width:${o.nff/tot*100}%;background:#ffb020"></i></div>
+      <div class="stf"><span>${tr(`FPY+NFF: <b>${o.fpyN==null?"—":o.fpyN+"%"}</b>`,`FPY+NFF: <b>${o.fpyN==null?"—":o.fpyN+"%"}</b>`)}</span><span>${(s.rows||[]).length===1?esc((s.rows[0].pn||"")+(s.rows[0].desc?" · "+s.rows[0].desc:"")):tr(`${(s.rows||[]).length} מק"טים`,`${(s.rows||[]).length} PNs`)}</span></div>
+      ${(s.rows||[]).length>1?`<div class="pnl">${s.rows.map(r=>`<div><span>${esc(r.pn||r.desc||"—")}</span><span><b class="tg">${r.pass}</b> · <b class="tr">${r.fail}</b> · <b class="ta">${r.nff}</b></span></div>`).join("")}</div>`:""}
+    </div>`}).join("");
+  const evs=(D.events||[]).slice(-8).reverse();
+  box.innerHTML=`<div class="rn-top" style="grid-template-columns:repeat(${D.stations.length},minmax(0,1fr))">${cards}</div>
+    <div class="rn-bot"><div class="card"><div class="ctitle">${tr("יומן נפילות במשמרת","SHIFT FAILURE LOG")}<span class="sub">${tr("חדש למעלה","newest first")}</span></div><div class="evl">${evs.length?evs.map(e=>`<div class="ev ${e.kind}"><b>${fmtT(new Date(e.t))}</b><span>${esc(e.st)} ${esc(e.name||"")}</span><span>${e.kind==="fail"?tr(`נפילה חדשה (+${e.n})`,`new failure (+${e.n})`):tr(`NFF חדש (+${e.n})`,`new NFF (+${e.n})`)}</span></div>`).join(""):`<div class="hint" style="padding:14px 4px">${tr("אין נפילות חדשות מאז שהקורא התחיל 👍","No new failures since the reader started 👍")}</div>`}</div></div>
+    <div class="card"><div class="ctitle">${tr("מה זה אומר?","WHAT IT MEANS")}</div><div class="mbody leg">
+      <div><i style="background:#8fd400"></i><b>${tr("עברו","Passed")}</b> — ${tr("עברו את הבדיקה","passed the test")}</div>
+      <div><i style="background:#ff6a2a"></i><b>${tr("נפלו","Failed")}</b> — ${tr("נכשלו ולא שוחררו (Failed not NFF)","failed and not cleared (Failed not NFF)")}</div>
+      <div><i style="background:#ffb020"></i><b>NFF</b> — ${tr("נכשלו, הנפילה נמחקה, הורצו שוב ועברו","failed, fail cleared, re-run and passed")}</div>
+      <div><i style="background:#9be000;border-radius:50%"></i><b>FPY</b> — ${tr("אחוז שעברו בפעם הראשונה · ירוק 95%+ · כתום 90–95% · אדום מתחת ל-90%","first-pass yield · green 95%+ · amber 90–95% · red under 90%")}</div>
+    </div></div></div>`;
+  requestAnimationFrame(()=>setTimeout(()=>box.querySelectorAll("[data-off]").forEach(c=>c.style.strokeDashoffset=c.dataset.off),60));
+}
+function alarm(ev){ev.forEach(e=>{if(e.kind==="fail")alarmSt[e.st]=Date.now()});const f=ev.find(e=>e.kind==="fail")||ev[0];
+  toast(f.kind==="fail"?tr(`⚠️ נפילה חדשה בתחנה ${f.st} ${f.name||""}`,`⚠️ New failure at ${f.st} ${f.name||""}`):tr(`🔁 NFF חדש בתחנה ${f.st}`,`🔁 New NFF at ${f.st}`));
+  if(view==="run")renderRun();setTimeout(()=>{if(view==="run")renderRun()},20500)}
+
 applyLang();
-window.__parseQms=parseQms;window.__consider=consider;
+window.__parseQms=parseQms;window.__parseRun=parseRun;window.__considerRun=P=>considerRun(SRC.r,P);window.__readRun=(bmp,test)=>readRun(SRC.r,bmp,bmp.width,bmp.height,test);
 })();
 </script>
 </body>
