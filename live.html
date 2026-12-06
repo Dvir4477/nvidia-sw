@@ -106,9 +106,55 @@ pre.ocr{white-space:pre-wrap;background:#030504;border:1px solid var(--line2);bo
 .modal{width:min(520px,94vw);border:1px solid var(--nv-line);border-radius:14px;background:#0c1310;padding:20px}
 .disp .editonly{display:none!important}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
-@media (max-width:1250px){.hero,.charts,.rgrid{grid-template-columns:1fr}.gauge{width:240px;height:240px}.gauge .q{font-size:72px}}
+/* ---- live layout: fits one screen on desktop/TV, stacks on phone ---- */
+.stage.fit{overflow:hidden;display:flex;flex-direction:column}
+.stage.fit #v-live.on{flex:1;min-height:0;display:flex;flex-direction:column}
+.stage.fit .phead{margin-bottom:12px}
+#liveBody{display:grid;gap:14px}
+.stage.fit #liveBody{flex:1;min-height:0;grid-template-rows:minmax(0,1.2fr) minmax(0,1fr)}
+.lv-top,.lv-bot{grid-template-rows:minmax(0,1fr)}
+.noanim *{animation:none!important}
+.lv-top{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:14px;min-height:0}
+.lv-bot{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;min-height:0}
+.hero2{display:flex;flex-direction:column;padding:14px 18px 12px;min-height:0}
+.hero2 .cap{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;letter-spacing:1.2px;color:var(--muted);font-weight:800}
+.hero2 .cap b{color:var(--text);font-size:14px;letter-spacing:.5px}
+.gwrap{flex:1;min-height:0;position:relative;container-type:size;display:grid;place-items:center;margin:8px 0}
+.gauge{width:min(100cqw,100cqh);height:min(100cqw,100cqh);position:relative;container-type:size}
+.gauge .q{font-size:30cqw}.gauge .of{font-size:6.2cqw;margin-top:2cqw}.gauge .pc{font-size:8.5cqw;margin-top:1cqw}
+.legend{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;font-size:12px;color:#c3ccc7}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;vertical-align:-1px}
+.verdict{display:flex;flex-direction:column;padding:16px 20px;gap:12px;min-height:0}
+.vhead{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;border:1px solid}
+.vhead.good{border-color:rgba(155,224,0,.5);background:rgba(118,185,0,.1)}.vhead.bad{border-color:rgba(255,92,92,.5);background:rgba(255,92,92,.08)}
+.vhead .ic{font-size:clamp(28px,4.2vh,44px);line-height:1}
+.vhead .h{font-size:clamp(22px,3.6vh,38px);font-weight:900;line-height:1.1}.vhead.good .h{color:var(--nv2)}.vhead.bad .h{color:var(--red)}
+.vhead .s{font-size:clamp(12.5px,1.6vh,15px);color:#d5ddd8;margin-top:4px;line-height:1.4}
+.fore{font-size:clamp(13px,1.7vh,16px);color:#d5ddd8;line-height:1.45;padding:0 4px}.fore b{font-size:1.15em}
+.tiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px}
+.tile{position:relative;border:1px solid var(--line);border-radius:12px;background:#0a100d;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.tile::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:3px;background:var(--accent,var(--nv))}
+.tile .t{font-size:clamp(11px,1.45vh,13.5px);color:var(--muted);font-weight:800;letter-spacing:.6px}
+.tile .v{font-size:clamp(24px,4.4vh,46px);font-weight:900;color:var(--accent,var(--nv));line-height:1.05;font-variant-numeric:tabular-nums}
+.tile .u{font-size:clamp(10.5px,1.3vh,12.5px);color:#c9d1cd}
+.chartc{display:flex;flex-direction:column;min-height:0}
+.chartc .ctitle{padding:10px 16px;flex-wrap:wrap}
+.cbox{flex:1;min-height:0;padding:6px 10px 8px;position:relative}.cbox svg{display:block;position:absolute;inset:6px 10px 8px}
+.pns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+.pn{border:1px solid var(--line2);border-radius:8px;padding:4px 9px;font-size:12px;font-weight:800}.pn span{color:var(--muted);font-weight:600}
+.steps{margin:0 0 12px;padding-inline-start:20px;color:#d5ddd8;font-size:14px;line-height:1.8}
+.langbtn{border:1px solid var(--line2);background:#0a0f0c;border-radius:10px;height:42px;padding:0 12px;font-weight:900;cursor:pointer}
+[dir=rtl] .rail{border-right:0;border-left:1px solid var(--nv-line)}
+[dir=rtl] .ctitle .sub{margin-left:0;margin-right:auto}
+@media (min-width:1001px) and (max-height:900px){.stage.fit{padding:12px 18px 14px}.stage.fit .phead{margin-bottom:8px}.stage.fit .phead h1{font-size:24px}.stage.fit .phead h2{font-size:11.5px;margin-top:4px}#liveBody,.lv-top,.lv-bot{gap:10px}.verdict{padding:10px 14px;gap:8px}.vhead{padding:8px 12px}.tile{padding:6px 12px}.hero2{padding:10px 14px 8px}.chartc .ctitle{padding:7px 14px}}
+@media (max-width:1250px){.rgrid{grid-template-columns:1fr}}
 @media (max-width:1000px){#app{grid-template-columns:1fr}.rail{display:none}}
-@media (max-width:700px){body{overflow:auto}#app{position:static}.big{grid-template-columns:1fr;justify-items:center}.prow{grid-template-columns:1fr}.clock .date{display:none}.top{flex-wrap:wrap;height:auto;padding:10px}.main{grid-template-rows:auto 1fr}}
+@media (max-width:1000px),(max-height:619px){body{overflow:auto}#app{position:static;display:block}.main{display:block}
+  .top{flex-wrap:wrap;height:auto;padding:8px 10px;gap:8px;position:sticky;top:0}.clock .date{display:none}.clock{padding:5px 10px}.clock .time{font-size:18px}
+  .tabs{order:3;width:100%;overflow-x:auto}.tab{padding:9px 11px;white-space:nowrap;flex:1}
+  .stage{padding:12px}.phead h1{font-size:24px}.phead h2{font-size:11.5px;letter-spacing:1.5px}
+  .stage.fit{overflow:visible;display:block}.stage.fit #v-live.on{display:block}.stage.fit #liveBody{grid-template-rows:none}.lv-top,.lv-bot{grid-template-columns:1fr;grid-template-rows:none}.gwrap{height:min(78vw,300px);flex:none}
+  .tiles{grid-auto-rows:auto}.tile{padding:12px}.cbox{height:230px;flex:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -130,45 +176,46 @@ pre.ocr{white-space:pre-wrap;background:#030504;border:1px solid var(--line2);bo
 <g clip-path="url(#rackclip)"><rect class="sweep" x="-80" y="10" width="60" height="120" fill="url(#sweep)" transform="skewX(-18)"/></g>
 </svg></div>
     <div class="rail-status">
-      <div class="k">QMS LIVE FEED</div>
-      <div class="row"><span class="v" id="rFeed">WAITING</span><span class="live-dot dead" id="rDot"></span></div>
-      <div class="row"><span class="k">STATION</span><span class="v">1675</span></div>
-      <div class="row"><span class="k">LAST READ</span><span class="v" id="rAgo">—</span></div>
+      <div class="k" data-he="חיבור ל-QMS" data-en="QMS LIVE FEED">QMS LIVE FEED</div>
+      <div class="row"><span class="v" id="rFeed">—</span><span class="live-dot dead" id="rDot"></span></div>
+      <div class="row"><span class="k" data-he="תחנה" data-en="STATION">STATION</span><span class="v">1675</span></div>
+      <div class="row"><span class="k" data-he="קריאה אחרונה" data-en="LAST READ">LAST READ</span><span class="v" id="rAgo">—</span></div>
     </div>
   </aside>
   <div class="main">
     <header class="top">
       <nav class="tabs">
-        <button class="tab on" data-v="live">◉ LIVE BUILD</button>
-        <button class="tab editonly" data-v="reader">📷 SCREEN READER</button>
-        <button class="tab"><a href="./">↩ MAIN DASHBOARD</a></button>
+        <button class="tab on" data-v="live" data-he="◉ בנייה חיה" data-en="◉ LIVE BUILD">◉ LIVE BUILD</button>
+        <button class="tab editonly" data-v="reader" data-he="📷 קורא מסך" data-en="📷 SCREEN READER">📷 SCREEN READER</button>
+        <button class="tab" onclick="location.href='./'" data-he="↩ דשבורד ראשי" data-en="↩ MAIN DASHBOARD">↩ MAIN DASHBOARD</button>
       </nav>
       <div class="spacer"></div>
-      <span class="badge" id="syncChip">CONNECTING…</span>
+      <span class="badge" id="syncChip">…</span>
       <div class="clock"><div><div class="date" id="clkDate"></div><div class="time"><span id="clkTime">--:--</span><span class="sec" id="clkSec">:--</span></div></div></div>
-      <button class="iconbtn" id="dispBtn" title="Display (TV) mode"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button>
+      <button class="langbtn" id="langBtn">EN</button>
+      <button class="iconbtn" id="dispBtn" title="TV"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button>
     </header>
-    <div class="stage">
+    <div class="stage fit" id="stage">
       <section class="view on" id="v-live">
-        <div class="phead"><div><h1>LIVE BUILD</h1><h2>LAST BUILD STATION · 1675</h2></div><div class="line"></div><span class="badge" id="sinceBadge">SINCE —</span></div>
+        <div class="phead"><div><h1 data-he="כמה בנינו היום" data-en="LIVE BUILD">LIVE BUILD</h1><h2 data-he="תחנה אחרונה בבנייה · 1675" data-en="LAST BUILD STATION · 1675">LAST BUILD STATION · 1675</h2></div><div class="line"></div><span class="badge" id="sinceBadge">—</span></div>
         <div id="liveBody"></div>
       </section>
       <section class="view" id="v-reader">
-        <div class="phead"><div><h1>SCREEN READER</h1><h2>READS THE QMS "WB PERFORMANCE" SCREEN AND UPDATES EVERY SCREEN</h2></div><div class="line"></div></div>
+        <div class="phead"><div><h1 data-he="קורא מסך" data-en="SCREEN READER">SCREEN READER</h1><h2 data-he="קורא את מסך WB PERFORMANCE ב-QMS ומעדכן את כל המסכים" data-en="READS THE QMS WB PERFORMANCE SCREEN AND UPDATES EVERY SCREEN">READS THE QMS WB PERFORMANCE SCREEN</h2></div><div class="line"></div></div>
         <div class="rgrid">
-          <div class="card"><div class="ctitle">CAPTURE<span class="sub" id="capState">STOPPED</span></div><div class="mbody">
-            <p class="hint">Run this on the computer where QMS is open. Press START, choose the Chrome tab (or window) with the WB Performance page, and leave both open. The reader takes a picture every few seconds, reads the numbers and sends them to every screen.</p>
+          <div class="card"><div class="ctitle"><span data-he="צילום" data-en="CAPTURE">CAPTURE</span><span class="sub" id="capState">■</span></div><div class="mbody">
+            <ol class="steps" id="stepsList"></ol>
             <div class="toolbar" style="margin-bottom:12px">
               <button class="btn solid" id="startBtn">▶ START</button><button class="btn r" id="stopBtn">■ STOP</button>
-              <label class="hint" style="margin:0;display:flex;gap:8px;align-items:center">EVERY <select class="ctl" id="every"><option>5</option><option selected>10</option><option>15</option><option>30</option><option>60</option></select> SEC</label>
-              <label class="btn" style="cursor:pointer">🖼 TEST WITH SCREENSHOT<input type="file" id="testImg" accept="image/*" hidden></label>
+              <label class="hint" style="margin:0;display:flex;gap:8px;align-items:center"><span data-he="כל" data-en="EVERY">EVERY</span> <select class="ctl" id="every"><option>5</option><option selected>10</option><option>15</option><option>30</option><option>60</option></select> <span data-he="שניות" data-en="SEC">SEC</span></label>
+              <label class="btn" style="cursor:pointer"><span data-he="🖼 בדיקה עם צילום מסך" data-en="🖼 TEST WITH SCREENSHOT">🖼 TEST</span><input type="file" id="testImg" accept="image/*" hidden></label>
             </div>
             <video id="preview" muted playsinline></video>
           </div></div>
-          <div class="card"><div class="ctitle">LAST READING<span class="sub" id="readAt">—</span></div><div class="mbody">
+          <div class="card"><div class="ctitle"><span data-he="קריאה אחרונה" data-en="LAST READING">LAST READING</span><span class="sub" id="readAt">—</span></div><div class="mbody">
             <div class="kv" id="readKv"><span>STATUS</span><b>—</b></div>
-            <p class="hint" style="margin-top:14px">A change is accepted only after it is read the same way twice in a row, so a single misread never reaches the screen.</p>
-            <details><summary class="hint" style="cursor:pointer">RAW TEXT READ FROM THE SCREEN</summary><pre class="ocr" id="ocrTxt">—</pre></details>
+            <p class="hint" style="margin-top:14px" data-he="מספר חדש נכנס למסך רק אחרי שנקרא אותו דבר פעמיים ברצף — ככה טעות קריאה אחת לא מגיעה למסכים." data-en="A change is accepted only after it is read the same way twice in a row, so a single misread never reaches the screen."></p>
+            <details><summary class="hint" style="cursor:pointer" data-he="הטקסט הגולמי שנקרא מהמסך" data-en="RAW TEXT READ FROM THE SCREEN">RAW TEXT</summary><pre class="ocr" id="ocrTxt">—</pre></details>
           </div></div>
         </div>
       </section>
@@ -189,6 +236,16 @@ const N=v=>{const x=Number(v);return Number.isFinite(x)?x:0};
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),2400)}
 const fmtT=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+let LANG="he";try{LANG=localStorage.getItem("NVSW_LANG")==="en"?"en":"he"}catch(e){}
+const tr=(he,en)=>LANG==="he"?he:en;
+function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==="he"?"rtl":"ltr";
+  document.querySelectorAll("[data-he]").forEach(el=>el.textContent=LANG==="he"?el.dataset.he:el.dataset.en);
+  $("langBtn").textContent=LANG==="he"?"EN":"עב";
+  $("stepsList").innerHTML=tr(
+    "<li>במחשב שבו פתוח QMS — להשאיר פתוח את דף <b>WB Performance</b>.</li><li>לפתוח את הדף הזה <b>בחלון נפרד</b> של Chrome.</li><li>ללחוץ <b>▶ START</b> ולבחור בחלון שנפתח את הלשונית של QMS.</li><li>להשאיר את שניהם פתוחים — הקריאה רצה לבד.</li>",
+    "<li>On the QMS computer keep the <b>WB Performance</b> page open.</li><li>Open this page in a <b>separate</b> Chrome window.</li><li>Press <b>▶ START</b> and pick the QMS tab.</li><li>Leave both open — it reads by itself.</li>");
+  if(typeof render==="function"){render(false,L);freshness()}}
+$("langBtn").onclick=()=>{LANG=LANG==="he"?"en":"he";try{localStorage.setItem("NVSW_LANG",LANG)}catch(e){}applyLang()};
 
 /* rail art */
 (function(){const paths=["M0 140 H60 L84 164 H150 L176 190 H236","M0 210 H40 L70 240 H236","M30 0 V90 L56 116 V170","M196 0 V70 L170 96 V150","M0 600 H70 L96 574 H180 L206 548 H236","M0 660 H110 L132 638 H236","M0 720 H50 L74 744 H160 L190 714 H236","M60 1000 V860 L86 834 V780","M180 1000 V900 L150 870 V800"];
@@ -200,7 +257,7 @@ setInterval(tick,1000);
 
 /* views */
 let view="live";
-document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest(".tab[data-v]");if(!b)return;view=b.dataset.v;document.querySelectorAll(".tab[data-v]").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+view));if(view==="live")render(true)});
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest(".tab[data-v]");if(!b)return;view=b.dataset.v;document.querySelectorAll(".tab[data-v]").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+view));$("stage").classList.toggle("fit",view==="live");if(view==="live")render(true)});
 $("dispBtn").onclick=()=>{const on=!document.body.classList.contains("disp");document.body.classList.toggle("disp",on);if(on){document.querySelector('.tab[data-v=live]').click();try{document.documentElement.requestFullscreen()}catch(e){}}else{try{document.exitFullscreen()}catch(e){}}};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("disp"))$("dispBtn").click()});
 
@@ -210,69 +267,85 @@ const CODE_KEY="NVSW_ACCESS_CODE";
 let L=null,docRef=null,F=null;
 function getCode(){try{const m=/[#&]k=([\w-]+)/.exec(location.hash);if(m){localStorage.setItem(CODE_KEY,m[1]);history.replaceState(null,"",location.pathname+location.search)}return localStorage.getItem(CODE_KEY)||""}catch(e){return""}}
 async function loadFs(){for(const v of ["12.6.0","11.10.0","10.14.1"]){try{const a=await import(`https://www.gstatic.com/firebasejs/${v}/firebase-app.js`),f=await import(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore.js`);return{a,f}}catch(e){}}return null}
-function codeModal(msg){$("modal").innerHTML=`<h3 style="margin:0 0 10px;color:var(--nv)">ACCESS CODE</h3><p class="hint">${esc(msg||"Enter the team access code (the same one as the main dashboard).")}</p><input class="ctl" id="codeIn" style="width:100%;font-size:16px" placeholder="nv-…"><div class="toolbar" style="margin-top:14px;justify-content:flex-end"><button class="btn solid" id="codeOk">UNLOCK</button></div>`;$("mback").classList.add("show");$("codeIn").focus();
+function codeModal(msg){$("modal").innerHTML=`<h3 style="margin:0 0 10px;color:var(--nv)">ACCESS CODE</h3><p class="hint">${esc(msg||tr("הכנס את קוד הצוות (אותו קוד של הדשבורד הראשי).","Enter the team access code (the same one as the main dashboard)."))}</p><input class="ctl" id="codeIn" style="width:100%;font-size:16px" placeholder="nv-…"><div class="toolbar" style="margin-top:14px;justify-content:flex-end"><button class="btn solid" id="codeOk">UNLOCK</button></div>`;$("mback").classList.add("show");$("codeIn").focus();
   $("codeOk").onclick=()=>{const v=$("codeIn").value.trim();if(!v)return;try{localStorage.setItem(CODE_KEY,v)}catch(e){}$("mback").classList.remove("show");start(v)}}
-async function start(code){$("syncChip").textContent="CONNECTING…";const lib=await loadFs();if(!lib){$("syncChip").textContent="NO CONNECTION";return}
+async function start(code){$("syncChip").textContent=tr("מתחבר…","CONNECTING…");const lib=await loadFs();if(!lib){$("syncChip").textContent=tr("אין חיבור","NO CONNECTION");return}
   F=lib.f;const app=lib.a.getApps().length?lib.a.getApps()[0]:lib.a.initializeApp(FB_CONFIG);let store;try{store=F.initializeFirestore(app,{localCache:F.persistentLocalCache()})}catch(e){store=F.getFirestore(app)}
   docRef=F.doc(store,"boards",code,"live","wb");
-  F.onSnapshot(docRef,s=>{$("syncChip").textContent="● LIVE SYNC";if(!s.exists()){L=null;render();return}const prev=L;L=s.data();render(!prev,prev)},
-    err=>{if(err.code==="permission-denied"){try{localStorage.removeItem(CODE_KEY)}catch(e){}codeModal("That access code was not accepted.")}else $("syncChip").textContent="NO CONNECTION"})}
+  F.onSnapshot(docRef,s=>{$("syncChip").dataset.he="● מסונכרן";$("syncChip").dataset.en="● LIVE SYNC";$("syncChip").textContent=tr("● מסונכרן","● LIVE SYNC");if(!s.exists()){L=null;render();return}const prev=L;L=s.data();render(!prev,prev)},
+    err=>{if(err.code==="permission-denied"){try{localStorage.removeItem(CODE_KEY)}catch(e){}codeModal(tr("קוד הגישה לא התקבל.","That access code was not accepted."))}else $("syncChip").textContent=tr("אין חיבור","NO CONNECTION")})}
 (function(){const c=getCode();if(c)start(c);else codeModal()})();
 
 /* ================================================================== LIVE VIEW */
 function shiftEnd(since){const h=since.getHours(),len=h===7?9:h===16?8:12;return new Date(since.getTime()+len*36e5)}
 function rowsOf(D){return(D&&D.rows||[]).filter(r=>r&&r.daily>0)}
 function totals(D){const rs=rowsOf(D);return rs.reduce((a,r)=>({qty:a.qty+r.qty,exp:a.exp+r.exp,daily:a.daily+r.daily}),{qty:0,exp:0,daily:0})}
+let CH=null;
 function render(first,prev){
   const D=L,box=$("liveBody");
-  if(!D||!rowsOf(D).length){box.innerHTML=`<div class="card"><div class="empty"><div style="font-size:40px">📡</div><b style="color:var(--nv)">Waiting for the first reading from QMS.</b><br>On the QMS computer open <b>SCREEN READER</b> → <b>START</b> and pick the WB Performance tab.</div></div>`;freshness();return}
+  if(!D||!rowsOf(D).length){CH=null;box.innerHTML=`<div class="card" style="grid-row:1/-1"><div class="empty"><div style="font-size:44px">📡</div><b style="color:var(--nv);font-size:18px">${tr("מחכה לקריאה הראשונה מ-QMS","Waiting for the first reading from QMS")}</b><br>${tr("במחשב של QMS: לשונית <b>📷 קורא מסך</b> ← <b>START</b> ← לבחור את דף WB Performance.","On the QMS computer open <b>SCREEN READER</b> → <b>START</b> and pick the WB Performance tab.")}</div></div>`;freshness();return}
   const t=totals(D),since=D.since?new Date(D.since):null,now=new Date(),end=since?shiftEnd(since):null;
-  const hrs=since?Math.max(.05,(now-since)/36e5):0,rate=since?t.qty/hrs:0,left=end?Math.max(0,(end-now)/36e5):0,proj=Math.round(t.qty+rate*left),need=left>0?Math.max(0,(t.daily-t.qty)/left):0,diff=t.qty-t.exp;
-  $("sinceBadge").textContent=since?`SHIFT SINCE ${fmtT(since)}${end?" · ENDS "+fmtT(end):""}`:"SINCE —";
+  const hrs=since?Math.max(.05,(now-since)/36e5):0,rate=since?t.qty/hrs:0,left=end?Math.max(0,(end-now)/36e5):0,proj=Math.round(t.qty+rate*left),need=left>0?Math.max(0,(t.daily-t.qty)/left):0,diff=t.qty-t.exp,remain=Math.max(0,t.daily-t.qty);
+  $("sinceBadge").textContent=since?tr(`משמרת ${fmtT(since)}–${fmtT(end)}`,`SHIFT ${fmtT(since)}–${fmtT(end)}`):"—";
   const R=128,C=2*Math.PI*R,pq=Math.min(1,t.qty/Math.max(1,t.daily)),pe=Math.min(1,t.exp/Math.max(1,t.daily));
-  const icon={rate:'<svg viewBox="0 0 24 24"><path d="M3 20h18M6 16v-4M10 16V8M14 16v-6M18 16V5"/></svg>',flag:'<svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',target:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>'};
-  const kp=(ic,ti,v,u,ac)=>`<div class="card kpi" style="--accent:${ac}"><div class="ico" style="border-color:${ac}55;background:${ac}14">${icon[ic]}</div><div><div class="t">${ti}</div><div class="v">${v}</div><div class="u">${u}</div></div></div>`;
-  let h=`<div class="hero"><div class="card big"><div class="gauge"><svg viewBox="0 0 300 300"><defs><linearGradient id="gG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ea700"/><stop offset="1" stop-color="#c6ff3d"/></linearGradient></defs><circle class="bgc" cx="150" cy="150" r="${R}"/><circle class="exp" cx="150" cy="150" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C*(1-pe)}"/><circle class="fg" cx="150" cy="150" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C*(1-pq)}"/></svg>
-      <div class="ctr"><div><div class="q" id="bigQ">${first?0:(prev?totals(prev).qty:t.qty)}</div><div class="of">OF ${t.daily} DAILY TARGET</div><div class="pc">${Math.round(pq*100)}%</div></div></div><div class="plus" id="plus">+1</div></div>
-    <div class="facts"><div class="fact"><div class="t">VS. TARGET SO FAR</div><div class="v ${diff>=0?"ahead":"behind"}">${diff>=0?"+":""}${diff}</div><div class="s">${diff>=0?"AHEAD":"BEHIND"} · target by now ${t.exp} · QMS ${t.exp?Math.round(t.qty/t.exp*100):0}%</div></div>
-      <div class="fact"><div class="t">PROJECTED AT SHIFT END</div><div class="v" style="color:${proj>=t.daily?"var(--nv2)":"var(--amber)"}">${proj}</div><div class="s">${proj>=t.daily?"ON TRACK TO HIT TARGET ✓":`${t.daily-proj} SHORT AT CURRENT PACE`}</div></div></div></div>
-    <div class="kgrid">${kp("rate","CURRENT RATE",rate.toFixed(1),"UNITS / HOUR","#76b900")}${kp("flag","NEEDED RATE",need.toFixed(1),"UNITS / HOUR TO TARGET",need>rate?"#ffb020":"#76b900")}${kp("target","REMAINING",Math.max(0,t.daily-t.qty),"UNITS TO DAILY TARGET","#3fb6ff")}${kp("clock","TIME LEFT",end?`${Math.floor(left)}:${pad(Math.round(left*60)%60)}`:"—","HOURS IN SHIFT","#9aa49f")}</div></div>`;
-  h+=`<div class="charts"><div class="card"><div class="ctitle">BUILT OVER THE SHIFT<span class="sub">WHITE LINE = TARGET PACE</span></div><div class="chart">${lineChart(D,t,since,end)}</div></div><div class="card"><div class="ctitle">UNITS PER HOUR</div><div class="chart">${hourChart(D,since)}</div></div></div>`;
-  const rs=rowsOf(D);
-  h+=`<div class="card rows"><div class="ctitle">BY PART NUMBER<span class="sub">${rs.length} PN · STATION 1675</span></div>${rs.map(r=>`<div class="prow"><div><b style="font-size:17px">${esc(r.pn)}</b><div class="status">@ ${esc(r.station)}</div></div><div class="ptrack"><span class="tg"></span><div class="fill" data-w="${Math.min(100,r.qty/r.daily*100)}" style="width:0"></div><span class="now" style="left:${Math.min(100,r.exp/r.daily*100)}%"></span></div><div style="text-align:right"><b style="font-size:22px">${r.qty}</b><span class="status" style="justify-content:flex-end">/ ${r.daily} · exp ${r.exp}</span></div></div>`).join("")}</div>`;
-  box.innerHTML=h;
-  requestAnimationFrame(()=>setTimeout(()=>{box.querySelectorAll("[data-off]").forEach(c=>c.style.strokeDashoffset=c.dataset.off);box.querySelectorAll("[data-w]").forEach(b=>b.style.width=b.dataset.w+"%");
+  const rs=rowsOf(D),good=diff>=0,done=t.qty>=t.daily;
+  const tile=(ti,v,u,ac)=>`<div class="tile" style="--accent:${ac}"><div class="t">${ti}</div><div class="v">${v}</div><div class="u">${u}</div></div>`;
+  const head=done?{c:"good",i:"🏆",h:tr("היעד היומי הושג!","DAILY TARGET REACHED!"),s:tr(`בנינו ${t.qty} מתוך ${t.daily}`,`Built ${t.qty} of ${t.daily}`)}
+    :good?{c:"good",i:"✅",h:diff>0?tr(`מקדימים ב-${diff} יחידות`,`AHEAD BY ${diff}`):tr("בדיוק בזמן","RIGHT ON TIME"),s:tr(`בנינו <b>${t.qty}</b> · לפי השעה היינו צריכים <b>${t.exp}</b>`,`Built <b>${t.qty}</b> · by now we needed <b>${t.exp}</b>`)}
+    :{c:"bad",i:"⚠️",h:tr(`מפגרים ב-${-diff} יחידות`,`BEHIND BY ${-diff}`),s:tr(`בנינו <b>${t.qty}</b> · לפי השעה היינו צריכים כבר <b>${t.exp}</b>`,`Built <b>${t.qty}</b> · by now we needed <b>${t.exp}</b>`)};
+  const fore=done?"":proj>=t.daily?tr(`📈 בקצב הנוכחי נסיים את המשמרת עם בערך <b style="color:var(--nv2)">${proj}</b> יחידות — <b style="color:var(--nv2)">נעמוד ביעד</b>.`,`📈 At this pace we finish with about <b style="color:var(--nv2)">${proj}</b> — <b style="color:var(--nv2)">on track</b>.`)
+    :tr(`📉 בקצב הנוכחי נסיים עם בערך <b style="color:var(--amber)">${proj}</b> יחידות — <b style="color:var(--amber)">חסרות ${t.daily-proj}</b> ליעד.`,`📉 At this pace we finish with about <b style="color:var(--amber)">${proj}</b> — <b style="color:var(--amber)">${t.daily-proj} short</b>.`);
+  let h=`<div class="lv-top"><div class="card hero2">
+      <div class="cap"><span>${tr("נבנו היום","BUILT TODAY")}</span><b>${rs.length===1?esc(rs[0].pn):tr(`${rs.length} מק"טים`,`${rs.length} PNs`)}</b></div>
+      <div class="gwrap"><div class="gauge"><svg viewBox="0 0 300 300"><defs><linearGradient id="gG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ea700"/><stop offset="1" stop-color="#c6ff3d"/></linearGradient></defs><circle class="bgc" cx="150" cy="150" r="${R}"/><circle class="exp" cx="150" cy="150" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C*(1-pe)}"/><circle class="fg" cx="150" cy="150" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C*(1-pq)}"/></svg>
+        <div class="ctr"><div><div class="q" id="bigQ">${first?0:(prev?totals(prev).qty:t.qty)}</div><div class="of">${tr(`מתוך ${t.daily} (יעד יומי)`,`OF ${t.daily} DAILY`)}</div><div class="pc">${Math.round(pq*100)}%</div></div></div><div class="plus" id="plus">+1</div></div></div>
+      <div class="legend"><span><i style="background:var(--nv2)"></i>${tr("נבנה","built")}</span><span><i style="background:rgba(255,255,255,.35)"></i>${tr("היעד עד עכשיו","target by now")}</span></div>
+      ${rs.length>1?`<div class="pns">${rs.map(r=>`<span class="pn">${esc(r.pn)} <span>${r.qty}/${r.daily}</span></span>`).join("")}</div>`:""}
+    </div>
+    <div class="card verdict">
+      <div class="vhead ${head.c}"><div class="ic">${head.i}</div><div><div class="h">${head.h}</div><div class="s">${head.s}</div></div></div>
+      ${fore?`<div class="fore">${fore}</div>`:""}
+      <div class="tiles">${tile(tr("הקצב שלנו עכשיו","OUR PACE NOW"),rate.toFixed(1),tr("יחידות לשעה","units / hour"),"#76b900")}${tile(tr("קצב שצריך כדי להגיע ליעד","PACE NEEDED FOR TARGET"),done?"✓":need.toFixed(1),tr("יחידות לשעה","units / hour"),!done&&need>rate?"#ffb020":"#76b900")}${tile(tr("נשאר לבנות","LEFT TO BUILD"),remain,tr("יחידות עד היעד היומי","units to daily target"),"#3fb6ff")}${tile(tr("זמן עד סוף המשמרת","TIME TO SHIFT END"),end?`${Math.floor(left)}:${pad(Math.round(left*60)%60)}`:"—",tr(`שעות · סיום ב-${end?fmtT(end):"—"}`,`hours · ends ${end?fmtT(end):"—"}`),"#9aa49f")}</div>
+    </div></div>
+    <div class="lv-bot"><div class="card chartc"><div class="ctitle">${tr("התקדמות במשמרת","PROGRESS THIS SHIFT")}<span class="sub">${tr("ירוק = מה שבנינו · לבן מקווקו = הקצב שצריך","green = built · dashed = needed pace")}</span></div><div class="cbox" id="cLine"></div></div>
+    <div class="card chartc"><div class="ctitle">${tr("כמה יחידות בכל שעה","UNITS EACH HOUR")}<span class="sub">${tr("השעה הנוכחית בבהיר","current hour highlighted")}</span></div><div class="cbox" id="cHour"></div></div></div>`;
+  box.innerHTML=h;CH={D,t,since,end};drawCharts();
+  requestAnimationFrame(()=>setTimeout(()=>{box.querySelectorAll("[data-off]").forEach(c=>c.style.strokeDashoffset=c.dataset.off);
     const q=$("bigQ"),from=Number(q.textContent)||0;countTo(q,from,t.qty);
     if(prev&&t.qty>totals(prev).qty){const p=$("plus");p.textContent="+"+(t.qty-totals(prev).qty);p.classList.remove("go");void p.offsetWidth;p.classList.add("go");q.classList.remove("bump");void q.offsetWidth;q.classList.add("bump");
       if(totals(prev).qty<t.daily&&t.qty>=t.daily)confetti()}},60));
   freshness();
 }
+function drawCharts(){if(!CH)return;const a=$("cLine"),b=$("cHour");if(!a||!b)return;
+  const dim=el=>[Math.max(200,el.clientWidth-20),Math.max(120,el.clientHeight-14)];
+  const [w1,h1]=dim(a),[w2,h2]=dim(b);a.innerHTML=lineChart(CH.D,CH.t,CH.since,CH.end,w1,h1);b.innerHTML=hourChart(CH.D,CH.since,w2,h2)}
+let rzT,lastW=innerWidth,lastH=innerHeight;addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>{const big=Math.abs(innerWidth-lastW)>2||(innerWidth>1000&&Math.abs(innerHeight-lastH)>2);lastW=innerWidth;lastH=innerHeight;if(!big)return;['cLine','cHour'].forEach(i=>$(i)&&$(i).classList.add('noanim'));drawCharts()},150)});
 function countTo(el,from,to){if(reduce||from===to){el.textContent=to;return}const t0=performance.now(),D=1200;(function f(t){const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0)}
-function lineChart(D,t,since,end){const W=760,H=260,Lm=40,Rm=14,T=16,B=30,pw=W-Lm-Rm,ph=H-T-B;if(!since||!end)return'<div class="empty">—</div>';
+function lineChart(D,t,since,end,W,H){const Lm=34,Rm=20,T=12,B=24,pw=W-Lm-Rm,ph=H-T-B;if(!since||!end)return'<div class="empty">—</div>';
   const pts=(D.hist||[]).map(p=>[p.t,p.q]).filter(p=>p[0]>=since.getTime());pts.push([Date.now(),t.qty]);
   const ymax=Math.max(t.daily,t.qty,5)*1.08,X=ms=>Lm+Math.max(0,Math.min(1,(ms-since)/(end-since)))*pw,Y=v=>T+ph-(v/ymax)*ph;
-  let s=`<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9be000" stop-opacity=".45"/><stop offset="1" stop-color="#9be000" stop-opacity="0"/></linearGradient></defs>`;
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9be000" stop-opacity=".45"/><stop offset="1" stop-color="#9be000" stop-opacity="0"/></linearGradient></defs>`;
   for(let i=0;i<=4;i++){const v=ymax/1.08*i/4,y=Y(v);s+=`<line x1="${Lm}" x2="${W-Rm}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,${i?0.06:.25})"/><text x="${Lm-7}" y="${y+4}" fill="#8f9a95" font-size="11" text-anchor="end">${Math.round(v)}</text>`}
-  const span=(end-since)/36e5;for(let h=0;h<=span;h+=span>10?2:1){const ms=since.getTime()+h*36e5;s+=`<text x="${X(ms)}" y="${H-8}" fill="#8f9a95" font-size="11" text-anchor="middle">${fmtT(new Date(ms))}</text>`}
+  const span=(end-since)/36e5,stepH=Math.max(1,Math.ceil(span/Math.max(2,Math.floor(pw/60))));for(let h=0;h<=span;h+=stepH){const ms=since.getTime()+h*36e5;s+=`<text x="${X(ms)}" y="${H-8}" fill="#8f9a95" font-size="11" text-anchor="middle">${fmtT(new Date(ms))}</text>`}
   s+=`<line x1="${X(since)}" y1="${Y(0)}" x2="${X(end)}" y2="${Y(t.daily)}" stroke="#fff" stroke-opacity=".5" stroke-dasharray="6 6" stroke-width="1.5"/>`;
   let step=[[since.getTime(),pts.length?Math.min(pts[0][1],t.qty):0]];pts.forEach(p=>{step.push([p[0],step[step.length-1][1]]);step.push(p)});
   const path=step.map((p,i)=>`${i?"L":"M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ");
   s+=`<path class="area" d="${path} L${X(Date.now())},${Y(0)} L${X(since)},${Y(0)} Z" fill="url(#ga)"/><path class="lineDraw" d="${path}" fill="none" stroke="#9be000" stroke-width="3" style="filter:drop-shadow(0 0 5px #9be000)"/>`;
   s+=`<circle cx="${X(Date.now())}" cy="${Y(t.qty)}" r="6" fill="#c6ff3d"><animate attributeName="r" values="5;9;5" dur="1.6s" repeatCount="indefinite"/></circle><line x1="${X(Date.now())}" x2="${X(Date.now())}" y1="${T}" y2="${T+ph}" stroke="rgba(155,224,0,.35)" stroke-dasharray="3 4"/>`;
   return s+"</svg>"}
-function hourChart(D,since){const W=520,H=260,Lm=30,Rm=10,T=16,B=30,ph=H-T-B;if(!since)return'<div class="empty">—</div>';
+function hourChart(D,since,W,H){const Lm=28,Rm=8,T=18,B=24,ph=H-T-B;if(!since)return'<div class="empty">—</div>';
   const hist=(D.hist||[]).filter(p=>p.t>=since.getTime()).concat([{t:Date.now(),q:totals(D).qty}]),hours=Math.max(1,Math.ceil((Date.now()-since)/36e5)),bars=[];
   let last=0,base=hist.length?Math.min(hist[0].q,totals(D).qty):0;last=base;
   for(let i=0;i<hours;i++){const e=since.getTime()+(i+1)*36e5,inH=hist.filter(p=>p.t<=e),v=inH.length?inH[inH.length-1].q:last;bars.push(Math.max(0,v-last));last=v}
-  const show=bars.slice(-12),max=Math.max(4,...show),gw=(W-Lm-Rm)/show.length,bw=Math.min(44,gw*.6);
-  let s=`<svg viewBox="0 0 ${W} ${H}">`;for(let i=0;i<=4;i++){const y=T+ph-ph*i/4;s+=`<line x1="${Lm}" x2="${W-Rm}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,${i?0.06:.25})"/><text x="${Lm-6}" y="${y+4}" fill="#8f9a95" font-size="11" text-anchor="end">${Math.round(max*i/4)}</text>`}
+  const show=bars.slice(-Math.max(3,Math.min(12,Math.floor((W-Lm-Rm)/38)))),max=Math.max(4,...show),gw=(W-Lm-Rm)/show.length,bw=Math.min(44,gw*.6);
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;for(let i=0;i<=4;i++){const y=T+ph-ph*i/4;s+=`<line x1="${Lm}" x2="${W-Rm}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,${i?0.06:.25})"/><text x="${Lm-6}" y="${y+4}" fill="#8f9a95" font-size="11" text-anchor="end">${Math.round(max*i/4)}</text>`}
   show.forEach((v,i)=>{const idx=bars.length-show.length+i,cx=Lm+gw*i+gw/2,hh=v/max*ph,cur=idx===bars.length-1;s+=`<rect class="grow" x="${cx-bw/2}" y="${T+ph-hh}" width="${bw}" height="${hh}" rx="4" fill="${cur?"#c6ff3d":"#6aa600"}" style="animation-delay:${i*60}ms"/><text x="${cx}" y="${T+ph-hh-6}" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">${v}</text><text x="${cx}" y="${H-8}" fill="${cur?"#9be000":"#8f9a95"}" font-size="10.5" text-anchor="middle">${fmtT(new Date(since.getTime()+idx*36e5))}</text>`});
   return s+"</svg>"}
-function freshness(){const at=L&&L.readAt?new Date(L.readAt):null,dot=$("rDot");if(!at){$("rFeed").textContent="WAITING";$("rAgo").textContent="—";dot.className="live-dot dead";return}
-  const s=Math.round((Date.now()-at)/1000);$("rAgo").textContent=s<60?`${s}s ago`:s<3600?`${Math.floor(s/60)}m ago`:`${Math.floor(s/3600)}h ago`;
-  if(s<120){$("rFeed").textContent="● LIVE";dot.className="live-dot"}else if(s<900){$("rFeed").textContent="DELAYED";dot.className="live-dot stale"}else{$("rFeed").textContent="READER OFF";dot.className="live-dot dead"}}
+function freshness(){const at=L&&L.readAt?new Date(L.readAt):null,dot=$("rDot");if(!at){$("rFeed").textContent=tr("מחכה","WAITING");$("rAgo").textContent="—";dot.className="live-dot dead";return}
+  const s=Math.round((Date.now()-at)/1000);$("rAgo").textContent=s<60?tr(`לפני ${s} שנ'`,`${s}s ago`):s<3600?tr(`לפני ${Math.floor(s/60)} דק'`,`${Math.floor(s/60)}m ago`):tr(`לפני ${Math.floor(s/3600)} שע'`,`${Math.floor(s/3600)}h ago`);
+  if(s<120){$("rFeed").textContent=tr("● חי","● LIVE");dot.className="live-dot"}else if(s<900){$("rFeed").textContent=tr("מתעכב","DELAYED");dot.className="live-dot stale"}else{$("rFeed").textContent=tr("הקורא כבוי","READER OFF");dot.className="live-dot dead"}}
 function confetti(){if(reduce)return;const c=$("confetti"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const P=Array.from({length:160},()=>({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*16,vy:-Math.random()*16-4,s:Math.random()*7+4,c:["#76b900","#9be000","#c6ff3d","#fff"][Math.floor(Math.random()*4)],r:Math.random()*6}));let n=0;
-  (function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.45;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});if(++n<160)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})();toast("🎉 DAILY TARGET REACHED!")}
+  (function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.45;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});if(++n<160)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})();toast(tr("🎉 הגענו ליעד היומי!","🎉 DAILY TARGET REACHED!"))}
 setInterval(()=>{if(view==="live"&&L)render(false,L)},60000);
 
 /* ================================================================== SCREEN READER (runs on the QMS computer) */
@@ -301,8 +374,8 @@ function prep(src,w,h){const sc=Math.min(2.2,2600/w),c=document.createElement("c
   const im=x.getImageData(0,0,c.width,c.height),d=im.data;for(let i=0;i<d.length;i+=4){const g=.299*d[i]+.587*d[i+1]+.114*d[i+2],v=g<150?0:255;d[i]=d[i+1]=d[i+2]=v}x.putImageData(im,0,0);return c}
 async function readImage(src,w,h){if(busy)return;busy=true;try{const wk=await ocrWorker(),{data}=await wk.recognize(prep(src,w,h)),txt=data.text||"";$("ocrTxt").textContent=txt;const P=parseQms(txt);show(P);if(P.ok)consider(P)}catch(e){setKv([["STATUS","OCR ERROR — "+(e&&e.message||e)]])}finally{busy=false}}
 function setKv(pairs){$("readKv").innerHTML=pairs.map(([k,v])=>`<span>${esc(k)}</span><b>${esc(v)}</b>`).join("");$("readAt").textContent=fmtT(new Date())+":"+pad(new Date().getSeconds())}
-function show(P){if(!P.rows.length){setKv([["STATUS","NUMBERS NOT FOUND — is the WB Performance page visible?"]]);return}
-  const kv=[["STATUS",P.ok?"✓ READ OK":"⚠ UNSURE — ignored"]];P.rows.forEach(r=>kv.push([`${r.station} @ ${r.pn}`,`${r.qty} / ${r.exp} (${r.pct}%) · daily ${r.daily}`]));kv.push(["SHIFT SINCE",P.since?fmtT(new Date(P.since)):"—"]);setKv(kv)}
+function show(P){if(!P.rows.length){setKv([["STATUS",tr("לא נמצאו מספרים — האם דף WB Performance גלוי?","NUMBERS NOT FOUND — is the WB Performance page visible?")]]);return}
+  const kv=[["STATUS",P.ok?tr("✓ נקרא תקין","✓ READ OK"):tr("⚠ לא בטוח — לא נשלח","⚠ UNSURE — ignored")]];P.rows.forEach(r=>kv.push([`${r.station} @ ${r.pn}`,`${r.qty} / ${r.exp} (${r.pct}%) · daily ${r.daily}`]));kv.push([tr("משמרת מ-","SHIFT SINCE"),P.since?fmtT(new Date(P.since)):"—"]);setKv(kv)}
 function near(a,b){a=String(a);b=String(b);if(a===b)return true;if(Math.abs(a.length-b.length)>1)return false;let d=0;for(let i=0,j=0;i<a.length||j<b.length;){if(a[i]===b[j]){i++;j++;continue}if(++d>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return true}
 async function consider(P){const key=JSON.stringify([P.since,P.rows.map(r=>[r.qty,r.exp,r.daily])]);
   // keep a stable part-number label when OCR flips one character (8/S, 0/O …)
@@ -318,16 +391,17 @@ async function consider(P){const key=JSON.stringify([P.since,P.rows.map(r=>[r.qt
   try{await F.setDoc(docRef,{since:P.since,rows:P.rows,hist:hist.slice(-400),readAt:new Date(nowMs).toISOString()});lastCommit=key}catch(e){setKv([["STATUS","COULD NOT SAVE — "+(e.code||e.message)]])}}
 async function startCap(){try{stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:1},audio:false,preferCurrentTab:false,selfBrowserSurface:"exclude"})}catch(e){toast("SCREEN SHARE WAS NOT ALLOWED");return}
   const v=$("preview");v.srcObject=stream;await v.play().catch(()=>{});const track=stream.getVideoTracks()[0];cap=("ImageCapture" in window)?new ImageCapture(track):null;
-  track.addEventListener("ended",stopCap);$("capState").textContent="● RUNNING";$("capState").style.color="var(--nv2)";
+  track.addEventListener("ended",stopCap);$("capState").textContent=tr("● רץ","● RUNNING");$("capState").style.color="var(--nv2)";
   try{wake=await navigator.wakeLock.request("screen")}catch(e){}
   ocrWorker().catch(()=>toast("COULD NOT LOAD TEXT RECOGNITION"));
   // timer in a worker so Chrome does not slow it down when this tab is in the background
   const sec=+$("every").value||10,blob=new Blob([`setInterval(()=>postMessage(1),${sec*1000})`],{type:"text/javascript"});timerW=new Worker(URL.createObjectURL(blob));timerW.onmessage=grab;setTimeout(grab,1500)}
 async function grab(){if(!stream)return;try{let bmp;if(cap){bmp=await cap.grabFrame()}else{const v=$("preview");bmp=await createImageBitmap(v)}await readImage(bmp,bmp.width,bmp.height)}catch(e){}}
-function stopCap(){if(timerW){timerW.terminate();timerW=null}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}cap=null;$("capState").textContent="STOPPED";$("capState").style.color="";try{wake&&wake.release()}catch(e){}}
+function stopCap(){if(timerW){timerW.terminate();timerW=null}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}cap=null;$("capState").textContent=tr("■ עצור","■ STOPPED");$("capState").style.color="";try{wake&&wake.release()}catch(e){}}
 $("startBtn").onclick=startCap;$("stopBtn").onclick=stopCap;
 $("every").onchange=()=>{if(stream){stopCap();toast("PRESS START AGAIN TO APPLY")}};
 $("testImg").onchange=async()=>{const f=$("testImg").files[0];if(!f)return;const bmp=await createImageBitmap(f);cand=null;candN=0;setKv([["STATUS","READING TEST IMAGE…"]]);await readImage(bmp,bmp.width,bmp.height);$("testImg").value=""};
+applyLang();
 window.__parseQms=parseQms;
 })();
 </script>
