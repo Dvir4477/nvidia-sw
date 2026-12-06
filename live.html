@@ -263,18 +263,20 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.class
 
 /* ================================================================== DATA (Firebase, same project and access code as the main dashboard) */
 const FB_CONFIG={apiKey:"AIzaSyDkohqmm2aFHWkqB5aVqTSCgKlsfidlF_Y",authDomain:"nvidia-sw-status.firebaseapp.com",projectId:"nvidia-sw-status",storageBucket:"nvidia-sw-status.firebasestorage.app",messagingSenderId:"351890612558",appId:"1:351890612558:web:ffeebe89bede8641663e1f"};
-const CODE_KEY="NVSW_ACCESS_CODE";
+const CODE_KEY="NVSW_ACCESS_CODE",LOCAL_KEY="NVSW_LIVE_LOCAL";
+function localMode(){const c=$("syncChip");c.dataset.he="● מצב מקומי";c.dataset.en="● LOCAL MODE";c.textContent=tr("● מצב מקומי","● LOCAL MODE");c.title=tr("אין חיבור לאינטרנט — המסך מתעדכן ישירות מהקורא במחשב הזה","No internet — this screen updates straight from the reader on this computer")}
 let L=null,docRef=null,F=null;
 function getCode(){try{const m=/[#&]k=([\w-]+)/.exec(location.hash);if(m){localStorage.setItem(CODE_KEY,m[1]);history.replaceState(null,"",location.pathname+location.search)}return localStorage.getItem(CODE_KEY)||""}catch(e){return""}}
-async function loadFs(){for(const v of ["12.6.0","11.10.0","10.14.1"]){try{const a=await import(`https://www.gstatic.com/firebasejs/${v}/firebase-app.js`),f=await import(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore.js`);return{a,f}}catch(e){}}return null}
+const withTO=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),ms))]);
+async function loadFs(){for(const v of ["12.6.0","11.10.0","10.14.1"]){try{const a=await withTO(import(`https://www.gstatic.com/firebasejs/${v}/firebase-app.js`),6000),f=await withTO(import(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore.js`),6000);return{a,f}}catch(e){}}return null}
 function codeModal(msg){$("modal").innerHTML=`<h3 style="margin:0 0 10px;color:var(--nv)">ACCESS CODE</h3><p class="hint">${esc(msg||tr("הכנס את קוד הצוות (אותו קוד של הדשבורד הראשי).","Enter the team access code (the same one as the main dashboard)."))}</p><input class="ctl" id="codeIn" style="width:100%;font-size:16px" placeholder="nv-…"><div class="toolbar" style="margin-top:14px;justify-content:flex-end"><button class="btn solid" id="codeOk">UNLOCK</button></div>`;$("mback").classList.add("show");$("codeIn").focus();
   $("codeOk").onclick=()=>{const v=$("codeIn").value.trim();if(!v)return;try{localStorage.setItem(CODE_KEY,v)}catch(e){}$("mback").classList.remove("show");start(v)}}
-async function start(code){$("syncChip").textContent=tr("מתחבר…","CONNECTING…");const lib=await loadFs();if(!lib){$("syncChip").textContent=tr("אין חיבור","NO CONNECTION");return}
+async function start(code){$("syncChip").textContent=tr("מתחבר…","CONNECTING…");const lib=await loadFs();if(!lib){localMode();return}
   F=lib.f;const app=lib.a.getApps().length?lib.a.getApps()[0]:lib.a.initializeApp(FB_CONFIG);let store;try{store=F.initializeFirestore(app,{localCache:F.persistentLocalCache()})}catch(e){store=F.getFirestore(app)}
   docRef=F.doc(store,"boards",code,"live","wb");
-  F.onSnapshot(docRef,s=>{$("syncChip").dataset.he="● מסונכרן";$("syncChip").dataset.en="● LIVE SYNC";$("syncChip").textContent=tr("● מסונכרן","● LIVE SYNC");if(!s.exists()){L=null;render();return}const prev=L;L=s.data();render(!prev,prev)},
-    err=>{if(err.code==="permission-denied"){try{localStorage.removeItem(CODE_KEY)}catch(e){}codeModal(tr("קוד הגישה לא התקבל.","That access code was not accepted."))}else $("syncChip").textContent=tr("אין חיבור","NO CONNECTION")})}
-(function(){const c=getCode();if(c)start(c);else codeModal()})();
+  F.onSnapshot(docRef,s=>{$("syncChip").dataset.he="● מסונכרן";$("syncChip").dataset.en="● LIVE SYNC";$("syncChip").textContent=tr("● מסונכרן","● LIVE SYNC");if(!s.exists()){if(!L)render();return}const d=s.data();if(L&&L.readAt&&d.readAt&&d.readAt<L.readAt)return;const prev=L;L=d;render(!prev,prev)},
+    err=>{if(err.code==="permission-denied"){try{localStorage.removeItem(CODE_KEY)}catch(e){}codeModal(tr("קוד הגישה לא התקבל.","That access code was not accepted."))}else localMode()})}
+(function(){try{const j=localStorage.getItem(LOCAL_KEY);if(j)L=JSON.parse(j)}catch(e){}const c=getCode();if(c)start(c);else localMode()})();
 
 /* ================================================================== LIVE VIEW */
 function shiftEnd(since){const h=since.getHours(),len=h===7?9:h===16?8:12;return new Date(since.getTime()+len*36e5)}
@@ -382,13 +384,15 @@ async function consider(P){const key=JSON.stringify([P.since,P.rows.map(r=>[r.qt
   ((L&&L.rows)||[]).forEach((o,i)=>{const r=P.rows[i];if(r&&o.pn&&near(o.pn,r.pn))r.pn=o.pn});
   if(key===cand)candN++;else{cand=key;candN=1}
   if(candN<2)return; // accept only after two identical readings
-  if(!docRef){setKv([["STATUS","READ OK — but not connected (access code?)"]]);return}
-  const nowMs=Date.now(),cur=L||{},sameShift=cur.since===P.since,hist=sameShift?(cur.hist||[]).slice():[],qty=P.rows.reduce((a,r)=>a+r.qty,0),prevQ=sameShift?(cur.rows||[]).reduce((a,r)=>a+r.qty,0):-1;
+    const nowMs=Date.now(),cur=L||{},sameShift=cur.since===P.since,hist=sameShift?(cur.hist||[]).slice():[],qty=P.rows.reduce((a,r)=>a+r.qty,0),prevQ=sameShift?(cur.rows||[]).reduce((a,r)=>a+r.qty,0):-1;
   if(sameShift&&qty<prevQ&&candN<4)return; // a drop inside the same shift needs extra confirmation
   if(qty!==prevQ||!hist.length||nowMs-hist[hist.length-1].t>6e5)hist.push({t:nowMs,q:qty});
   const changed=key!==lastCommit;
   if(!changed&&cur.readAt&&nowMs-new Date(cur.readAt)<45000)return; // heartbeat every ~45s when nothing changed
-  try{await F.setDoc(docRef,{since:P.since,rows:P.rows,hist:hist.slice(-400),readAt:new Date(nowMs).toISOString()});lastCommit=key}catch(e){setKv([["STATUS","COULD NOT SAVE — "+(e.code||e.message)]])}}
+  const nd={since:P.since,rows:P.rows,hist:hist.slice(-400),readAt:new Date(nowMs).toISOString()};
+  const prevL=L;L=nd;lastCommit=key;try{localStorage.setItem(LOCAL_KEY,JSON.stringify(nd))}catch(e){}
+  if(view==="live")render(false,prevL);freshness();
+  if(docRef&&F){try{await F.setDoc(docRef,nd)}catch(e){}}}
 async function startCap(){try{stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:1},audio:false,preferCurrentTab:false,selfBrowserSurface:"exclude"})}catch(e){toast("SCREEN SHARE WAS NOT ALLOWED");return}
   const v=$("preview");v.srcObject=stream;await v.play().catch(()=>{});const track=stream.getVideoTracks()[0];cap=("ImageCapture" in window)?new ImageCapture(track):null;
   track.addEventListener("ended",stopCap);$("capState").textContent=tr("● רץ","● RUNNING");$("capState").style.color="var(--nv2)";
@@ -402,7 +406,7 @@ $("startBtn").onclick=startCap;$("stopBtn").onclick=stopCap;
 $("every").onchange=()=>{if(stream){stopCap();toast("PRESS START AGAIN TO APPLY")}};
 $("testImg").onchange=async()=>{const f=$("testImg").files[0];if(!f)return;const bmp=await createImageBitmap(f);cand=null;candN=0;setKv([["STATUS","READING TEST IMAGE…"]]);await readImage(bmp,bmp.width,bmp.height);$("testImg").value=""};
 applyLang();
-window.__parseQms=parseQms;
+window.__parseQms=parseQms;window.__consider=consider;
 })();
 </script>
 </body>
