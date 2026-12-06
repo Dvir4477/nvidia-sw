@@ -417,14 +417,25 @@ function parseQms(txt){
   return{since,rows:out,ok}
 }
 /* ---------- OCR (shared; one job at a time) ---------- */
-let worker=null,ocrQ=Promise.resolve(),wake=null;
-async function ocrWorker(){if(worker)return worker;if(!window.Tesseract){await new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
-  worker=await Tesseract.createWorker("eng");return worker}
-function flatWords(d){const out=[],add=w=>out.push({t:w.text,x0:w.bbox.x0,y0:w.bbox.y0,x1:w.bbox.x1,y1:w.bbox.y1});
-  if(d.words&&d.words.length){d.words.forEach(add);return out}
-  (d.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>(l.words||[]).forEach(add))));return out}
-function ocr(canvas,psm,wl){const job=ocrQ.then(async()=>{const wk=await ocrWorker();await wk.setParameters({tessedit_pageseg_mode:String(psm||11),tessedit_char_whitelist:wl||"",preserve_interword_spaces:"1"});
-    const {data}=await wk.recognize(canvas,{},{text:true,blocks:true});return{text:data.text||"",words:flatWords(data)}});ocrQ=job.catch(()=>{});return job}
+let ocrQ=Promise.resolve(),wake=null,eng=null;
+/* Text recognition runs fully on this computer (Tesseract engine bundled with the page — no internet needed). */
+const OCR_WORKER=`let M,api;const reply=(id,o)=>postMessage(Object.assign({id},o));
+onmessage=async e=>{const m=e.data;try{
+ if(m.type==="init"){M=await TesseractCore({});M.FS.writeFile("./eng.traineddata",new Uint8Array(m.data));api=new M.TessBaseAPI();const st=api.Init(null,"eng");if(st!==0)throw new Error("init "+st);reply(m.id,{ok:1});return}
+ if(m.type==="rec"){api.SetVariable("tessedit_pageseg_mode",String(m.psm||11));api.SetVariable("tessedit_char_whitelist",m.wl||"");api.SetVariable("preserve_interword_spaces","1");
+  M.FS.writeFile("/input",new Uint8Array(m.png));if(api.SetImageFile(1,0)===1)throw new Error("bad image");api.Recognize(null);
+  const text=api.GetUTF8Text()||"",words=[];try{const ri=api.GetIterator();ri.Begin();do{const t=ri.GetUTF8Text(M.RIL_WORD);if(t&&t.trim()){const b=ri.getBoundingBox(M.RIL_WORD);words.push({t:t.trim(),x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1})}}while(ri.Next(M.RIL_WORD))}catch(_){}
+  api.Clear();reply(m.id,{text,words})}}catch(err){reply(m.id,{err:String(err&&err.message||err)})}};`;
+async function ocrWorker(){if(eng)return eng;eng=(async()=>{let core,data;const ce=document.getElementById("ocrCore");
+    if(ce){core=ce.textContent;const bs=atob(document.getElementById("ocrData").textContent.trim());data=new Uint8Array(bs.length);for(let i=0;i<bs.length;i++)data[i]=bs.charCodeAt(i)}
+    else{const [c,d]=await Promise.all([fetch("./ocr/tesseract-core.js"),fetch("./ocr/eng.traineddata")]);if(!c.ok||!d.ok)throw new Error("engine files missing");core=await c.text();data=new Uint8Array(await d.arrayBuffer())}
+    const w=new Worker(URL.createObjectURL(new Blob([core,"\n",OCR_WORKER],{type:"text/javascript"}))),cbs={};let n=0;
+    w.onmessage=e=>{const cb=cbs[e.data.id];delete cbs[e.data.id];if(cb)e.data.err?cb[1](new Error(e.data.err)):cb[0](e.data)};
+    w.onerror=e=>{Object.values(cbs).forEach(cb=>cb[1](new Error(e.message||"engine error")))};
+    const call=(msg,tr)=>new Promise((res,rej)=>{const id=++n;cbs[id]=[res,rej];w.postMessage(Object.assign({id},msg),tr||[])});
+    await call({type:"init",data:data.buffer},[data.buffer]);return{call}})();eng.catch(()=>{eng=null});return eng}
+function ocr(canvas,psm,wl){const job=ocrQ.then(async()=>{const e=await ocrWorker(),blob=await new Promise(r=>canvas.toBlob(r,"image/png")),png=await blob.arrayBuffer();
+    const r=await e.call({type:"rec",png,psm:psm||11,wl:wl||""},[png]);return{text:r.text||"",words:r.words||[]}});ocrQ=job.catch(()=>{});return job}
 function prep(src,w,h){const sc=Math.min(2.2,2600/w),c=document.createElement("canvas");c.width=Math.round(w*sc);c.height=Math.round(h*sc);const x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(src,0,0,c.width,c.height);
   const im=x.getImageData(0,0,c.width,c.height),d=im.data;for(let i=0;i<d.length;i+=4){const g=.299*d[i]+.587*d[i+1]+.114*d[i+2],v=g<150?0:255;d[i]=d[i+1]=d[i+2]=v}x.putImageData(im,0,0);c.sc=sc;return c}
 /* crop part of a canvas, enlarge, optional rotation, black/white */
