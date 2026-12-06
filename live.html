@@ -395,7 +395,7 @@ function freshness(){feed(L&&L.readAt,"rAgo","rDot");feed(RN&&RN.readAt,"rAgo2",
 function confetti(){if(reduce)return;const c=$("confetti"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const P=Array.from({length:160},()=>({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*16,vy:-Math.random()*16-4,s:Math.random()*7+4,c:["#76b900","#9be000","#c6ff3d","#fff"][Math.floor(Math.random()*4)],r:Math.random()*6}));let n=0;
   (function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.45;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});if(++n<160)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})();toast(tr("🎉 הגענו ליעד היומי!","🎉 DAILY TARGET REACHED!"))}
 setInterval(()=>{if(view==="live"&&L)render(false,L)},60000);
-let tvT=0;setInterval(()=>{if(!document.body.classList.contains("disp")||!L||!RN)return;if(++tvT<3)return;tvT=0;document.querySelector(`.tab[data-v=${view==="live"?"run":"live"}]`).click()},10000);
+let tvT=0;setInterval(()=>{const fresh=D=>D&&D.readAt&&Date.now()-new Date(D.readAt)<9e5;if(!document.body.classList.contains("disp")||!fresh(L)||!fresh(RN))return;if(++tvT<3)return;tvT=0;document.querySelector(`.tab[data-v=${view==="live"?"run":"live"}]`).click()},10000);
 
 /* ================================================================== SCREEN READER (runs on the QMS computer) */
 const MON={JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11};
