@@ -576,7 +576,7 @@ $("r-pns").value=knownPNs().join(", ");$("r-pns").onchange=()=>{try{localStorage
 /* ================================================================== LIVE RUN VIEW */
 function stTot(s){const r=s.rows||[],o=r.reduce((a,x)=>({pass:a.pass+x.pass,fail:a.fail+x.fail,nff:a.nff+x.nff}),{pass:0,fail:0,nff:0});
   if(r.length===1){o.fpy=r[0].fpy;o.fpyN=r[0].fpyN}else{const den=o.pass+o.fail;o.fpy=den?Math.round(o.pass/den*1000)/10:null;o.fpyN=den?Math.min(100,Math.round((o.pass+o.nff)/den*1000)/10):null}return o}
-const fpyCol=v=>v==null?"#9aa49f":v>=95?"#9be000":v>=90?"#ffb020":"#ff5c5c";
+const fpyCol=v=>v==null?"#9aa49f":v>=70?"#9be000":v>=50?"#ffb020":"#ff5c5c";
 let alarmSt={};
 function renderRun(prev){const D=RN,box=$("runBody");
   if(!D||!(D.stations||[]).length){box.innerHTML=`<div class="card" style="grid-row:1/-1"><div class="empty"><div style="font-size:44px">🧪</div><b style="color:var(--nv);font-size:18px">${tr("מחכה לקריאה הראשונה מה-Quick dashboard","Waiting for the first Quick dashboard reading")}</b><br>${tr("במחשב של QMS: לשונית <b>📷 קורא מסך</b> ← מקור 2 ← <b>START</b> ← לבחור את דף ה-Quick dashboard.","On the QMS computer open <b>SCREEN READER</b> → source 2 → <b>START</b> and pick the Quick dashboard tab.")}</div></div>`;$("runSince").textContent="—";return}
@@ -601,7 +601,7 @@ function renderRun(prev){const D=RN,box=$("runBody");
       <div><i style="background:#8fd400"></i><b>${tr("עברו","Passed")}</b> — ${tr("עברו את הבדיקה","passed the test")}</div>
       <div><i style="background:#ff6a2a"></i><b>${tr("נפלו","Failed")}</b> — ${tr("נכשלו ולא שוחררו (Failed not NFF)","failed and not cleared (Failed not NFF)")}</div>
       <div><i style="background:#ffb020"></i><b>NFF</b> — ${tr("נכשלו, הנפילה נמחקה, הורצו שוב ועברו","failed, fail cleared, re-run and passed")}</div>
-      <div><i style="background:#9be000;border-radius:50%"></i><b>FPY</b> — ${tr("אחוז שעברו בפעם הראשונה · ירוק 95%+ · כתום 90–95% · אדום מתחת ל-90%","first-pass yield · green 95%+ · amber 90–95% · red under 90%")}</div>
+      <div><i style="background:#9be000;border-radius:50%"></i><b>FPY</b> — ${tr("אחוז שעברו בפעם הראשונה · ירוק 70%+ · כתום 50–70% · אדום מתחת ל-50%","first-pass yield · green 70%+ · amber 50–70% · red under 50%")}</div>
     </div></div></div>`;
   requestAnimationFrame(()=>setTimeout(()=>box.querySelectorAll("[data-off]").forEach(c=>c.style.strokeDashoffset=c.dataset.off),60));
 }
