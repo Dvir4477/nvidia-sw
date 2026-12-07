@@ -425,7 +425,7 @@ onmessage=async e=>{const m=e.data;try{
  if(m.type==="init"){M=await TesseractCore({});M.FS.writeFile("./eng.traineddata",new Uint8Array(m.data));api=new M.TessBaseAPI();const st=api.Init(null,"eng");if(st!==0)throw new Error("init "+st);reply(m.id,{ok:1});return}
  if(m.type==="rec"){api.SetVariable("tessedit_pageseg_mode",String(m.psm||11));api.SetVariable("tessedit_char_whitelist",m.wl||"");api.SetVariable("preserve_interword_spaces","1");
   M.FS.writeFile("/input",new Uint8Array(m.png));if(api.SetImageFile(1,0)===1)throw new Error("bad image");api.Recognize(null);
-  const text=api.GetUTF8Text()||"",words=[];try{const ri=api.GetIterator();ri.Begin();do{const t=ri.GetUTF8Text(M.RIL_WORD);if(t&&t.trim()){const b=ri.getBoundingBox(M.RIL_WORD);words.push({t:t.trim(),x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1})}}while(ri.Next(M.RIL_WORD))}catch(_){}
+  const text=api.GetUTF8Text()||"",words=[];try{const ri=api.GetIterator();ri.Begin();do{const t=ri.GetUTF8Text(M.RIL_WORD);if(t&&t.trim()){const b=ri.getBoundingBox(M.RIL_WORD);words.push({t:t.trim(),x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1})}}while(ri.Next(M.RIL_WORD));M.destroy(ri)}catch(_){}
   api.Clear();reply(m.id,{text,words})}}catch(err){reply(m.id,{err:String(err&&err.message||err)})}};`;
 async function ocrWorker(){if(eng)return eng;eng=(async()=>{let core,data;const ce=document.getElementById("ocrCore");
     if(ce){core=ce.textContent;const bs=atob(document.getElementById("ocrData").textContent.trim());data=new Uint8Array(bs.length);for(let i=0;i<bs.length;i++)data[i]=bs.charCodeAt(i)}
@@ -434,9 +434,11 @@ async function ocrWorker(){if(eng)return eng;eng=(async()=>{let core,data;const 
     w.onmessage=e=>{const cb=cbs[e.data.id];delete cbs[e.data.id];if(cb)e.data.err?cb[1](new Error(e.data.err)):cb[0](e.data)};
     w.onerror=e=>{Object.values(cbs).forEach(cb=>cb[1](new Error(e.message||"engine error")))};
     const call=(msg,tr)=>new Promise((res,rej)=>{const id=++n;cbs[id]=[res,rej];w.postMessage(Object.assign({id},msg),tr||[])});
-    await call({type:"init",data:data.buffer},[data.buffer]);return{call}})();eng.catch(()=>{eng=null});return eng}
+    await call({type:"init",data:data.buffer},[data.buffer]);return{call,w,jobs:0}})();eng.catch(()=>{eng=null});return eng}
+function killEngine(){const e=eng;eng=null;if(e)e.then(x=>{try{x.w.terminate()}catch(_){}}).catch(()=>{})}
 function ocr(canvas,psm,wl){const job=ocrQ.then(async()=>{const e=await ocrWorker(),blob=await new Promise(r=>canvas.toBlob(r,"image/png")),png=await blob.arrayBuffer();
-    const r=await e.call({type:"rec",png,psm:psm||11,wl:wl||""},[png]);return{text:r.text||"",words:r.words||[]}});ocrQ=job.catch(()=>{});return job}
+    let to;const r=await Promise.race([e.call({type:"rec",png,psm:psm||11,wl:wl||""},[png]),new Promise((_,rej)=>{to=setTimeout(()=>rej(new Error("engine timeout")),60000)})]).catch(err=>{killEngine();throw err}).finally(()=>clearTimeout(to));
+    if(++e.jobs>=150)killEngine();return{text:r.text||"",words:r.words||[]}});ocrQ=job.catch(()=>{});return job}
 function prep(src,w,h){const sc=Math.min(2.2,2600/w),c=document.createElement("canvas");c.width=Math.round(w*sc);c.height=Math.round(h*sc);const x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(src,0,0,c.width,c.height);
   const im=x.getImageData(0,0,c.width,c.height),d=im.data;for(let i=0;i<d.length;i+=4){const g=.299*d[i]+.587*d[i+1]+.114*d[i+2],v=g<150?0:255;d[i]=d[i+1]=d[i+2]=v}x.putImageData(im,0,0);c.sc=sc;return c}
 /* crop part of a canvas, enlarge, optional rotation, black/white */
@@ -453,7 +455,11 @@ function makeSource(k,read){const S={k,stream:null,cap:null,timer:null,busy:fals
   S.kv=pairs=>{el("kv").innerHTML=pairs.map(([a,b])=>`<span>${esc(a)}</span><b>${esc(b)}</b>`).join("");el("at").textContent=fmtT(new Date())+":"+pad(new Date().getSeconds())};
   S.stop=()=>{if(S.timer){S.timer.terminate();S.timer=null}if(S.stream){S.stream.getTracks().forEach(t=>t.stop());S.stream=null}S.cap=null;el("state").textContent=tr("■ עצור","■ STOPPED");el("state").style.color="";
     if(!Object.values(SRC).some(x=>x.stream)){try{wake&&wake.release()}catch(e){}wake=null}};
-  S.grab=async()=>{if(!S.stream||S.busy)return;S.busy=true;try{const bmp=S.cap?await S.cap.grabFrame():await createImageBitmap(el("prev"));await read(S,bmp,bmp.width,bmp.height,false)}catch(e){}finally{S.busy=false}};
+  S.grab=async()=>{if(!S.stream)return;if(S.busy&&Date.now()-S.busyAt<120000)return;S.busy=true;S.busyAt=Date.now();let bmp=null;
+    try{try{bmp=S.cap?await S.cap.grabFrame():null}catch(e){S.cap=null}
+      if(!bmp){const v=el("prev");if(v.readyState<2)await v.play().catch(()=>{});bmp=await createImageBitmap(v)}
+      await read(S,bmp,bmp.width,bmp.height,false);S.n=(S.n||0)+1}
+    catch(e){S.kv([["STATUS","⚠ "+(e&&e.message||e)]])}finally{try{bmp&&bmp.close&&bmp.close()}catch(_){}S.busy=false}};
   S.start=async()=>{if(S.stream)S.stop();try{S.stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:1,displaySurface:"browser"},audio:false,preferCurrentTab:false,selfBrowserSurface:"exclude",surfaceSwitching:"include",monitorTypeSurfaces:"exclude"})}catch(e){toast(tr("שיתוף המסך לא אושר","SCREEN SHARE WAS NOT ALLOWED"));return}
     const v=el("prev");v.srcObject=S.stream;await v.play().catch(()=>{});const track=S.stream.getVideoTracks()[0];S.cap=("ImageCapture" in window)?new ImageCapture(track):null;track.addEventListener("ended",S.stop);
     const surf=(track.getSettings&&track.getSettings().displaySurface)||"";S.surf=surf;
@@ -464,7 +470,7 @@ function makeSource(k,read){const S={k,stream:null,cap:null,timer:null,busy:fals
     ocrWorker().catch(()=>toast(tr("לא הצלחתי לטעון זיהוי טקסט","COULD NOT LOAD TEXT RECOGNITION")));
     const sec=+$("every").value||10,blob=new Blob([`setInterval(()=>postMessage(1),${sec*1000})`],{type:"text/javascript"});S.timer=new Worker(URL.createObjectURL(blob));S.timer.onmessage=S.grab;setTimeout(S.grab,1500)};
   el("start").onclick=S.start;el("stop").onclick=S.stop;
-  el("test").onchange=async()=>{const f=el("test").files[0];if(!f)return;const bmp=await createImageBitmap(f);S.kv([["STATUS",tr("קורא תמונת בדיקה…","READING TEST IMAGE…")]]);
+  el("test").onchange=async()=>{const f=el("test").files[0];if(!f)return;const bmp=await createImageBitmap(f);setTimeout(()=>{try{bmp.close()}catch(_){}},180000);S.kv([["STATUS",tr("קורא תמונת בדיקה…","READING TEST IMAGE…")]]);
     while(S.busy)await new Promise(r=>setTimeout(r,200));S.busy=true;try{await read(S,bmp,bmp.width,bmp.height,true)}finally{S.busy=false}el("test").value=""};
   SRC[k]=S;return S}
 $("every").onchange=()=>{if(Object.values(SRC).some(s=>s.stream)){Object.values(SRC).forEach(s=>s.stop());toast(tr("לחץ START שוב כדי להחיל","PRESS START AGAIN TO APPLY"))}};
