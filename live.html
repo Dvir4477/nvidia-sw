@@ -285,7 +285,7 @@ function applyLang(){document.documentElement.lang=LANG;document.documentElement
   document.querySelectorAll("[data-he]").forEach(el=>el.textContent=LANG==="he"?el.dataset.he:el.dataset.en);
   $("langBtn").textContent=LANG==="he"?"EN":"עב";
   $("stepsList").innerHTML=tr(
-    "<li>ב-Chrome לפתוח בשתי לשוניות את דף <b>WB Performance</b> ואת ה-<b>Quick dashboard</b>.</li><li>לפתוח את הדף הזה <b>בחלון נפרד</b>.</li><li>בכל מקור ללחוץ <b>▶ START</b> ולבחור את הלשונית המתאימה.</li><li>להשאיר הכל פתוח — הקריאה רצה לבד.</li>",
+    "<li>ב-Chrome לפתוח בחלון אחד את <b>WB Performance</b> ואת ה-<b>Quick dashboard</b> (שתי לשוניות).</li><li>לפתוח את הדף הזה <b>בחלון Chrome נפרד</b>.</li><li>בכל מקור ללחוץ <b>▶ START</b>, ובחלון השיתוף לבחור בלשונית העליונה <b>\"לשונית Chrome\"</b> (ולא \"חלון\" או \"כל המסך\") ואת הלשונית המתאימה.</li><li>עכשיו אפשר להעביר את הדשבורד למסך מלא — הקריאה ממשיכה ברקע. רק <b>לא למזער</b> את החלון של QMS.</li>",
     "<li>In Chrome open the <b>WB Performance</b> page and the <b>Quick dashboard</b> in two tabs.</li><li>Open this page in a <b>separate</b> window.</li><li>In each source press <b>▶ START</b> and pick its tab.</li><li>Leave everything open — it reads by itself.</li>");
   if(typeof render==="function"){render(false,L);renderRun();freshness()}}
 $("langBtn").onclick=()=>{LANG=LANG==="he"?"en":"he";try{localStorage.setItem("NVSW_LANG",LANG)}catch(e){}applyLang()};
@@ -454,9 +454,12 @@ function makeSource(k,read){const S={k,stream:null,cap:null,timer:null,busy:fals
   S.stop=()=>{if(S.timer){S.timer.terminate();S.timer=null}if(S.stream){S.stream.getTracks().forEach(t=>t.stop());S.stream=null}S.cap=null;el("state").textContent=tr("■ עצור","■ STOPPED");el("state").style.color="";
     if(!Object.values(SRC).some(x=>x.stream)){try{wake&&wake.release()}catch(e){}wake=null}};
   S.grab=async()=>{if(!S.stream||S.busy)return;S.busy=true;try{const bmp=S.cap?await S.cap.grabFrame():await createImageBitmap(el("prev"));await read(S,bmp,bmp.width,bmp.height,false)}catch(e){}finally{S.busy=false}};
-  S.start=async()=>{if(S.stream)S.stop();try{S.stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:1},audio:false,preferCurrentTab:false,selfBrowserSurface:"exclude"})}catch(e){toast(tr("שיתוף המסך לא אושר","SCREEN SHARE WAS NOT ALLOWED"));return}
+  S.start=async()=>{if(S.stream)S.stop();try{S.stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:1,displaySurface:"browser"},audio:false,preferCurrentTab:false,selfBrowserSurface:"exclude",surfaceSwitching:"include",monitorTypeSurfaces:"exclude"})}catch(e){toast(tr("שיתוף המסך לא אושר","SCREEN SHARE WAS NOT ALLOWED"));return}
     const v=el("prev");v.srcObject=S.stream;await v.play().catch(()=>{});const track=S.stream.getVideoTracks()[0];S.cap=("ImageCapture" in window)?new ImageCapture(track):null;track.addEventListener("ended",S.stop);
-    el("state").textContent=tr("● רץ","● RUNNING");el("state").style.color="var(--nv2)";
+    const surf=(track.getSettings&&track.getSettings().displaySurface)||"";S.surf=surf;
+    if(surf&&surf!=="browser"){el("state").textContent=tr("⚠ רץ — אבל לא על לשונית","⚠ RUNNING — not a tab");el("state").style.color="var(--amber)";
+      toast(tr("עדיף לבחור 'לשונית Chrome' ולא חלון/מסך — אחרת כשהדשבורד במסך מלא הקריאה נעצרת","Pick a 'Chrome tab', not a window/screen"))}
+    else{el("state").textContent=tr("● רץ","● RUNNING");el("state").style.color="var(--nv2)"}
     try{if(!wake)wake=await navigator.wakeLock.request("screen")}catch(e){}
     ocrWorker().catch(()=>toast(tr("לא הצלחתי לטעון זיהוי טקסט","COULD NOT LOAD TEXT RECOGNITION")));
     const sec=+$("every").value||10,blob=new Blob([`setInterval(()=>postMessage(1),${sec*1000})`],{type:"text/javascript"});S.timer=new Worker(URL.createObjectURL(blob));S.timer.onmessage=S.grab;setTimeout(S.grab,1500)};
@@ -467,7 +470,10 @@ function makeSource(k,read){const S={k,stream:null,cap:null,timer:null,busy:fals
 $("every").onchange=()=>{if(Object.values(SRC).some(s=>s.stream)){Object.values(SRC).forEach(s=>s.stop());toast(tr("לחץ START שוב כדי להחיל","PRESS START AGAIN TO APPLY"))}};
 
 /* ---------- source 1: WB Performance → LIVE BUILD ---------- */
-async function readBuild(S,src,w,h,test){try{const r=await ocr(prep(src,w,h),11),txt=r.text;$("b-raw").textContent=txt;const P=parseQms(txt);showBuild(S,P);if(P.ok&&!test)await considerBuild(S,P)}catch(e){S.kv([["STATUS","OCR ERROR — "+(e&&e.message||e)]])}}
+function frameProblem(src,w,h,txt){const c=document.createElement("canvas");c.width=64;c.height=36;const g=c.getContext("2d");g.drawImage(src,0,0,64,36);const d=g.getImageData(0,0,64,36).data;let mx=0,mn=255;for(let i=0;i<d.length;i+=4){const v=(d[i]+d[i+1]+d[i+2])/3;if(v>mx)mx=v;if(v<mn)mn=v}
+  if(mx-mn<12)return tr("התמונה המצולמת ריקה/שחורה — החלון של QMS ממוזער או שהמסך כבוי/נעול","captured image is blank — QMS window minimized or screen locked");
+  if(txt!=null&&/SCREEN\s*READER|QMS\s*LIVE\s*FEED|LIVE\s*RUN|LIVE\s*BUILD|הרצות חיות|קורא מסך/i.test(txt))return tr("מצולם הדשבורד עצמו ולא QMS — STOP ואז START ולבחור את לשונית QMS","this dashboard itself is being captured, not QMS — STOP, START and pick the QMS tab");return null}
+async function readBuild(S,src,w,h,test){try{const bad0=frameProblem(src,w,h,null);if(bad0){S.kv([["STATUS","⚠ "+bad0]]);return}const r=await ocr(prep(src,w,h),11),txt=r.text;$("b-raw").textContent=txt;const bad=frameProblem(src,w,h,txt);if(bad){S.kv([["STATUS","⚠ "+bad]]);return}const P=parseQms(txt);showBuild(S,P);if(P.ok&&!test)await considerBuild(S,P)}catch(e){S.kv([["STATUS","OCR ERROR — "+(e&&e.message||e)]])}}
 function showBuild(S,P){if(!P.rows.length){S.kv([["STATUS",tr("לא נמצאו מספרים — האם דף WB Performance גלוי?","NUMBERS NOT FOUND — is the WB Performance page visible?")]]);return}
   const kv=[["STATUS",P.ok?tr("✓ נקרא תקין","✓ READ OK"):tr("⚠ לא בטוח — לא נשלח","⚠ UNSURE — ignored")+((P.notes||[]).length?" · "+P.notes.join(" · "):"")]];P.rows.forEach(r=>kv.push([`${r.station} @ ${r.pn}`,`${r.qty} / ${r.exp} (${r.pct}%) · daily ${r.daily}`]));kv.push([tr("משמרת מ-","SHIFT SINCE"),P.since?fmtT(new Date(P.since)):"—"]);S.kv(kv)}
 function near(a,b){a=String(a);b=String(b);if(a===b)return true;if(Math.abs(a.length-b.length)>1)return false;let d=0;for(let i=0,j=0;i<a.length||j<b.length;){if(a[i]===b[j]){i++;j++;continue}if(++d>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return true}
@@ -551,10 +557,10 @@ async function parseRun(full,W,H,words,text){
       st.rows.push({pn,desc,pass,fail,nff,fpy,fpyN})}
   }
   return{ok:ok&&stations.length>0,stations,since,notes}}
-async function readRun(S,src,w,h,test){try{
+async function readRun(S,src,w,h,test){try{const bad0=frameProblem(src,w,h,null);if(bad0){S.kv([["STATUS","⚠ "+bad0]]);return}
     const full=document.createElement("canvas");full.width=w;full.height=h;full.getContext("2d").drawImage(src,0,0);
     const pc=prep(src,w,h),r=await ocr(pc,11),sc=pc.sc,words=r.words.map(q=>({t:q.t,x0:q.x0/sc,y0:q.y0/sc,x1:q.x1/sc,y1:q.y1/sc}));
-    $("r-raw").textContent=r.text;const P=await parseRun(full,w,h,words,r.text);showRun(S,P);if(P.ok&&!test)await considerRun(S,P)}
+    $("r-raw").textContent=r.text;{const bad=frameProblem(src,w,h,r.text);if(bad){S.kv([["STATUS","⚠ "+bad]]);return}}const P=await parseRun(full,w,h,words,r.text);showRun(S,P);if(P.ok&&!test)await considerRun(S,P)}
   catch(e){S.kv([["STATUS","ERROR — "+(e&&e.message||e)]])}}
 function showRun(S,P){if(!P.stations.length){S.kv([["STATUS",tr("לא נמצאו תחנות — האם דף Quick dashboard גלוי?","NO STATIONS FOUND — is the Quick dashboard visible?")]]);return}
   const kv=[["STATUS",P.ok?tr("✓ נקרא תקין","✓ READ OK"):tr("⚠ לא בטוח — לא נשלח","⚠ UNSURE — ignored")+(P.notes.length?" · "+P.notes.join(" · "):"")]];
