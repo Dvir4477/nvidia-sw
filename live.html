@@ -171,6 +171,8 @@ pre.ocr{white-space:pre-wrap;background:#030504;border:1px solid var(--line2);bo
 .evl{flex:1;min-height:0;overflow:auto;padding:6px 14px}
 .ev{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;padding:7px 4px;border-bottom:1px solid #1a231e;font-size:13.5px}.ev.fail span:last-child{color:#ff7a7a;font-weight:800}.ev.nff span:last-child{color:var(--amber);font-weight:800}
 .leg{display:grid;gap:8px;font-size:13px;color:#d5ddd8;overflow:auto}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:7px;vertical-align:-1px}
+.rstbtn{margin-inline-start:10px;padding:7px 12px;font-size:12px}
+.cfm{position:fixed;inset:0;background:rgba(0,0,0,.7);display:grid;place-items:center;z-index:300}.cfm .box{background:#0c1310;border:1px solid rgba(255,92,92,.5);border-radius:16px;padding:22px 24px;max-width:420px;width:calc(100% - 32px);box-shadow:0 20px 60px rgba(0,0,0,.6)}.cfm h3{margin:0 0 8px;color:#ff7a7a;font-size:20px}.cfm p{margin:0 0 18px;color:#d5ddd8;font-size:14px;line-height:1.6}.cfm .row{display:flex;gap:10px;justify-content:flex-end}
 .rgrid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.rgrid2 video{width:100%;border-radius:10px;border:1px solid var(--line);background:#000;display:block;aspect-ratio:16/9;object-fit:contain;margin-bottom:12px}
 @media (max-width:1250px){.rgrid2{grid-template-columns:1fr}}
 @media (max-width:1000px),(max-height:619px){.stage.fit #v-run.on{display:block}.stage.fit #runBody{grid-template-rows:none}.stmid{container-type:normal}.ring{width:140px}.rc b{font-size:28px}.rn-top{grid-template-columns:1fr!important;grid-template-rows:none}.rn-bot{grid-template-columns:1fr;grid-template-rows:none}.evl{max-height:260px}}
@@ -224,11 +226,11 @@ pre.ocr{white-space:pre-wrap;background:#030504;border:1px solid var(--line2);bo
     </header>
     <div class="stage fit" id="stage">
       <section class="view on" id="v-live">
-        <div class="phead"><div><h1 data-he="כמה בנינו היום" data-en="LIVE BUILD">LIVE BUILD</h1><h2 data-he="תחנה אחרונה בבנייה · 1675" data-en="LAST BUILD STATION · 1675">LAST BUILD STATION · 1675</h2></div><div class="line"></div><span class="badge" id="sinceBadge">—</span></div>
+        <div class="phead"><div><h1 data-he="כמה בנינו היום" data-en="LIVE BUILD">LIVE BUILD</h1><h2 data-he="תחנה אחרונה בבנייה · 1675" data-en="LAST BUILD STATION · 1675">LAST BUILD STATION · 1675</h2></div><div class="line"></div><span class="badge" id="sinceBadge">—</span><button class="btn r editonly rstbtn" onclick="askReset('build')" data-he="↺ איפוס נתונים" data-en="↺ RESET DATA">↺ RESET DATA</button></div>
         <div id="liveBody"></div>
       </section>
       <section class="view" id="v-run">
-        <div class="phead"><div><h1 data-he="הרצות חיות" data-en="LIVE RUN">LIVE RUN</h1><h2 data-he="בדיקות · QUICK DASHBOARD" data-en="TEST STATIONS · QUICK DASHBOARD">TEST STATIONS · QUICK DASHBOARD</h2></div><div class="line"></div><span class="badge" id="runSince">—</span></div>
+        <div class="phead"><div><h1 data-he="הרצות חיות" data-en="LIVE RUN">LIVE RUN</h1><h2 data-he="בדיקות · QUICK DASHBOARD" data-en="TEST STATIONS · QUICK DASHBOARD">TEST STATIONS · QUICK DASHBOARD</h2></div><div class="line"></div><span class="badge" id="runSince">—</span><button class="btn r editonly rstbtn" onclick="askReset('run')" data-he="↺ איפוס נתונים" data-en="↺ RESET DATA">↺ RESET DATA</button></div>
         <div id="runBody"></div>
       </section>
       <section class="view" id="v-reader">
@@ -317,9 +319,9 @@ function codeModal(msg){$("modal").innerHTML=`<h3 style="margin:0 0 10px;color:v
 async function start(code){$("syncChip").textContent=tr("מתחבר…","CONNECTING…");const lib=await loadFs();if(!lib){localMode();return}
   F=lib.f;const app=lib.a.getApps().length?lib.a.getApps()[0]:lib.a.initializeApp(FB_CONFIG);let store;try{store=F.initializeFirestore(app,{localCache:F.persistentLocalCache()})}catch(e){store=F.getFirestore(app)}
   docRef=F.doc(store,"boards",code,"live","wb");runRef=F.doc(store,"boards",code,"live","run");
-  F.onSnapshot(runRef,s=>{if(!s.exists())return;const d=s.data();if(RN&&RN.readAt&&d.readAt&&d.readAt<RN.readAt)return;const prev=RN;RN=d;
+  F.onSnapshot(runRef,s=>{if(!s.exists())return;const d=s.data();if(RN&&RN.readAt&&d.readAt&&d.readAt<RN.readAt)return;if(d.reset){RN=null;renderRun();freshness();return}const prev=RN;RN=d;
     if(prev&&prev.since===d.since){const nev=(d.events||[]).filter(e=>!(prev.events||[]).some(p=>p.t===e.t&&p.st===e.st&&p.kind===e.kind));if(nev.length)alarm(nev)}if(view==="run")renderRun(prev);freshness()},()=>{});
-  F.onSnapshot(docRef,s=>{$("syncChip").dataset.he="● מסונכרן";$("syncChip").dataset.en="● LIVE SYNC";$("syncChip").textContent=tr("● מסונכרן","● LIVE SYNC");if(!s.exists()){if(!L)render();return}const d=s.data();if(L&&L.readAt&&d.readAt&&d.readAt<L.readAt)return;const prev=L;L=d;render(!prev,prev)},
+  F.onSnapshot(docRef,s=>{$("syncChip").dataset.he="● מסונכרן";$("syncChip").dataset.en="● LIVE SYNC";$("syncChip").textContent=tr("● מסונכרן","● LIVE SYNC");if(!s.exists()){if(!L)render();return}const d=s.data();if(L&&L.readAt&&d.readAt&&d.readAt<L.readAt)return;if(d.reset){L=null;CH=null;render(true);freshness();return}const prev=L;L=d;render(!prev,prev)},
     err=>{if(err.code==="permission-denied"){try{localStorage.removeItem(CODE_KEY)}catch(e){}codeModal(tr("קוד הגישה לא התקבל.","That access code was not accepted."))}else localMode()})}
 (function(){try{const j=localStorage.getItem(LOCAL_KEY);if(j)L=JSON.parse(j);const k=localStorage.getItem(RUN_KEY);if(k)RN=JSON.parse(k)}catch(e){}const c=getCode();if(c)start(c);else localMode()})();
 
@@ -589,6 +591,18 @@ async function considerRun(S,P){const since=P.since||(RN&&RN.since&&Date.now()-n
   if(runRef&&F){try{await F.setDoc(runRef,nd)}catch(e){}}}
 
 makeSource("b",readBuild);makeSource("r",readRun);
+/* ---------- reset ---------- */
+function askReset(k){const run=k==="run",box=document.createElement("div");box.className="cfm";
+  box.innerHTML=`<div class="box"><h3>${tr("לאפס את הנתונים?","RESET THE DATA?")}</h3><p>${run?tr("כל המספרים של ההרצות (עברו / נפלו / NFF) ויומן הנפילות יימחקו. הקורא ימשיך לרוץ ויתחיל לספור מחדש מהקריאה הבאה.","All LIVE RUN numbers and the failure log will be cleared. The reader keeps running and starts again from the next reading."):tr("כל נתוני הבנייה והגרף של המשמרת יימחקו. הקורא ימשיך לרוץ ויתחיל לספור מחדש מהקריאה הבאה.","All LIVE BUILD numbers and the shift graph will be cleared. The reader keeps running and starts again from the next reading.")}</p>
+    <div class="row"><button class="btn" id="cfmNo">${tr("ביטול","CANCEL")}</button><button class="btn r" id="cfmYes">${tr("↺ כן, לאפס","↺ YES, RESET")}</button></div></div>`;
+  document.body.appendChild(box);box.onclick=e=>{if(e.target===box)box.remove()};$("cfmNo").onclick=()=>box.remove();$("cfmYes").onclick=()=>{box.remove();doReset(k)}}
+window.askReset=askReset;
+async function doReset(k){const run=k==="run",S=SRC[run?"r":"b"],stamp={reset:true,readAt:new Date().toISOString()};
+  if(S){S.cand=null;S.candN=0;S.lastCommit=""}
+  if(run){RN=null;alarmSt={};try{localStorage.removeItem(RUN_KEY)}catch(e){}renderRun()}
+  else{L=null;try{localStorage.removeItem(LOCAL_KEY)}catch(e){}CH=null;render(true)}
+  freshness();toast(tr("✓ הנתונים אופסו","✓ DATA RESET"));
+  const ref=run?runRef:docRef;if(ref&&F){try{await F.setDoc(ref,stamp)}catch(e){}}}
 $("r-pns").value=knownPNs().join(", ");$("r-pns").onchange=()=>{try{localStorage.setItem("NVSW_RUN_PNS",$("r-pns").value)}catch(e){}};
 
 /* ================================================================== LIVE RUN VIEW */
