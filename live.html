@@ -500,7 +500,7 @@ async function considerBuild(S,P){const key=JSON.stringify([P.since,P.rows.map(r
 
 /* ---------- source 2: Quick Dashboard → LIVE RUN ---------- */
 function hsv(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,mx?d/mx:0,mx/255]}
-function bucket(r,g,b){const[h,s,v]=hsv(r,g,b);if(s<.55||v<.45)return 0;if(h>=60&&h<=110)return 1;if(h>=34&&h<58)return 3;if(h>=6&&h<34)return 2;return 0} // 1 pass · 2 failed not NFF · 3 NFF
+function bucket(r,g,b){const[h,s,v]=hsv(r,g,b);if(s<.3||v<.45)return 0;if(h>=60&&h<=110)return 1;if(h>=34&&h<58)return 3;if(h>=6&&h<34)return 2;return 0} // 1 pass · 2 failed not NFF · 3 NFF
 function lev(a,b){a=String(a);b=String(b);const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
 function knownPNs(){try{return(localStorage.getItem("NVSW_RUN_PNS")||"MLSA004350").split(/[\s,;]+/).map(s=>s.trim().toUpperCase()).filter(Boolean)}catch(e){return["MLSA004350"]}}
 function cleanPN(raw){const lines=String(raw).split(/\n/).map(s=>s.trim()).filter(Boolean);if(!lines.length)return{pn:"",desc:""};
@@ -526,7 +526,8 @@ async function parseRun(full,W,H,words,text){
   const stations=[];let ok=true;
   for(let i=0;i<TT.length;i++){const t=TT[i],y0=Math.round(t.y1+3),y1=Math.round(i+1<TT.length?TT[i+1].y0-3:H-1),st={st:t.st,name:t.name,rows:[]};stations.push(st);
     const cnt=new Uint16Array(W);for(let y=y0;y<=y1;y++){const o=y*W;for(let x=0;x<W;x++)if(M[o+x])cnt[x]++}
-    const bars=[];for(let x=0;x<W;){if(cnt[x]>=6){let e=x;while(e+1<W&&cnt[e+1]>=6)e++;if(e-x+1>=14)bars.push({x0:x,x1:e});x=e+1}else x++}
+    const runs=[];for(let x=0;x<W;){if(cnt[x]>=6){let e=x;while(e+1<W&&cnt[e+1]>=6)e++;runs.push({x0:x,x1:e});x=e+1}else x++}
+    const bars=[];runs.forEach(r=>{const l=bars[bars.length-1];if(l&&r.x0-l.x1<=25)l.x1=r.x1;else bars.push(r)});for(let i=bars.length-1;i>=0;i--)if(bars[i].x1-bars[i].x0+1<14)bars.splice(i,1);
     const med=a=>{const s=a.slice().sort((p,q)=>p-q);return(s[1]+s[2])/2};
     const good=[];for(const b of bars){const bw=b.x1-b.x0+1,xs=[.1,.18,.82,.9].map(f=>Math.round(b.x0+f*bw));
       const ms=xs.map(x=>{const h=[0,0,0,0],top=[1e9,1e9,1e9,1e9],bot=[-1,-1,-1,-1];for(let y=y0;y<=y1;y++){const c=M[y*W+x];if(c){h[c]++;if(y<top[c])top[c]=y;if(y>bot[c])bot[c]=y}}return{h,top,bot}});
@@ -536,18 +537,24 @@ async function parseRun(full,W,H,words,text){
     // y axis: find where the plot starts (the gridline at the bar bottom), then read the axis numbers left of it
     const b0=good[0];let plotLeft=-1,bestRun=0;
     for(let yy=Math.round(b0.bottom)-2;yy<=Math.round(b0.bottom)+3;yy++){if(yy<0||yy>=H)continue;let x=b0.x0-3,run=0;while(x>0){const l=lum(x,yy);if(l<120||l>249)break;run++;x--}if(run>bestRun){bestRun=run;plotLeft=x+1}}
-    if(bestRun<40){ok=false;notes.push(t.st+": "+tr("לא נמצא ציר","axis not found"));continue}
+    if(bestRun<40){st.bad=true;notes.push(t.st+": "+tr("לא נמצא ציר","axis not found"));continue}
     const yA=y0,yB=Math.min(H-1,Math.round(b0.bottom)+14);let xr=-1,xl=-1,gap=0;
     for(let x=plotLeft-3;x>=Math.max(0,plotLeft-90);x--){let dark=false;for(let y=yA;y<=yB;y++)if(lum(x,y)<170){dark=true;break}
       if(dark){if(xr<0)xr=x;xl=x;gap=0}else if(xr>=0&&++gap>=3)break}
-    if(xr<0){ok=false;notes.push(t.st+": "+tr("לא נמצאו מספרי ציר","no axis numbers"));continue}
+    if(xr<0){st.bad=true;notes.push(t.st+": "+tr("לא נמצאו מספרי ציר","no axis numbers"));continue}
     const cl=[];let rs=-1;for(let y=yA;y<=yB+1;y++){let dark=false;if(y<=yB)for(let x=xl;x<=xr;x++)if(lum(x,y)<170){dark=true;break}
-      if(dark&&rs<0)rs=y;if(!dark&&rs>=0){if(y-rs>=4)cl.push((rs+y-1)/2);rs=-1}}
-    const ax=await ocrCached(cropBW(full,Math.max(0,xl-2),yA,xr-xl+5,yB-yA+1,5,170),6,"0123456789.");
-    const nums=(ax.text.match(/\d+(?:\.\d+)?/g)||[]).map(Number);
-    if(nums.length<2||cl.length<2){ok=false;notes.push(t.st+": "+tr("ציר לא נקרא","axis unreadable"));continue}
-    const vF=nums[0],vL=nums[nums.length-1],cF=cl[0],cL=cl[cl.length-1],ppu=(cL-cF)/(vF-vL);
-    if(!(ppu>0)||!isFinite(ppu)){ok=false;notes.push(t.st+": "+tr("ציר לא תקין","bad axis"));continue}
+      if(dark&&rs<0)rs=y;if(!dark&&rs>=0){if(y-rs>=4)cl.push({c:(rs+y-1)/2,a:rs,b:y-1});rs=-1}}
+    if(cl.length<2){st.bad=true;notes.push(t.st+": "+tr("ציר לא נקרא","axis unreadable"));continue}
+    // read the top and the bottom axis number on their own (the rotated "Qty" sits in the middle and can't spoil them)
+    const readLab=async q=>{const r=await ocrCached(cropBW(full,Math.max(0,xl-3),Math.max(0,q.a-3),xr-xl+7,q.b-q.a+7,6,175),7,"0123456789.");return(r.text.match(/\d+(?:\.\d*)?/)||[""])[0]};
+    let tT=await readLab(cl[0]),tB=await readLab(cl[cl.length-1]);
+    // decimals: "1.00 … 0.00" may come back as "100 … 000" — the zero-padded bottom label gives it away
+    const dec=x=>x.includes(".")?x.split(".")[1].length:(x.length>1&&x[0]==="0"?x.length-1:0),nd=Math.max(dec(tT),dec(tB));
+    const num=x=>{if(!x)return NaN;if(x.includes("."))return parseFloat(x);return nd&&x.length>nd?parseFloat(x.slice(0,x.length-nd)+"."+x.slice(-nd)):nd?parseFloat("0."+x.padStart(nd,"0")):parseFloat(x)};
+    let vF=num(tT),vL=num(tB),cF=cl[0].c,cL=cl[cl.length-1].c;
+    if(!(vF>vL)){const ax=await ocrCached(cropBW(full,Math.max(0,xl-2),yA,xr-xl+5,yB-yA+1,5,170),6,"0123456789.");const nums=(ax.text.match(/\d+(?:\.\d+)?/g)||[]).map(Number);if(nums.length>=2){vF=nums[0];vL=nums[nums.length-1]}}
+    const ppu=(cL-cF)/(vF-vL);
+    if(!(ppu>0)||!isFinite(ppu)){st.bad=true;notes.push(t.st+": "+tr("ציר לא תקין","bad axis")+` (${tT||"?"}/${tB||"?"})`);continue}
     const val=y=>vF-(y-.5-cF)/ppu;
     for(const b of good){
       const pass=b.G?Math.max(0,Math.round(val(b.gTop))):0,hF=b.F/ppu,hN=b.N/ppu;
@@ -558,25 +565,26 @@ async function parseRun(full,W,H,words,text){
       if(fP!=null&&Math.abs(fP-Math.round(fP))<.25&&Math.abs(fP-hF)<Math.max(1.5,hF*.25))fail=Math.round(fP);else fail=Math.round(hF);
       const nP=fpyN!=null?fpyN/100*(pass+fail)-pass:null;
       if(nP!=null&&!(fpy===100&&fpyN===100&&hN>.6)&&Math.abs(nP-Math.round(nP))<.25&&Math.abs(nP-hN)<Math.max(1.5,hN*.25))nff=Math.max(0,Math.round(nP));else nff=Math.round(hN);
-      const offPx=[(hF-fail)*ppu,(hN-nff)*ppu].map(Math.abs);if(offPx.some(v=>v>Math.max(2.5,ppu*.42))&&fail!==Math.round(fP??-9)){ok=false;notes.push(t.st+": "+tr("גובה פס לא חד","unclear bar height"))}
+      const offPx=[(hF-fail)*ppu,(hN-nff)*ppu].map(Math.abs);if(offPx.some(v=>v>Math.max(2.5,ppu*.42))&&fail!==Math.round(fP??-9)){st.bad=true;notes.push(t.st+": "+tr("גובה פס לא חד","unclear bar height"))}
       if(fpy==null&&pass+fail>0){fpy=Math.round(pass/(pass+fail)*1000)/10;fpyN=Math.min(100,Math.round((pass+nff)/(pass+fail)*1000)/10)}
       const cx=Math.round((b.x0+b.x1)/2),lw=Math.round(Math.min(140,Math.max(100,(b.x1-b.x0)*.45))),ly=Math.min(H-2,Math.round(b.bottom)+3),lh=Math.min(Math.round(lw*.6),76,H-ly-1);
       let pn="",desc="";if(lh>20){const r=await ocrCached(cropBW(full,Math.max(0,cx-lw/2),ly,lw,lh,4,200,55),6);({pn,desc}=cleanPN(r.text))}
       st.rows.push({pn,desc,pass,fail,nff,fpy,fpyN})}
   }
-  return{ok:ok&&stations.length>0,stations,since,notes}}
+  return{ok:ok&&stations.some(s=>!s.bad),stations,since,notes}}
 async function readRun(S,src,w,h,test){try{const bad0=frameProblem(src,w,h,null);if(bad0){S.kv([["STATUS","⚠ "+bad0]]);return}
     const full=document.createElement("canvas");full.width=w;full.height=h;full.getContext("2d").drawImage(src,0,0);
     const pc=prep(src,w,h),r=await ocr(pc,11),sc=pc.sc,words=r.words.map(q=>({t:q.t,x0:q.x0/sc,y0:q.y0/sc,x1:q.x1/sc,y1:q.y1/sc}));
     $("r-raw").textContent=r.text;{const bad=frameProblem(src,w,h,r.text);if(bad){S.kv([["STATUS","⚠ "+bad]]);return}}const P=await parseRun(full,w,h,words,r.text);showRun(S,P);if(P.ok&&!test)await considerRun(S,P)}
   catch(e){S.kv([["STATUS","ERROR — "+(e&&e.message||e)]])}}
 function showRun(S,P){if(!P.stations.length){S.kv([["STATUS",tr("לא נמצאו תחנות — האם דף Quick dashboard גלוי?","NO STATIONS FOUND — is the Quick dashboard visible?")]]);return}
-  const kv=[["STATUS",P.ok?tr("✓ נקרא תקין","✓ READ OK"):tr("⚠ לא בטוח — לא נשלח","⚠ UNSURE — ignored")+(P.notes.length?" · "+P.notes.join(" · "):"")]];
-  P.stations.forEach(s=>{if(!s.rows.length)kv.push([`${s.st} ${s.name}`,tr("אין נתונים","no data")]);s.rows.forEach(r=>kv.push([`${s.st} ${s.name}${r.pn?" · "+r.pn:""}`,tr(`עברו ${r.pass} · נפלו ${r.fail} · NFF ${r.nff} · FPY ${r.fpy??"—"}%`,`pass ${r.pass} · fail ${r.fail} · NFF ${r.nff} · FPY ${r.fpy??"—"}%`)]))});
+  const kv=[["STATUS",(P.ok?tr("✓ נקרא תקין","✓ READ OK"):tr("⚠ לא בטוח — לא נשלח","⚠ UNSURE — ignored"))+(P.notes.length?" · "+P.notes.join(" · "):"")]];
+  P.stations.forEach(s=>{if(s.bad)kv.push([`${s.st} ${s.name}`,tr("⚠ לא נקרא — נשאר הערך הקודם","⚠ not read — keeping last value")]);else if(!s.rows.length)kv.push([`${s.st} ${s.name}`,tr("אין נתונים","no data")]);s.rows.forEach(r=>kv.push([`${s.st} ${s.name}${r.pn?" · "+r.pn:""}`,tr(`עברו ${r.pass} · נפלו ${r.fail} · NFF ${r.nff} · FPY ${r.fpy??"—"}%`,`pass ${r.pass} · fail ${r.fail} · NFF ${r.nff} · FPY ${r.fpy??"—"}%`)]))});
   kv.push([tr("משמרת מ-","SHIFT SINCE"),P.since?fmtT(new Date(P.since)):"—"]);S.kv(kv)}
 async function considerRun(S,P){const since=P.since||(RN&&RN.since&&Date.now()-new Date(RN.since)<13*36e5?RN.since:defaultSince());
   // keep stable labels when OCR wobbles on the slanted part-number text
   const prevSt={};((RN&&RN.stations)||[]).forEach(s=>prevSt[s.st]=s);
+  P.stations=P.stations.map(s=>s.bad?(prevSt[s.st]?JSON.parse(JSON.stringify(prevSt[s.st])):{st:s.st,name:s.name,rows:[]}):s);
   P.stations.forEach(s=>{const o=prevSt[s.st];if(!s.name&&o)s.name=o.name;s.rows.forEach((r,i)=>{const q=o&&o.rows[i];if(!q)return;if(!r.pn||(q.pn&&lev(q.pn,r.pn)<=3))r.pn=q.pn||r.pn;if(!r.desc||(q.desc&&lev(q.desc,r.desc)<=3))r.desc=q.desc||r.desc})});
   const key=JSON.stringify([since,P.stations.map(s=>[s.st,s.rows.map(r=>[r.pass,r.fail,r.nff,r.fpy,r.fpyN])])]);
   if(key===S.cand)S.candN++;else{S.cand=key;S.candN=1}
