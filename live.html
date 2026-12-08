@@ -448,11 +448,11 @@ function cropBW(src,x,y,w,h,scale,thr,deg){const k=scale,c=document.createElemen
   const bw=Math.ceil(Math.abs(cw*Math.cos(r))+Math.abs(ch*Math.sin(r)))+pad*2,bh=Math.ceil(Math.abs(cw*Math.sin(r))+Math.abs(ch*Math.cos(r)))+pad*2;
   c.width=bw;c.height=bh;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,bw,bh);g.imageSmoothingQuality="high";g.translate(bw/2,bh/2);g.rotate(r);g.drawImage(src,x,y,w,h,-cw/2,-ch/2,cw,ch);
   const im=g.getImageData(0,0,bw,bh),d=im.data;let hs=0;
-  const satMode0=thr<0;if(thr<0){const hist=new Float64Array(256);let n=0;for(let i=0;i<d.length;i+=4){const L0=Math.round(.299*d[i]+.587*d[i+1]+.114*d[i+2]);if(L0>=250)continue;hist[L0]++;n++}
+  const satMode0=thr<0&&thr>-50;if(thr<0&&thr>-50){const hist=new Float64Array(256);let n=0;for(let i=0;i<d.length;i+=4){const L0=Math.round(.299*d[i]+.587*d[i+1]+.114*d[i+2]);if(L0>=250)continue;hist[L0]++;n++}
     let acc=0,med=200;for(let i=0;i<256;i++){acc+=hist[i];if(acc>=n/2){med=i;break}}thr=med*.66}
   const satMode=satMode0;
-  if(thr===0){let lo=255,hi=0;for(let i=0;i<d.length;i+=4){const L=.299*d[i]+.587*d[i+1]+.114*d[i+2];if(L>=250)continue;if(L<lo)lo=L;if(L>hi)hi=L}const k2=255/Math.max(30,hi-lo);
-    for(let i=0;i<d.length;i+=4){const L=.299*d[i]+.587*d[i+1]+.114*d[i+2],v=L>=250?255:((L-lo)*k2<110?0:255);d[i]=d[i+1]=d[i+2]=v;if(!v)hs=(hs*31+i)|0}
+  if(thr===0||thr<=-50){const cut=thr===0?110:-thr;let lo=255,hi=0;for(let i=0;i<d.length;i+=4){const L=.299*d[i]+.587*d[i+1]+.114*d[i+2];if(L>=250)continue;if(L<lo)lo=L;if(L>hi)hi=L}const k2=255/Math.max(30,hi-lo);
+    for(let i=0;i<d.length;i+=4){const L=.299*d[i]+.587*d[i+1]+.114*d[i+2],v=L>=250?255:((L-lo)*k2<cut?0:255);d[i]=d[i+1]=d[i+2]=v;if(!v)hs=(hs*31+i)|0}
     g.putImageData(im,0,0);c.hash=hs+":g"+bw+"x"+bh;return c}
   for(let i=0;i<d.length;i+=4){const L1=.299*d[i]+.587*d[i+1]+.114*d[i+2],mx=Math.max(d[i],d[i+1],d[i+2]),sat=mx?(mx-Math.min(d[i],d[i+1],d[i+2]))/mx:0;const v=(L1<thr||(satMode&&sat<.42&&L1<215))?0:255;d[i]=d[i+1]=d[i+2]=v;if(!v)hs=(hs*31+i)|0}g.putImageData(im,0,0);c.hash=hs+":"+bw+"x"+bh;return c}
 const ocrCache=new Map();
@@ -565,13 +565,18 @@ async function parseRun(full,W,H,words,text){
     for(const b of good){
       // the labels QMS writes on the bar: pass count (plain number) and the FPY / FPY+NFF percentages
       const top=Math.round(b.gTop??b.bottom-b.F-b.N),cw=Math.min(b.x1-b.x0-6,Math.round(Math.max(90,(b.x1-b.x0)*.4))),cx0=Math.round((b.x0+b.x1)/2-cw/2);
-      const lab=await ocrCached(cropBW(full,cx0,Math.max(0,Math.round(b.bottom-b.G-b.F-b.N)),cw,Math.max(10,Math.round(b.G+b.F+b.N)),3,0),6,"0123456789.%");
-      const toks=lab.text.split(/\s+/).filter(Boolean),ints=toks.filter(x=>/^\d{1,4}$/.test(x)).map(Number);
-      const pcs=toks.filter(x=>/^\d{1,3}\.\d{1,2}%?$/.test(x)&&(/%/.test(x)||/\.\d\d$/.test(x))).map(parseFloat)
+      const bx=Math.max(0,Math.round(b.bottom-b.G-b.F-b.N)),bh=Math.max(10,Math.round(b.G+b.F+b.N));
+      const ocrLab=async(mode,psm)=>{const r=await ocrCached(cropBW(full,cx0,bx,cw,bh,3,mode),psm,"0123456789.%");const toks=r.text.split(/\s+/).filter(Boolean);
+        return{ints:toks.filter(x=>/^\d{1,4}$/.test(x)).map(Number),pcs:toks.filter(x=>/^\d{1,3}\.\d{1,2}%?$/.test(x)&&(/%/.test(x)||/\.\d\d$/.test(x))).map(parseFloat)}};
+      let L1=await ocrLab(0,6);if(b.G>=2&&!L1.ints.length){for(const [m,ps] of [[-80,6],[-140,6],[0,11]]){const r=await ocrLab(m,ps);if(r.ints.length){L1={ints:r.ints,pcs:L1.pcs.concat(r.pcs)};break}}}
+      const ints=[...new Set(L1.ints)];
+      const pcs=L1.pcs
         .concat(words.filter(w=>{const cx=(w.x0+w.x1)/2,cy=(w.y0+w.y1)/2;return cx>=b.x0-10&&cx<=b.x1+10&&cy>=y0&&cy<=b.bottom+4&&/\d{1,3}[.,]\d{1,2}\s*%?$/.test(w.t)&&/%/.test(w.t)}).map(w=>parseFloat(w.t.replace(",","."))))
         .filter(v=>v>=0&&v<=100);
       let fpy=pcs.length?Math.min(...pcs):null,fpyN=pcs.length?Math.max(...pcs):null,pass=null,fail=null,nff=null,src="label";
-      if(b.G<2)pass=0;else if(ints.length===1)pass=ints[0];else if(ints.length>1){const A=await axis();if(A.ppu){const pa=A.val(b.gTop);pass=ints.reduce((p,q)=>Math.abs(q-pa)<Math.abs(p-pa)?q:p)}}
+      const fits=p=>fpy==null||fpy>=100?!b.F:fpy>0&&isInt(p*(100-fpy)/fpy);
+      let cand=ints.filter(p=>p>0&&fits(p));if(!cand.length)cand=ints.filter(p=>p>0);
+      if(b.G<2)pass=0;else if(cand.length===1)pass=cand[0];else if(cand.length>1){const A=await axis();if(A.ppu){const pa=A.val(b.gTop);pass=cand.reduce((p,q)=>Math.abs(q-pa)<Math.abs(p-pa)?q:p)}else pass=Math.max(...cand)}
       if(pass==null){const A=await axis();if(!A.ppu){st.bad=true;notes.push(t.st+": "+A.err);continue}pass=Math.max(0,Math.round(A.val(b.gTop)));src="axis"}
       // QMS: FPY = pass/(pass+fail) · FPY+NFF = (pass+nff)/(pass+fail)
       const fP=fpy>0?pass*(100-fpy)/fpy:null;
@@ -601,7 +606,7 @@ function showRun(S,P){if(!P.stations.length){S.kv([["STATUS",tr("לא נמצאו
 async function considerRun(S,P){const since=P.since||(RN&&RN.since&&Date.now()-new Date(RN.since)<13*36e5?RN.since:defaultSince());
   // keep stable labels when OCR wobbles on the slanted part-number text
   const prevSt={};((RN&&RN.stations)||[]).forEach(s=>prevSt[s.st]=s);
-  P.stations=P.stations.map(s=>s.bad?(prevSt[s.st]?JSON.parse(JSON.stringify(prevSt[s.st])):{st:s.st,name:s.name,rows:[]}):s);
+  P.stations=P.stations.map(s=>s.bad?(prevSt[s.st]&&!prevSt[s.st].unread?JSON.parse(JSON.stringify(prevSt[s.st])):{st:s.st,name:s.name,rows:[],unread:true}):s);
   P.stations.forEach(s=>{const o=prevSt[s.st];if(!s.name&&o)s.name=o.name;s.rows.forEach((r,i)=>{const q=o&&o.rows[i];if(!q)return;if(!r.pn||(q.pn&&lev(q.pn,r.pn)<=3))r.pn=q.pn||r.pn;if(!r.desc||(q.desc&&lev(q.desc,r.desc)<=3))r.desc=q.desc||r.desc})});
   const key=JSON.stringify([since,P.stations.map(s=>[s.st,s.rows.map(r=>[r.pass,r.fail,r.nff,r.fpy,r.fpyN])])]);
   if(key===S.cand)S.candN++;else{S.cand=key;S.candN=1}
@@ -643,7 +648,7 @@ function renderRun(prev){const D=RN,box=$("runBody");
     const tot=Math.max(1,o.pass+o.fail+o.nff);
     return `<div class="card stc${bad?" bad":""}${hot?" alarm":""}">
       <div class="sth"><div><div class="stno">${esc(s.st)}</div><div class="stnm">${esc(s.name||"")}</div></div>
-        <span class="pill ${bad?"r":o.nff?"a":"g"}">${bad?tr("⚠️ יש נפילות","⚠️ FAILURES"):o.nff?tr("🔁 יש NFF","🔁 NFF"):tested?tr("✅ הכל עבר","✅ ALL PASS"):tr("אין בדיקות","NO TESTS")}</span></div>
+        <span class="pill ${s.unread?"a":bad?"r":o.nff?"a":"g"}">${s.unread?tr("⏳ עוד לא נקרא","⏳ NOT READ YET"):bad?tr("⚠️ יש נפילות","⚠️ FAILURES"):o.nff?tr("🔁 יש NFF","🔁 NFF"):tested?tr("✅ הכל עבר","✅ ALL PASS"):tr("אין בדיקות","NO TESTS")}</span></div>
       <div class="stmid"><div class="ring"><svg viewBox="0 0 130 130"><circle cx="65" cy="65" r="${R}" stroke="#1a241f" stroke-width="12" fill="none"/><circle cx="65" cy="65" r="${R}" stroke="${col}" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C*(1-p)}" style="transition:stroke-dashoffset 1.4s var(--ease);filter:drop-shadow(0 0 6px ${col}88)"/></svg>
           <div class="rc"><b style="color:${col}">${o.fpy==null?"—":Math.round(o.fpy)+"%"}</b><span>FPY</span></div></div>
         <div class="cnts"><div class="cn g"><div class="v">${o.pass}</div><div class="t">${tr("עברו","PASSED")}</div></div><div class="cn r${o.fail?" on":""}"><div class="v">${o.fail}</div><div class="t">${tr("נפלו","FAILED")}</div></div><div class="cn a${o.nff?" on":""}"><div class="v">${o.nff}</div><div class="t">NFF</div></div></div></div>
