@@ -575,13 +575,19 @@ async function parseRun(full,W,H,words,text){
         .filter(v=>v>=0&&v<=100);
       let fpy=pcs.length?Math.min(...pcs):null,fpyN=pcs.length?Math.max(...pcs):null,pass=null,fail=null,nff=null,src="label";
       const fits=p=>fpy==null||fpy>=100?!b.F:fpy>0&&isInt(p*(100-fpy)/fpy);
-      let cand=ints.filter(p=>p>0&&fits(p));if(!cand.length)cand=ints.filter(p=>p>0);
+      let cand=ints.filter(p=>p>0&&fits(p));if(!cand.length&&(fpy==null||fpy>=100))cand=ints.filter(p=>p>0);
       if(b.G<2)pass=0;else if(cand.length===1)pass=cand[0];else if(cand.length>1){const A=await axis();if(A.ppu){const pa=A.val(b.gTop);pass=cand.reduce((p,q)=>Math.abs(q-pa)<Math.abs(p-pa)?q:p)}else pass=Math.max(...cand)}
+      // no count on the bar (e.g. it overlaps a % label): the two QMS percentages pin the numbers down —
+      // FPY = pass/(pass+fail), FPY+NFF = (pass+nff)/(pass+fail). Smallest total that fits and is not below the last reading wins.
+      if(pass==null&&fpy!=null&&fpy<100){const prevR=((RN&&RN.stations||[]).find(x=>x.st===t.st)||{rows:[]}).rows[st.rows.length]||{},minP=prevR.pass||0,minD=(prevR.pass||0)+(prevR.fail||0);
+        for(let D=Math.max(1,minD);D<=5000;D++){const p=Math.round(fpy/100*D);if(p<minP||Math.abs(p/D*100-fpy)>.006)continue;const pn=Math.round((fpyN??fpy)/100*D);if(Math.abs(pn/D*100-(fpyN??fpy))>.006||pn<p)continue;
+          let n=pn-p;if(b.N>3&&n===0){if(fpyN>fpy||b.F<=3)continue;const nE=(D-p)*b.N/b.F;if(Math.round(nE)<1||Math.abs(nE-Math.round(nE))>.3)continue;n=Math.round(nE)}
+          pass=p;fail=D-p;nff=n;src="percent";break}}
       if(pass==null){const A=await axis();if(!A.ppu){st.bad=true;notes.push(t.st+": "+A.err);continue}pass=Math.max(0,Math.round(A.val(b.gTop)));src="axis"}
       // QMS: FPY = pass/(pass+fail) · FPY+NFF = (pass+nff)/(pass+fail)
       const fP=fpy>0?pass*(100-fpy)/fpy:null;
-      if(isInt(fP))fail=Math.round(fP);
-      if(fail!=null&&fpyN!=null){const nP=fpyN/100*(pass+fail)-pass;if(isInt(nP)&&!(fpyN>=100&&fpy>=100&&b.N>3))nff=Math.max(0,Math.round(nP))}
+      if(src!=="percent"&&isInt(fP))fail=Math.round(fP);
+      if(src!=="percent"&&fail!=null&&fpyN!=null){const nP=fpyN/100*(pass+fail)-pass;if(isInt(nP)&&!(fpyN>=100&&fpy>=100&&b.N>3))nff=Math.max(0,Math.round(nP))}
       if(!b.F&&fail==null)fail=0;if(!b.N&&nff==null)nff=0;
       if(fail==null||nff==null){const A=await axis();if(!A.ppu){st.bad=true;notes.push(t.st+": "+A.err);continue}
         const hF=b.F/A.ppu,hN=b.N/A.ppu;if(fail==null)fail=Math.round(hF);if(nff==null)nff=Math.round(hN);
