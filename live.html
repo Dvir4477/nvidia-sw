@@ -415,6 +415,8 @@ function parseQms(txt){
   // de-duplicate (label and numbers can be split over two lines)
   const seen=new Set(),out=[];rows.forEach(r=>{const k=r.qty+"/"+r.exp;if(seen.has(k))return;seen.add(k);out.push(r)});
   out.forEach(r=>{if(!r.daily||r.daily<r.exp){const all=[...T.matchAll(/(?:^|\s)(\d{1,4})(?![\d%.:\/])/g)].map(m=>+m[1]).filter(v=>v>=r.exp&&v!==r.qty&&v!==+r.station&&v<5000);if(all.length)r.daily=Math.max(...all)}});
+  // daily target hidden (e.g. the green bar covers it near the end of the shift): keep the one read earlier this shift, else the expected-so-far
+  out.forEach(r=>{if(r.daily>0&&r.daily>=r.exp)return;const pr=L&&L.since===since&&(L.rows||[]).find(x=>x.station===r.station);r.daily=Math.max(r.exp,pr&&pr.daily||0)||r.exp;r.dailyGuess=!(pr&&pr.daily)});
   const notes=[];out.forEach(r=>{if(!(r.daily>0))notes.push(tr("לא נמצא יעד יומי","daily target not found"));if(Math.abs(Math.round(r.qty/Math.max(1,r.exp)*100)-r.pct)>2)notes.push(tr(`האחוז לא מתאים: ${r.qty}/${r.exp} ≠ ${r.pct}%`,`percent mismatch: ${r.qty}/${r.exp} ≠ ${r.pct}%`))});
   const ok=out.length>0&&notes.length===0;
   return{since,rows:out,ok,notes}
