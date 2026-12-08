@@ -447,7 +447,14 @@ function prep(src,w,h){const sc=Math.min(2.2,2600/w),c=document.createElement("c
 function cropBW(src,x,y,w,h,scale,thr,deg){const k=scale,c=document.createElement("canvas"),pad=30,r=(deg||0)*Math.PI/180,cw=w*k,ch=h*k;
   const bw=Math.ceil(Math.abs(cw*Math.cos(r))+Math.abs(ch*Math.sin(r)))+pad*2,bh=Math.ceil(Math.abs(cw*Math.sin(r))+Math.abs(ch*Math.cos(r)))+pad*2;
   c.width=bw;c.height=bh;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,bw,bh);g.imageSmoothingQuality="high";g.translate(bw/2,bh/2);g.rotate(r);g.drawImage(src,x,y,w,h,-cw/2,-ch/2,cw,ch);
-  const im=g.getImageData(0,0,bw,bh),d=im.data;let hs=0;for(let i=0;i<d.length;i+=4){const v=(.299*d[i]+.587*d[i+1]+.114*d[i+2])<thr?0:255;d[i]=d[i+1]=d[i+2]=v;if(!v)hs=(hs*31+i)|0}g.putImageData(im,0,0);c.hash=hs+":"+bw+"x"+bh;return c}
+  const im=g.getImageData(0,0,bw,bh),d=im.data;let hs=0;
+  const satMode0=thr<0;if(thr<0){const hist=new Float64Array(256);let n=0;for(let i=0;i<d.length;i+=4){const L0=Math.round(.299*d[i]+.587*d[i+1]+.114*d[i+2]);if(L0>=250)continue;hist[L0]++;n++}
+    let acc=0,med=200;for(let i=0;i<256;i++){acc+=hist[i];if(acc>=n/2){med=i;break}}thr=med*.66}
+  const satMode=satMode0;
+  if(thr===0){let lo=255,hi=0;for(let i=0;i<d.length;i+=4){const L=.299*d[i]+.587*d[i+1]+.114*d[i+2];if(L>=250)continue;if(L<lo)lo=L;if(L>hi)hi=L}const k2=255/Math.max(30,hi-lo);
+    for(let i=0;i<d.length;i+=4){const L=.299*d[i]+.587*d[i+1]+.114*d[i+2],v=L>=250?255:((L-lo)*k2<110?0:255);d[i]=d[i+1]=d[i+2]=v;if(!v)hs=(hs*31+i)|0}
+    g.putImageData(im,0,0);c.hash=hs+":g"+bw+"x"+bh;return c}
+  for(let i=0;i<d.length;i+=4){const L1=.299*d[i]+.587*d[i+1]+.114*d[i+2],mx=Math.max(d[i],d[i+1],d[i+2]),sat=mx?(mx-Math.min(d[i],d[i+1],d[i+2]))/mx:0;const v=(L1<thr||(satMode&&sat<.42&&L1<215))?0:255;d[i]=d[i+1]=d[i+2]=v;if(!v)hs=(hs*31+i)|0}g.putImageData(im,0,0);c.hash=hs+":"+bw+"x"+bh;return c}
 const ocrCache=new Map();
 async function ocrCached(c,psm,wl){const k=c.hash+"|"+psm+"|"+(wl||"");if(ocrCache.has(k))return ocrCache.get(k);const r=await ocr(c,psm,wl);if(ocrCache.size>200)ocrCache.clear();ocrCache.set(k,r);return r}
 
@@ -534,38 +541,48 @@ async function parseRun(full,W,H,words,text){
       b.G=med(ms.map(m=>m.h[1]));b.F=med(ms.map(m=>m.h[2]));b.N=med(ms.map(m=>m.h[3]));if(b.G+b.F+b.N<8)continue;
       b.gTop=b.G?med(ms.map(m=>m.top[1])):null;b.bottom=med(ms.map(m=>Math.max(m.bot[1],m.bot[2],m.bot[3])));good.push(b)}
     if(!good.length)continue;
-    // y axis: find where the plot starts (the gridline at the bar bottom), then read the axis numbers left of it
-    const b0=good[0];let plotLeft=-1,bestRun=0;
-    for(let yy=Math.round(b0.bottom)-2;yy<=Math.round(b0.bottom)+3;yy++){if(yy<0||yy>=H)continue;let x=b0.x0-3,run=0;while(x>0){const l=lum(x,yy);if(l<120||l>249)break;run++;x--}if(run>bestRun){bestRun=run;plotLeft=x+1}}
-    if(bestRun<40){st.bad=true;notes.push(t.st+": "+tr("לא נמצא ציר","axis not found"));continue}
-    const yA=y0,yB=Math.min(H-1,Math.round(b0.bottom)+14);let xr=-1,xl=-1,gap=0;
-    for(let x=plotLeft-3;x>=Math.max(0,plotLeft-90);x--){let dark=false;for(let y=yA;y<=yB;y++)if(lum(x,y)<170){dark=true;break}
-      if(dark){if(xr<0)xr=x;xl=x;gap=0}else if(xr>=0&&++gap>=3)break}
-    if(xr<0){st.bad=true;notes.push(t.st+": "+tr("לא נמצאו מספרי ציר","no axis numbers"));continue}
-    const cl=[];let rs=-1;for(let y=yA;y<=yB+1;y++){let dark=false;if(y<=yB)for(let x=xl;x<=xr;x++)if(lum(x,y)<170){dark=true;break}
-      if(dark&&rs<0)rs=y;if(!dark&&rs>=0){if(y-rs>=4)cl.push({c:(rs+y-1)/2,a:rs,b:y-1});rs=-1}}
-    if(cl.length<2){st.bad=true;notes.push(t.st+": "+tr("ציר לא נקרא","axis unreadable"));continue}
-    // read the top and the bottom axis number on their own (the rotated "Qty" sits in the middle and can't spoil them)
-    const readLab=async q=>{const r=await ocrCached(cropBW(full,Math.max(0,xl-3),Math.max(0,q.a-3),xr-xl+7,q.b-q.a+7,6,175),7,"0123456789.");return(r.text.match(/\d+(?:\.\d*)?/)||[""])[0]};
-    let tT=await readLab(cl[0]),tB=await readLab(cl[cl.length-1]);
-    // decimals: "1.00 … 0.00" may come back as "100 … 000" — the zero-padded bottom label gives it away
-    const dec=x=>x.includes(".")?x.split(".")[1].length:(x.length>1&&x[0]==="0"?x.length-1:0),nd=Math.max(dec(tT),dec(tB));
-    const num=x=>{if(!x)return NaN;if(x.includes("."))return parseFloat(x);return nd&&x.length>nd?parseFloat(x.slice(0,x.length-nd)+"."+x.slice(-nd)):nd?parseFloat("0."+x.padStart(nd,"0")):parseFloat(x)};
-    let vF=num(tT),vL=num(tB),cF=cl[0].c,cL=cl[cl.length-1].c;
-    if(!(vF>vL)){const ax=await ocrCached(cropBW(full,Math.max(0,xl-2),yA,xr-xl+5,yB-yA+1,5,170),6,"0123456789.");const nums=(ax.text.match(/\d+(?:\.\d+)?/g)||[]).map(Number);if(nums.length>=2){vF=nums[0];vL=nums[nums.length-1]}}
-    const ppu=(cL-cF)/(vF-vL);
-    if(!(ppu>0)||!isFinite(ppu)){st.bad=true;notes.push(t.st+": "+tr("ציר לא תקין","bad axis")+` (${tT||"?"}/${tB||"?"})`);continue}
-    const val=y=>vF-(y-.5-cF)/ppu;
+    // y axis (only a fallback now: the numbers written on the bar come first)
+    const readAxis=async()=>{const b0=good[0];let plotLeft=-1,bestRun=0;
+      for(let yy=Math.round(b0.bottom)-2;yy<=Math.round(b0.bottom)+3;yy++){if(yy<0||yy>=H)continue;let x=b0.x0-3,run=0;while(x>0){const l=lum(x,yy);if(l<120||l>249)break;run++;x--}if(run>bestRun){bestRun=run;plotLeft=x+1}}
+      if(bestRun<40)return{err:tr("לא נמצא ציר","axis not found")};
+      const yA=y0,yB=Math.min(H-1,Math.round(b0.bottom)+14);let xr=-1,xl=-1,gap=0;
+      for(let x=plotLeft-3;x>=Math.max(0,plotLeft-90);x--){let dark=false;for(let y=yA;y<=yB;y++)if(lum(x,y)<170){dark=true;break}
+        if(dark){if(xr<0)xr=x;xl=x;gap=0}else if(xr>=0&&++gap>=3)break}
+      if(xr<0)return{err:tr("לא נמצאו מספרי ציר","no axis numbers")};
+      const cl=[];let rs=-1;for(let y=yA;y<=yB+1;y++){let dark=false;if(y<=yB)for(let x=xl;x<=xr;x++)if(lum(x,y)<170){dark=true;break}
+        if(dark&&rs<0)rs=y;if(!dark&&rs>=0){if(y-rs>=4)cl.push({c:(rs+y-1)/2,a:rs,b:y-1});rs=-1}}
+      if(cl.length<2)return{err:tr("ציר לא נקרא","axis unreadable")};
+      const readLab=async q=>{const r=await ocrCached(cropBW(full,Math.max(0,xl-3),Math.max(0,q.a-3),xr-xl+7,q.b-q.a+7,6,175),7,"0123456789.");return(r.text.match(/\d+(?:\.\d*)?/)||[""])[0]};
+      const tT=await readLab(cl[0]),tB=await readLab(cl[cl.length-1]);
+      const dec=x=>x.includes(".")?x.split(".")[1].length:(x.length>1&&x[0]==="0"?x.length-1:0),nd=Math.max(dec(tT),dec(tB));
+      const num=x=>{if(!x)return NaN;if(x.includes("."))return parseFloat(x);return nd&&x.length>nd?parseFloat(x.slice(0,x.length-nd)+"."+x.slice(-nd)):nd?parseFloat("0."+x.padStart(nd,"0")):parseFloat(x)};
+      let vF=num(tT),vL=num(tB);const cF=cl[0].c,cL=cl[cl.length-1].c;
+      if(!(vF>vL)){const ax=await ocrCached(cropBW(full,Math.max(0,xl-2),yA,xr-xl+5,yB-yA+1,5,170),6,"0123456789.");const nums=(ax.text.match(/\d+(?:\.\d+)?/g)||[]).map(Number);if(nums.length>=2){vF=nums[0];vL=nums[nums.length-1]}}
+      const ppu=(cL-cF)/(vF-vL);if(!(ppu>0)||!isFinite(ppu))return{err:tr("ציר לא תקין","bad axis")+` (${tT||"?"}/${tB||"?"})`};
+      return{ppu,val:y=>vF-(y-.5-cF)/ppu}};
+    let AX=null;const axis=async()=>AX||(AX=await readAxis());
+    const isInt=v=>v!=null&&Math.abs(v-Math.round(v))<.25;
     for(const b of good){
-      const pass=b.G?Math.max(0,Math.round(val(b.gTop))):0,hF=b.F/ppu,hN=b.N/ppu;
-      const pc=words.filter(w=>{const cx=(w.x0+w.x1)/2,cy=(w.y0+w.y1)/2;return cx>=b.x0-10&&cx<=b.x1+10&&cy>=y0&&cy<=b.bottom+4&&/\d{1,3}[.,]\d{1,2}\s*%?$/.test(w.t)&&/%/.test(w.t)}).map(w=>parseFloat(w.t.replace(",","."))).filter(v=>v>=0&&v<=200);
-      let fpy=pc.length?Math.min(...pc):null,fpyN=pc.length?Math.max(...pc):null,fail,nff;
+      // the labels QMS writes on the bar: pass count (plain number) and the FPY / FPY+NFF percentages
+      const top=Math.round(b.gTop??b.bottom-b.F-b.N),cw=Math.min(b.x1-b.x0-6,Math.round(Math.max(90,(b.x1-b.x0)*.4))),cx0=Math.round((b.x0+b.x1)/2-cw/2);
+      const lab=await ocrCached(cropBW(full,cx0,Math.max(0,Math.round(b.bottom-b.G-b.F-b.N)),cw,Math.max(10,Math.round(b.G+b.F+b.N)),3,0),6,"0123456789.%");
+      const toks=lab.text.split(/\s+/).filter(Boolean),ints=toks.filter(x=>/^\d{1,4}$/.test(x)).map(Number);
+      const pcs=toks.filter(x=>/^\d{1,3}\.\d{1,2}%?$/.test(x)&&(/%/.test(x)||/\.\d\d$/.test(x))).map(parseFloat)
+        .concat(words.filter(w=>{const cx=(w.x0+w.x1)/2,cy=(w.y0+w.y1)/2;return cx>=b.x0-10&&cx<=b.x1+10&&cy>=y0&&cy<=b.bottom+4&&/\d{1,3}[.,]\d{1,2}\s*%?$/.test(w.t)&&/%/.test(w.t)}).map(w=>parseFloat(w.t.replace(",","."))))
+        .filter(v=>v>=0&&v<=100);
+      let fpy=pcs.length?Math.min(...pcs):null,fpyN=pcs.length?Math.max(...pcs):null,pass=null,fail=null,nff=null,src="label";
+      if(b.G<2)pass=0;else if(ints.length===1)pass=ints[0];else if(ints.length>1){const A=await axis();if(A.ppu){const pa=A.val(b.gTop);pass=ints.reduce((p,q)=>Math.abs(q-pa)<Math.abs(p-pa)?q:p)}}
+      if(pass==null){const A=await axis();if(!A.ppu){st.bad=true;notes.push(t.st+": "+A.err);continue}pass=Math.max(0,Math.round(A.val(b.gTop)));src="axis"}
       // QMS: FPY = pass/(pass+fail) · FPY+NFF = (pass+nff)/(pass+fail)
       const fP=fpy>0?pass*(100-fpy)/fpy:null;
-      if(fP!=null&&Math.abs(fP-Math.round(fP))<.25&&Math.abs(fP-hF)<Math.max(1.5,hF*.25))fail=Math.round(fP);else fail=Math.round(hF);
-      const nP=fpyN!=null?fpyN/100*(pass+fail)-pass:null;
-      if(nP!=null&&!(fpy===100&&fpyN===100&&hN>.6)&&Math.abs(nP-Math.round(nP))<.25&&Math.abs(nP-hN)<Math.max(1.5,hN*.25))nff=Math.max(0,Math.round(nP));else nff=Math.round(hN);
-      const offPx=[(hF-fail)*ppu,(hN-nff)*ppu].map(Math.abs);if(offPx.some(v=>v>Math.max(2.5,ppu*.42))&&fail!==Math.round(fP??-9)){st.bad=true;notes.push(t.st+": "+tr("גובה פס לא חד","unclear bar height"))}
+      if(isInt(fP))fail=Math.round(fP);
+      if(fail!=null&&fpyN!=null){const nP=fpyN/100*(pass+fail)-pass;if(isInt(nP)&&!(fpyN>=100&&fpy>=100&&b.N>3))nff=Math.max(0,Math.round(nP))}
+      if(!b.F&&fail==null)fail=0;if(!b.N&&nff==null)nff=0;
+      if(fail==null||nff==null){const A=await axis();if(!A.ppu){st.bad=true;notes.push(t.st+": "+A.err);continue}
+        const hF=b.F/A.ppu,hN=b.N/A.ppu;if(fail==null)fail=Math.round(hF);if(nff==null)nff=Math.round(hN);
+        if(Math.abs(hF-fail)*A.ppu>Math.max(2.5,A.ppu*.42)||Math.abs(hN-nff)*A.ppu>Math.max(2.5,A.ppu*.42)){st.bad=true;notes.push(t.st+": "+tr("גובה פס לא חד","unclear bar height"));continue}}
+      // sanity: the colours must agree (a red/orange part on the bar means at least one)
+      if((b.F>3&&fail===0)||(b.N>3&&nff===0&&!(fpyN>fpy))){const A=await axis();if(A.ppu){if(b.F>3&&fail===0)fail=Math.max(1,Math.round(b.F/A.ppu));if(b.N>3&&nff===0)nff=Math.max(1,Math.round(b.N/A.ppu))}}
       if(fpy==null&&pass+fail>0){fpy=Math.round(pass/(pass+fail)*1000)/10;fpyN=Math.min(100,Math.round((pass+nff)/(pass+fail)*1000)/10)}
       const cx=Math.round((b.x0+b.x1)/2),lw=Math.round(Math.min(140,Math.max(100,(b.x1-b.x0)*.45))),ly=Math.min(H-2,Math.round(b.bottom)+3),lh=Math.min(Math.round(lw*.6),76,H-ly-1);
       let pn="",desc="";if(lh>20){const r=await ocrCached(cropBW(full,Math.max(0,cx-lw/2),ly,lw,lh,4,200,55),6);({pn,desc}=cleanPN(r.text))}
